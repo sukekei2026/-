@@ -1491,4 +1491,23 @@ async function start3012(){
 }
 const init3012=init;
 init=function(){init3012();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button');b.type='button';b.textContent='起動時の復元結果（診断）';b.onclick=()=>alert(bootSource3012);d.append(b);};
-start3012();
+// v3013: standalone verification first; legacy remains a safety copy during this release.
+let standaloneStatus3013='未実行';
+const write3012=write271;
+write271=async function(raw){await write3012(raw);try{await saveStandalone3013(raw,db271);standaloneStatus3013='独立単体保存成功';}catch(e){standaloneStatus3013='独立単体保存失敗（従来保存維持）';}};
+async function start3013(){
+ let raw=null,other=null,shadow=null,standalone=null,had=false,uncertain=false;
+ try{raw=localStorage.getItem('baseball-v01');had=raw!==null;}catch(e){uncertain=true;}
+ try{db271=await open271();try{other=await read271();had=had||other!=null;}catch(e){uncertain=true;}
+ try{shadow=await readAutoArchive3012(db271,valid);}catch(e){}
+ try{standalone=await readStandalone3013(db271,valid);had=had||!!standalone;}catch(e){had=true;}
+ }catch(e){uncertain=true;}
+ const parse=v=>{try{const x=JSON.parse(v);return valid(x)?x:null;}catch(e){return null;}};
+ const choices=[{world:standalone,source:'独立単体保存から自動復元成功'},{world:shadow,source:'独立保存から自動復元成功（従来セーブ一致）'},{world:parse(raw),source:'従来の端末セーブから復元'},{world:parse(other),source:'従来のIndexedDBセーブから復元'}].filter(x=>x.world).sort((a,b)=>(b.world.savedAt271||0)-(a.world.savedAt271||0));
+ loaded271=choices[0]?.world||null;bootSource3012=choices[0]?.source||((had||uncertain)?'復元不可（上書き停止）':'新規開始');stamp271=loaded271?.savedAt271||0;blocked271=(had||uncertain)&&!loaded271;
+ if(blocked271)alert('旧セーブを読み込めませんでした。元データを上書きせず、バックアップ復元または新規開始を選択してください。');
+ if(loaded271?.offStage===5)loaded271.offStage=6;init();tab(0);
+}
+const init3013=init;
+init=function(){init3013();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button');b.type='button';b.textContent='独立単体復元（診断）';b.onclick=async()=>{if(live||auto156!==null||saveBusy291||saveJob291){alert('進行・保存が完了してから実行してください。');return;}if(!db271){alert('IndexedDBが利用できません。');return;}b.disabled=true;try{const x=await readStandalone3013(db271,valid);alert(x?'独立単体復元成功（整合性確認済み）\n'+x.year+'年 / '+x.day+'試合日':'単体保存がありません。1試合日進めてください。');}catch(e){alert('独立単体復元失敗（従来セーブ維持）\n'+standaloneStatus3013);}finally{b.disabled=false;}};d.append(b);};
+start3013();

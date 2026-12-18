@@ -88,3 +88,10 @@ async function readAutoArchive3012(db,validate){
  const [current,archives,reference]=await Promise.all(values.map(async v=>JSON.parse(await decode298(v))));
  return chooseArchive3012(current,archives,reference,validate);
 }
+
+// v3013: independently verifiable snapshot, committed atomically in one record.
+async function digest3013(raw){const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');}
+async function pack3013(raw){const world=JSON.parse(raw),p=splitArchive308(world);const c=JSON.stringify(p.current),a=JSON.stringify(p.archives);const [current,archives,hash]=await Promise.all([encode298(c),encode298(a),digest3013(JSON.stringify([c,a]))]);return {format:1,stamp:world.savedAt271,current,archives,hash};}
+async function unpack3013(record,validate){if(record?.format!==1||!Number.isSafeInteger(record.stamp)||record.stamp<=0)throw Error('Invalid snapshot');const [c,a]=await Promise.all([decode298(record.current),decode298(record.archives)]);if(typeof c!=='string'||typeof a!=='string'||await digest3013(JSON.stringify([c,a]))!==record.hash)throw Error('Checksum mismatch');const world=joinArchive308({format:1,current:JSON.parse(c),archives:JSON.parse(a)});if(world.savedAt271!==record.stamp||!validate(world))throw Error('Invalid world');return world;}
+async function saveStandalone3013(raw,db){const record=await pack3013(raw);await new Promise((resolve,reject)=>{const tx=db.transaction('world','readwrite'),store=tx.objectStore('world');tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error||Error('Standalone write failed'));store.put(record,'standalone3013');});}
+async function readStandalone3013(db,validate){const record=await new Promise((resolve,reject)=>{const tx=db.transaction('world','readonly'),r=tx.objectStore('world').get('standalone3013');tx.oncomplete=()=>resolve(r.result);tx.onabort=tx.onerror=()=>reject(tx.error||Error('Standalone read failed'));});return record==null?null:await unpack3013(record,validate);}
