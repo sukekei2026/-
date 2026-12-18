@@ -111,3 +111,35 @@ async function readPrimary3014(db,validate){
  candidates.sort((a,b)=>b.world.savedAt271-a.world.savedAt271);recoveredPrimary3014=candidates[0]?.i===1;
  if(!candidates.length&&records.some(r=>r!=null))throw Error('No valid primary snapshot');return candidates[0]?.world||null;
 }
+
+// v3015: content-addressed archive; unchanged archive blobs are not rewritten.
+let deltaStatus3015='未実行';
+async function getArchiveRecord3015(db,key){return new Promise((resolve,reject)=>{const tx=db.transaction('world','readonly'),r=tx.objectStore('world').get(key);tx.oncomplete=()=>resolve(r.result);tx.onabort=tx.onerror=()=>reject(tx.error||Error('Archive read failed'));});}
+async function unpackDelta3015(record,db,validate){
+ if(record?.format===1)return unpack3013(record,validate);
+ if(record?.format!==2||!Number.isSafeInteger(record.stamp)||record.stamp<=0||!(/^[a-f0-9]{64}$/).test(record.archiveHash))throw Error('Invalid delta snapshot');
+ const [c,blob]=await Promise.all([decode298(record.current),getArchiveRecord3015(db,'archive3015-'+record.archiveHash)]);
+ const a=await decode298(blob);
+ if(typeof c!=='string'||typeof a!=='string'||await digest3013(a)!==record.archiveHash||await digest3013(JSON.stringify([c,record.archiveHash]))!==record.hash)throw Error('Delta checksum mismatch');
+ const world=joinArchive308({format:1,current:JSON.parse(c),archives:JSON.parse(a)});
+ if(world.savedAt271!==record.stamp||!validate(world))throw Error('Invalid delta world');return world;
+}
+async function saveDelta3015(raw,db){
+ const world=JSON.parse(raw),p=splitArchive308(world),c=JSON.stringify(p.current),a=JSON.stringify(p.archives);
+ if(!valid(world)||!Number.isSafeInteger(world.savedAt271)||world.savedAt271<=0)throw Error('Invalid world');
+ const archiveHash=await digest3013(a),key='archive3015-'+archiveHash;
+ const existing=await getArchiveRecord3015(db,key);let reuse=false;
+ try{reuse=existing!=null&&await decode298(existing)===a;}catch(e){}
+ const [current,hash,archive]=await Promise.all([encode298(c),digest3013(JSON.stringify([c,archiveHash])),reuse?Promise.resolve(null):encode298(a)]);
+ const record={format:2,stamp:world.savedAt271,current,archiveHash,hash};
+ await new Promise((resolve,reject)=>{const tx=db.transaction('world','readwrite'),store=tx.objectStore('world'),r=store.get('standalone3013');
+ r.onsuccess=()=>{if(r.result!=null&&!recoveredPrimary3014)store.put(r.result,'standalone3014-previous');if(!reuse)store.put(archive,key);store.put(record,'standalone3013');};
+ tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error||Error('Delta save failed'));});
+ recoveredPrimary3014=false;deltaStatus3015=reuse?'差分保存成功（過去年度の再保存なし）':'差分保存成功（過去年度を新規保存）';
+}
+async function readDelta3015(db,validate){
+ const records=await Promise.all(['standalone3013','standalone3014-previous'].map(k=>getArchiveRecord3015(db,k)));
+ const candidates=[];for(let i=0;i<records.length;i++){if(records[i]==null)continue;try{candidates.push({world:await unpackDelta3015(records[i],db,validate),i});}catch(e){}}
+ candidates.sort((a,b)=>b.world.savedAt271-a.world.savedAt271);recoveredPrimary3014=candidates[0]?.i===1;
+ if(!candidates.length&&records.some(r=>r!=null))throw Error('No valid delta snapshot');return candidates[0]?.world||null;
+}
