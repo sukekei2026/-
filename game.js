@@ -1445,4 +1445,10 @@ advance=function(n){
 const stop2964=stop156;
 stop156=function(){archive2964=null;archiveWindow2964=false;return stop2964();};
 
+// v308: opt-in archive size diagnostic, without changing save behavior.
+const init308=init;
+init=function(){init308();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;
+ const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='過去年度データ容量を表示';out.style.whiteSpace='pre-wrap';b.onclick=()=>{try{const r=archiveReport308(s),kb=n=>(n/1024).toFixed(1)+' KB';out.textContent=['現役・当年度等：'+kb(r.currentBytes),'分離候補：'+kb(r.archiveBytes),...r.fields.map(f=>f.key+'：'+f.count+'件 / '+kb(f.bytes))].join('\n');}catch(e){out.textContent='容量計測に失敗しました';}};d.append(b,out);
+};
+
 start271();
