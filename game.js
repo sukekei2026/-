@@ -1510,4 +1510,13 @@ async function start3013(){
 }
 const init3013=init;
 init=function(){init3013();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button');b.type='button';b.textContent='独立単体復元（診断）';b.onclick=async()=>{if(live||auto156!==null||saveBusy291||saveJob291){alert('進行・保存が完了してから実行してください。');return;}if(!db271){alert('IndexedDBが利用できません。');return;}b.disabled=true;try{const x=await readStandalone3013(db271,valid);alert(x?'独立単体復元成功（整合性確認済み）\n'+x.year+'年 / '+x.day+'試合日':'単体保存がありません。1試合日進めてください。');}catch(e){alert('独立単体復元失敗（従来セーブ維持）\n'+standaloneStatus3013);}finally{b.disabled=false;}};d.append(b);};
+// v3014: primary writes replace the triple-write chain. Legacy is emergency fallback.
+let primaryStatus3014='未実行';
+write271=async function(raw){
+ try{await savePrimary3014(raw,db271);primaryStatus3014='独立メイン保存成功（従来セーブ維持）';}
+ catch(e){try{await legacyWrite3011(raw);primaryStatus3014='独立保存失敗・従来保存へ退避';}catch(f){primaryStatus3014='保存失敗';throw f;}}
+};
+readStandalone3013=readPrimary3014;
+const init3014=init;
+init=function(){init3014();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button');b.type='button';b.textContent='メイン保存結果（診断）';b.onclick=()=>alert(primaryStatus3014);d.append(b);};
 start3013();

@@ -95,3 +95,19 @@ async function pack3013(raw){const world=JSON.parse(raw),p=splitArchive308(world
 async function unpack3013(record,validate){if(record?.format!==1||!Number.isSafeInteger(record.stamp)||record.stamp<=0)throw Error('Invalid snapshot');const [c,a]=await Promise.all([decode298(record.current),decode298(record.archives)]);if(typeof c!=='string'||typeof a!=='string'||await digest3013(JSON.stringify([c,a]))!==record.hash)throw Error('Checksum mismatch');const world=joinArchive308({format:1,current:JSON.parse(c),archives:JSON.parse(a)});if(world.savedAt271!==record.stamp||!validate(world))throw Error('Invalid world');return world;}
 async function saveStandalone3013(raw,db){const record=await pack3013(raw);await new Promise((resolve,reject)=>{const tx=db.transaction('world','readwrite'),store=tx.objectStore('world');tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error||Error('Standalone write failed'));store.put(record,'standalone3013');});}
 async function readStandalone3013(db,validate){const record=await new Promise((resolve,reject)=>{const tx=db.transaction('world','readonly'),r=tx.objectStore('world').get('standalone3013');tx.oncomplete=()=>resolve(r.result);tx.onabort=tx.onerror=()=>reject(tx.error||Error('Standalone read failed'));});return record==null?null:await unpack3013(record,validate);}
+
+// v3014: atomic rotation of the independent snapshot; retain legacy records.
+async function savePrimary3014(raw,db){
+ const record=await pack3013(raw); await unpack3013(record,valid);
+ await new Promise((resolve,reject)=>{const tx=db.transaction('world','readwrite'),store=tx.objectStore('world'),r=store.get('standalone3013');
+ r.onsuccess=()=>{if(r.result!=null && !recoveredPrimary3014)store.put(r.result,'standalone3014-previous');store.put(record,'standalone3013');};
+ tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error||Error('Primary save failed'));});
+ recoveredPrimary3014=false;
+}
+let recoveredPrimary3014=false;
+async function readPrimary3014(db,validate){
+ const records=await new Promise((resolve,reject)=>{const tx=db.transaction('world','readonly'),st=tx.objectStore('world'),rs=['standalone3013','standalone3014-previous'].map(k=>st.get(k));tx.oncomplete=()=>resolve(rs.map(r=>r.result));tx.onabort=tx.onerror=()=>reject(tx.error||Error('Primary read failed'));});
+ const candidates=[];for(let i=0;i<records.length;i++){if(records[i]==null)continue;try{candidates.push({world:await unpack3013(records[i],validate),i});}catch(e){}}
+ candidates.sort((a,b)=>b.world.savedAt271-a.world.savedAt271);recoveredPrimary3014=candidates[0]?.i===1;
+ if(!candidates.length&&records.some(r=>r!=null))throw Error('No valid primary snapshot');return candidates[0]?.world||null;
+}
