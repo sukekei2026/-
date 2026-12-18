@@ -1461,4 +1461,9 @@ async function testShadow309(){
 }
 const init309=init;
 init=function(){init309();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button');b.type='button';b.textContent='独立保存を試す（診断）';b.onclick=testShadow309;d.append(b);};
+const init3010=init;
+init=function(){init3010();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;
+ const b=document.createElement('button');b.type='button';b.textContent='独立保存の復元・一致確認（診断）';
+ b.onclick=async()=>{if(live||auto156!==null||saveBusy291||saveJob291){alert('進行・保存が完了してから実行してください。');return;}if(!db271){alert('IndexedDBが利用できません。');return;}b.disabled=true;try{const result=await verifyShadow3010(db271);alert(result==='match'?'復元・完全一致成功（従来セーブは変更なし）':result==='missing'?'比較用データがありません。独立保存を試す（診断）を先に実行してください。':'復元データ不一致（従来セーブは変更なし）');}catch(e){alert('復元診断失敗（従来セーブは変更なし）');}finally{b.disabled=false;}};d.append(b);
+};
 start271();
