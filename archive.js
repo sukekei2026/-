@@ -176,3 +176,34 @@ async function saveAnnual3016(raw,db){
  recoveredPrimary3014=false;deltaStatus3015=`年度別保存成功（新規・変更 ${writes.length}件／再利用 ${blobs.size-writes.length}件）`;
 }
 async function readAnnual3016(db,validate){const records=await Promise.all(['standalone3013','standalone3014-previous'].map(k=>getArchiveRecord3015(db,k)));const candidates=[];for(let i=0;i<records.length;i++){if(records[i]==null)continue;try{candidates.push({world:await unpackAnnual3016(records[i],db,validate),i});}catch(e){}}candidates.sort((a,b)=>b.world.savedAt271-a.world.savedAt271);recoveredPrimary3014=candidates[0]?.i===1;if(!candidates.length&&records.some(r=>r!=null))throw Error('No valid annual snapshot');return candidates[0]?.world||null;}
+
+// v3017: read-only annual selection; verify manifest and selected rows only.
+async function annualSelection3017(db,year,expectedStamp){
+ const record=await getArchiveRecord3015(db,'standalone3013');
+ if(record?.format!==3)throw Error('年度別保存がありません');
+ if(record.stamp!==expectedStamp)throw Error('最新の保存と一致しません');
+ const c=await decode298(record.current);
+ if(await digest3013(JSON.stringify([c,record.fields]))!==record.hash)throw Error('管理情報の整合性異常');
+ if(JSON.parse(c).savedAt271!==record.stamp)throw Error('保存日時の不一致');
+ const years=new Set(),selected={},cache=new Map();let total=0,count=0;
+ for(const [field,refs] of Object.entries(record.fields)){
+  if(!archiveFields308.includes(field)||!Array.isArray(refs))throw Error('管理情報の異常');
+  selected[field]=[];
+  for(const ref of refs){
+   if(!/^[a-f0-9]{64}$/.test(ref.hash))throw Error('記録の識別情報異常');
+   years.add(ref.year);total++;
+   if(ref.year!==year)continue;
+   if(!cache.has(ref.hash)){
+    const blob=await getArchiveRecord3015(db,'annual3016-'+ref.hash);
+    if(blob==null)throw Error('記録が見つかりません');
+    const raw=await decode298(blob);
+    if(await digest3013(raw)!==ref.hash)throw Error('記録の整合性異常');
+    cache.set(ref.hash,raw);
+   }
+   const row=JSON.parse(cache.get(ref.hash));
+   if((Number.isSafeInteger(row?.year)?row.year:null)!==ref.year)throw Error('年度の不一致');
+   selected[field].push(row);count++;
+  }
+ }
+ return {years:[...years].filter(Number.isSafeInteger).sort((a,b)=>a-b),hasUnknown:years.has(null),selected,total,count,reads:cache.size};
+}
