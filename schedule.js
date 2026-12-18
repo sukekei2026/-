@@ -1,5 +1,6 @@
 // Even-sized leagues; one game per club per round. Existing 12-club ordering preserved.
 function schedule(cfg=leagueConfig){
+ if(cfg.districtsPerLeague!==undefined)return districtSchedule(cfg);
  const {leagueCount:L,teamsPerLeague:N,leagueGamesPerOpponent:R,interleagueGamesPerOpponent:I,interleagueStart:S,seasonGames:T}=cfg;
  if(![L,N,R,I,S,T].every(Number.isInteger)||L<1||N<2||N%2||R<0||I<0||S<0||S>R*(N-1)||T!==R*(N-1)+I*N*(L-1))throw Error('Invalid schedule configuration');
  let out=[],inter=[];
@@ -7,4 +8,22 @@ function schedule(cfg=leagueConfig){
  if(L===2){for(let r=0;r<I;r++)for(let k=0;k<N;k++){let games=[];for(let j=0;j<N;j++){let x=j,y=N+(j+k)%N;games.push((r+j+k)%2?[y,x]:[x,y]);}inter.push(games);}}
  else if(L>2){const H=N/2;for(let r=0;r<I;r++){let a=Array.from({length:2*L},(_,i)=>i<L?2*i:2*(2*L-1-i)+1);for(let k=0;k<2*L-1;k++){if(k!==0)for(let offset=0;offset<H;offset++){let games=[];for(let j=0;j<L;j++){let g=a[j],h=a[2*L-1-j];for(let p=0;p<H;p++){let x=g*H+p,y=h*H+(p+offset)%H;games.push((r+k+offset+p)%2?[y,x]:[x,y]);}}inter.push(games);}a.splice(1,0,a.pop());}}}
  out.splice(S,0,...inter);return out;
+}
+
+// Optional district configuration. Existing saves retain the legacy schedule.
+function districtSchedule(cfg){
+ const {leagueCount:L,teamsPerLeague:N,districtsPerLeague:D,districtGamesPerOpponent:A,leagueGamesPerOpponent:B,interleagueGamesPerOpponent:C,interleagueStart:S,seasonGames:T}=cfg;
+ if(![L,N,D,A,B,C,S,T].every(Number.isInteger)||L<1||D<1||N<2||N%D||N/D%2||Math.min(A,B,C,S)<0)throw Error('Invalid district configuration');
+ const H=N/D, domestic=A*(H-1)+B*(N-H);
+ if(T!==domestic+C*N*(L-1)||S>domestic)throw Error('Invalid district season length');
+ const gen=(l,n,r,i)=>schedule({leagueCount:l,teamsPerLeague:n,leagueGamesPerOpponent:r,interleagueGamesPerOpponent:i,interleagueStart:r*(n-1),seasonGames:r*(n-1)+i*n*(l-1)});
+ const local=gen(D,H,A,B).map(round=>Array.from({length:L},(_,l)=>round.map(([a,b])=>[a+l*N,b+l*N])).flat());
+ const cross=gen(L,N,0,C);local.splice(S,0,...cross);
+ // Orient an Euler tour in the multigraph, adding a dummy edge for odd degrees.
+ const V=L*N, adj=Array.from({length:V+1},()=>[]), edges=[];
+ function add(a,b,game){const id=edges.length;edges.push({a,b,game,used:false});adj[a].push(id);adj[b].push(id);}
+ for(const round of local)for(const game of round)add(game[0],game[1],game);
+ for(let a=0;a<V;a++)if(adj[a].length%2)add(a,V,null);
+ for(let a=0;a<=V;a++){const stack=[a];while(stack.length){const x=stack[stack.length-1];let id;while(adj[x].length){const candidate=adj[x].pop();if(!edges[candidate].used){id=candidate;break;}}if(id===undefined){stack.pop();continue;}const e=edges[id];e.used=true;const y=e.a===x?e.b:e.a;if(e.game){e.game[0]=x;e.game[1]=y;}stack.push(y);}}
+ return local;
 }
