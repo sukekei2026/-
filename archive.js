@@ -158,11 +158,16 @@ async function unpackAnnual3016(record,db,validate){
  if(!Number.isSafeInteger(record.stamp)||record.stamp<=0||!record.fields||typeof record.fields!=='object')throw Error('Invalid annual snapshot');
  const c=await decode298(record.current);
  if(await digest3013(JSON.stringify([c,record.fields]))!==record.hash)throw Error('Manifest checksum mismatch');
- const archives={},cache=new Map();
+ const archives={},cache=new Map(),keys=new Set();
  for(const [field,refs] of Object.entries(record.fields)){
   if(!archiveFields308.includes(field)||!Array.isArray(refs))throw Error('Invalid annual field');
-  archives[field]=[];
-  for(const ref of refs){if(!/^[a-f0-9]{64}$/.test(ref.hash))throw Error('Invalid annual hash');if(!cache.has(ref.hash)){const blob=await getArchiveRecord3015(db,'annual3016-'+ref.hash);if(blob==null)throw Error('Missing annual row');const raw=await decode298(blob);if(await digest3013(raw)!==ref.hash)throw Error('Annual checksum mismatch');cache.set(ref.hash,raw);}const row=JSON.parse(cache.get(ref.hash));if((Number.isSafeInteger(row?.year)?row.year:null)!==ref.year)throw Error('Annual year mismatch');archives[field].push(row);}
+  for(const ref of refs){if(!/^[a-f0-9]{64}$/.test(ref.hash))throw Error('Invalid annual hash');keys.add(ref.hash);}
+ }
+ // Bound concurrent reads and decompression to avoid a large memory spike.
+ const hashes=[...keys];
+ for(let i=0;i<hashes.length;i+=8){await Promise.all(hashes.slice(i,i+8).map(async hash=>{const blob=await getArchiveRecord3015(db,'annual3016-'+hash);if(blob==null)throw Error('Missing annual row');const raw=await decode298(blob);if(await digest3013(raw)!==hash)throw Error('Annual checksum mismatch');cache.set(hash,raw);}));}
+ for(const [field,refs] of Object.entries(record.fields)){
+  archives[field]=refs.map(ref=>{const row=JSON.parse(cache.get(ref.hash));if((Number.isSafeInteger(row?.year)?row.year:null)!==ref.year)throw Error('Annual year mismatch');return row;});
  }
  const world=joinArchive308({format:1,current:JSON.parse(c),archives});if(world.savedAt271!==record.stamp||!validate(world))throw Error('Invalid annual world');return world;
 }
