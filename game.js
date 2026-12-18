@@ -1531,4 +1531,15 @@ init=function(){init3016();const d=[...($('settings276')?.querySelectorAll('deta
 readStandalone3013=readAnnualFast3018;
 const init3018=init;
 init=function(){init3018();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button');b.type='button';b.textContent='起動時優先復元（診断）';b.onclick=()=>alert(bootArchive3018);d.append(b);};
+// v3019: actual read-only archive browser, without replacing the synchronous live history.
+const init3019=init;
+init=function(){init3019();const panel=$('annualBrowse3019'),select=$('annualYear3019'),button=$('annualOpen3019'),out=$('annualResult3019');if(!panel||!select||!button||!out)return;
+ let request=0,source=null;
+ const ready=()=>db271&&!blocked271&&!live&&auto156===null&&!saveBusy291&&!saveJob291;
+ const message=t=>{out.textContent=t;};
+ async function list(){const token=++request;source=null;select.replaceChildren();button.disabled=true;if(!ready()){message('進行・保存完了後に開き直してください。');return;}const world=s,stamp=stamp271;try{const info=await annualSelection3017(db271,undefined,stamp);if(token!==request||!panel.open||s!==world||stamp271!==stamp)return;for(const year of info.years){const option=document.createElement('option');option.value=String(year);option.textContent=year+'年度';select.append(option);}source={world,stamp};message(info.years.length?'年度を選択してください。':'保存済み年度がありません。');button.disabled=!info.years.length;}catch(e){if(token===request)message('年度一覧取得失敗：'+e.message);}}
+ panel.addEventListener('toggle',()=>{if(panel.open)list();else{request++;source=null;out.replaceChildren();select.replaceChildren();button.disabled=true;}});
+ select.addEventListener('change',()=>{request++;message('年度記録を取得してください。');button.disabled=false;});
+ button.onclick=async()=>{if(!ready()||!source||source.world!==s||source.stamp!==stamp271){await list();return;}const token=++request,world=s,stamp=stamp271,year=Number(select.value);button.disabled=true;message('読み込み中…');try{const result=await annualSelection3017(db271,year,stamp);if(token!==request||!panel.open||world!==s||stamp!==stamp271)return;out.replaceChildren();const status=document.createElement('p');status.textContent=`${year}年度 個別取得成功（${result.count}件／全${result.total}件・整合性確認済み）`;out.append(status);const rows=result.selected.history||[];for(const row of rows){if(!Array.isArray(row.teams))continue;const table=document.createElement('table');const add=(values,head=false)=>{const tr=table.insertRow();for(const value of values){const td=document.createElement(head?'th':'td');td.textContent=String(value??'—');tr.append(td);}};add(['球団','勝','敗','引分','選手数'],true);for(const t of row.teams)add([t.name,t.w,t.l,t.d??t.t??t.draw,Array.isArray(t.players)?t.players.length:null]);out.append(table);}if(!rows.length){const p=document.createElement('p');p.textContent='この年度の一軍成績は未保存です。';out.append(p);}}catch(e){if(token===request)message('年度取得失敗：'+e.message);}finally{if(token===request&&panel.open)button.disabled=false;}};
+};
 start3013();
