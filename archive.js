@@ -183,7 +183,7 @@ async function saveAnnual3016(raw,db){
 async function readAnnual3016(db,validate){const records=await Promise.all(['standalone3013','standalone3014-previous'].map(k=>getArchiveRecord3015(db,k)));const candidates=[];for(let i=0;i<records.length;i++){if(records[i]==null)continue;try{candidates.push({world:await unpackAnnual3016(records[i],db,validate),i});}catch(e){}}candidates.sort((a,b)=>b.world.savedAt271-a.world.savedAt271);recoveredPrimary3014=candidates[0]?.i===1;if(!candidates.length&&records.some(r=>r!=null))throw Error('No valid annual snapshot');return candidates[0]?.world||null;}
 
 // v3017: read-only annual selection; verify manifest and selected rows only.
-async function annualSelection3017(db,year,expectedStamp){
+async function annualSelection3017(db,year,expectedStamp,onlyFields=null){
  const record=await getArchiveRecord3015(db,'standalone3013');
  if(record?.format!==3)throw Error('年度別保存がありません');
  if(record.stamp!==expectedStamp)throw Error('最新の保存と一致しません');
@@ -197,7 +197,7 @@ async function annualSelection3017(db,year,expectedStamp){
   for(const ref of refs){
    if(!/^[a-f0-9]{64}$/.test(ref.hash))throw Error('記録の識別情報異常');
    years.add(ref.year);total++;
-   if(ref.year!==year)continue;
+   if(ref.year!==year||(onlyFields&&!onlyFields.includes(field)))continue;
    if(!cache.has(ref.hash)){
     const blob=await getArchiveRecord3015(db,'annual3016-'+ref.hash);
     if(blob==null)throw Error('記録が見つかりません');
