@@ -678,9 +678,6 @@ const market269=renderMarket;renderMarket=function(){market269();let cash=$('cas
 // v271: keep the legacy save key, with IndexedDB as a larger-capacity fallback.
 let loaded271=null, db271=null, stamp271=0, pending271=Promise.resolve(), blocked271=false;
 function status271(msg){let e=$('saveStatus');if(e)e.textContent=msg;}
-function open271(){return new Promise((resolve,reject)=>{let r=indexedDB.open('baseball-pennant-save',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('world'))r.result.createObjectStore('world');};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('blocked'));});}
-function read271(){return new Promise((resolve,reject)=>{let r=db271.transaction('world','readonly').objectStore('world').get('current');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
-function write271(raw){return new Promise((resolve,reject)=>{let t=db271.transaction('world','readwrite');t.objectStore('world').put(raw,'current');t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);});}
 function persist271(){if(blocked271){status271('保存停止：旧データの復元または新規開始を選択してください');return;}let raw;try{s.savedAt271=stamp271=Math.max(Date.now(),stamp271+1);raw=JSON.stringify(s);}catch(e){status271('保存失敗：データ変換エラー');return;}let stamp=stamp271;try{localStorage.setItem('baseball-v01',raw);status271('端末内に自動保存済み');return;}catch(e){}if(!db271){status271('自動保存不可：バックアップを使用してください');return;}status271('端末内に保存中…');pending271=pending271.catch(()=>{}).then(()=>write271(raw)).then(()=>{if(stamp===stamp271)status271('端末内に自動保存済み（大容量保存）');},()=>{if(stamp===stamp271)status271('自動保存不可：バックアップを使用してください');});}
 async function start271(){let raw=null,other=null,had=false;try{raw=localStorage.getItem('baseball-v01');had=raw!==null;}catch(e){}try{db271=await open271();other=await read271();had=had||other!=null;}catch(e){}let choices=[raw,other].map(v=>{try{return JSON.parse(v);}catch(e){return null;}}).filter(valid).sort((a,b)=>(b.savedAt271||0)-(a.savedAt271||0));loaded271=choices[0]||null;stamp271=loaded271?.savedAt271||0;blocked271=had&&!loaded271;if(blocked271)alert('旧セーブを読み込めませんでした。元データを上書きせず、バックアップ復元または新規開始を選択してください。');if(loaded271?.offStage===5)loaded271.offStage=6;init();tab(0);}
 
@@ -866,15 +863,6 @@ const render296=render;render=function(){render296();for(let id of ['recordTable
 
 
 // v298: lossless compressed IndexedDB saves, backward-compatible reads.
-async function encode298(raw){
- if(typeof CompressionStream!=='function')return raw;
- try{let stream=new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'));let blob=await new Response(stream).blob();return blob.size<raw.length?blob:raw;}catch(e){return raw;}
-}
-async function decode298(value){
- if(typeof value==='string'||value==null)return value;
- if(value instanceof Blob&&typeof DecompressionStream==='function')return await new Response(value.stream().pipeThrough(new DecompressionStream('gzip'))).text();
- throw Error('Unsupported save format');
-}
 const write298=write271;write271=async function(raw){return write298(await encode298(raw));};
 const read298=read271;read271=async function(){let value=await read298();try{return await decode298(value);}catch(e){return "UNREADABLE_SAVE";}};
 // Prefer asynchronous storage when available, avoiding repeated synchronous localStorage writes.
