@@ -829,7 +829,7 @@ const render288=render;render=function(){let offsets=new Map();for(let el of doc
 // v291: bounded save pipeline and cooperative automatic progression.
 let saveJob291=null, saveBusy291=false, saveFailed291=false, autoToken291=0;
 function fail291(message){saveFailed291=true;stop156();status271(message);autoError156=message;}
-async function drain291(){if(saveBusy291)return;saveBusy291=true;try{while(saveJob291){let job=saveJob291;saveJob291=null;try{await write271(job.raw);saveFailed291=false;if(job.stamp===stamp271)status271('端末内に自動保存済み（大容量保存）');}catch(e){if(!job.local){saveJob291=null;fail291('保存失敗：自動進行を停止しました。バックアップしてください');break;}}}}finally{saveBusy291=false;}}
+async function drain291(){return drainStorage307();}
 persist271=function(){if(blocked271){fail291('保存停止：旧データの復元または新規開始を選択してください');return;}let raw;try{s.savedAt271=stamp271=Math.max(Date.now(),stamp271+1);raw=JSON.stringify(s);}catch(e){fail291('保存失敗：データ変換エラー');return;}let local=false;try{localStorage.setItem('baseball-v01',raw);local=true;}catch(e){}if(local){saveFailed291=false;status271('端末内に自動保存済み');return;}if(!db271){fail291('保存不可：自動進行を停止しました。バックアップしてください');return;}saveJob291={raw,stamp:stamp271,local};status271('端末内に保存中…');drain291();};
 stop156=function(){autoToken291++;if(auto156!==null)clearTimeout(auto156);auto156=null;};
 const tick291=autoTick156;
@@ -866,12 +866,7 @@ const render296=render;render=function(){render296();for(let id of ['recordTable
 const write298=write271;write271=async function(raw){return write298(await encode298(raw));};
 const read298=read271;read271=async function(){let value=await read298();try{return await decode298(value);}catch(e){return "UNREADABLE_SAVE";}};
 // Prefer asynchronous storage when available, avoiding repeated synchronous localStorage writes.
-persist271=function(){
- if(blocked271){fail291('保存停止：旧データの復元または新規開始を選択してください');return;}
- let raw;try{s.savedAt271=stamp271=Math.max(Date.now(),stamp271+1);raw=serialize2961(s);}catch(e){fail291('保存失敗：データ変換エラー');return;}
- if(db271){saveJob291={raw,stamp:stamp271,local:false};status271('端末内に保存中…');drain291();return;}
- try{localStorage.setItem('baseball-v01',raw);saveFailed291=false;status271('端末内に自動保存済み');}catch(e){fail291('保存不可：バックアップしてください');}
-};
+persist271=persistStorage307;
 
 const tick2910=autoTick156;autoTick156=function(){if(s.day===143&&s.offStage===5){offNext();return;}return tick2910();};
 
@@ -879,8 +874,8 @@ const score2917=draftScore;draftScore=function(t,p){let v=score2917(t,p);if(s.of
 const career2917=career264;career264=function(reason){career2917(reason);if(!s?.teams)return;let ids=new Set((s.draft?.log32||[]).filter(e=>e.result==='指名').map(e=>e.id));for(let t of s.teams)for(let p of t.players){let c=s.career264[p.id];if(c&&!c.entryAbility2917&&ids.has(p.id))c.entryAbility2917=[...p.a];}};
 
 // v2918: atomic previous-save retention and validated recovery.
-write271=async function(raw){let value=await encode298(raw);return new Promise((resolve,reject)=>{let tx=db271.transaction('world','readwrite'),store=tx.objectStore('world'),r=store.get('current');r.onsuccess=()=>{if(r.result!=null)store.put(r.result,'previous');store.put(value,'current');};tx.oncomplete=()=>resolve();tx.onabort=tx.onerror=()=>reject(tx.error||Error('保存失敗'));});};
-read271=async function(){let found=false;for(let key of ['current','previous']){let value=await new Promise((resolve,reject)=>{let r=db271.transaction('world','readonly').objectStore('world').get(key);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});if(value==null)continue;found=true;try{let raw=await decode298(value);if(valid(JSON.parse(raw)))return raw;}catch(e){}}return found?'UNREADABLE_SAVE':null;};
+write271=writeStorage307;
+read271=readStorage307;
 document.addEventListener('pagehide',()=>{if(auto156!==null)stop156();});
 
 // v2919: preserve valid fallback after recovery and retry transient writes.
@@ -1325,17 +1320,8 @@ function draftIndex2955(){
  const current=new Map();for(const e of s.draft?.log32||[])if(e.result==='指名'&&!current.has(e.id))current.set(e.id,{...e,year:s.year});
  return {get:id=>draftCache2955.index.get(id)||current.get(id)};
 }
-exportSave=function(){
- if(live||auto156!==null){alert('試合観戦・オート進行を停止してからバックアップしてください。');return;}
- try{const blob=new Blob([JSON.stringify(s)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`baseball-${s.year}-${s.day}-${Date.now()}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}catch(e){alert('バックアップ作成に失敗しました。');}
-};
-const init2955=init;init=function(){init2955();const input=$('restore');input.accept='.json,application/json';input.onchange=async()=>{
- const file=input.files?.[0];input.value='';if(!file)return;if(live||auto156!==null){alert('進行を停止してから復元してください。');return;}
- try{const x=JSON.parse(await file.text());if(!valid(x)||!Number.isInteger(x.year)||!Number.isInteger(x.club)||x.club<0||x.club>=x.teams.length||x.teams.some(t=>t.players.some(p=>!p||!Array.isArray(p.a)||!Number.isFinite(p.id))))throw Error('invalid');
- if(!confirm(`${x.year}年・${x.day}試合日のデータで上書きしますか？ 先に現在のバックアップを保存してください。`))return;
- if(live||auto156!==null)return;blocked271=false;s=x;s.clubLocked??=true;draftCache2955=null;$('viewClub').value=s.club;save();render();
- }catch(e){alert('復元できません。対応するJSONバックアップを選択してください。');}
- };};
+exportSave=exportStorage307;
+const init2955=init;init=function(){init2955();const input=$('restore');input.accept='.json,application/json';input.onchange=()=>restoreStorage307(input);};
 
 // v2956: highest winning percentage and cached completed-season awards.
 titles225.push(['p','wp','最高勝率']);
