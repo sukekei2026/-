@@ -1466,4 +1466,12 @@ init=function(){init3010();const d=[...($('settings276')?.querySelectorAll('deta
  const b=document.createElement('button');b.type='button';b.textContent='独立保存の復元・一致確認（診断）';
  b.onclick=async()=>{if(live||auto156!==null||saveBusy291||saveJob291){alert('進行・保存が完了してから実行してください。');return;}if(!db271){alert('IndexedDBが利用できません。');return;}b.disabled=true;try{const result=await verifyShadow3010(db271);alert(result==='match'?'復元・完全一致成功（従来セーブは変更なし）':result==='missing'?'比較用データがありません。独立保存を試す（診断）を先に実行してください。':'復元データ不一致（従来セーブは変更なし）');}catch(e){alert('復元診断失敗（従来セーブは変更なし）');}finally{b.disabled=false;}};d.append(b);
 };
+// v3011: legacy remains authoritative; shadow failure never invalidates it.
+const legacyWrite3011=write271;
+write271=function(raw){return writeWithAutoArchive3011(raw,db271,legacyWrite3011);};
+const init3011=init;
+init=function(){init3011();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;
+ const b=document.createElement('button');b.type='button';b.textContent='独立自動保存の一致確認（診断）';
+ b.onclick=async()=>{if(live||auto156!==null||saveBusy291||saveJob291){alert('進行・保存が完了してから実行してください。');return;}if(!db271){alert('IndexedDBが利用できません。');return;}b.disabled=true;try{const result=await verifyAutoArchive3011(db271);alert(result==='match'?'独立自動保存・完全一致成功（従来セーブ維持）':result==='missing'?'独立自動保存がありません。1試合日進めて保存してください。':'独立自動保存不一致（従来セーブ維持）\n'+autoArchiveStatus3011);}catch(e){alert('独立自動保存の診断失敗（従来セーブ維持）');}finally{b.disabled=false;}};d.append(b);
+};
 start271();

@@ -53,3 +53,21 @@ function equalArchive3010(a,b){
  if(Array.isArray(a)&&a.length!==b.length)return false;
  const keys=Object.keys(a);return keys.length===Object.keys(b).length&&keys.every(k=>Object.prototype.hasOwnProperty.call(b,k)&&equalArchive3010(a[k],b[k]));
 }
+
+// v3011: automatic shadow copy, isolated from manual diagnostic records.
+let autoArchiveStatus3011='未実行';
+async function saveAutoArchive3011(raw,db){
+ const parts=splitArchive308(JSON.parse(raw));
+ const [current,archives]=await Promise.all([encode298(JSON.stringify(parts.current)),encode298(JSON.stringify(parts.archives))]);
+ await new Promise((resolve,reject)=>{const tx=db.transaction('world','readwrite'),store=tx.objectStore('world');tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error||Error('Automatic archive failed'));store.put(current,'auto3011-current');store.put(archives,'auto3011-archives');});
+}
+async function verifyAutoArchive3011(db){
+ const values=await new Promise((resolve,reject)=>{const tx=db.transaction('world','readonly'),store=tx.objectStore('world');const requests=['auto3011-current','auto3011-archives','current'].map(k=>store.get(k));tx.oncomplete=()=>resolve(requests.map(r=>r.result));tx.onabort=tx.onerror=()=>reject(tx.error||Error('Automatic archive read failed'));});
+ if(values.some(v=>v==null))return 'missing';
+ const [current,archives,reference]=await Promise.all(values.map(async v=>JSON.parse(await decode298(v))));
+ return equalArchive3010(joinArchive308({format:1,current,archives}),reference)?'match':'mismatch';
+}
+async function writeWithAutoArchive3011(raw,db,legacyWrite){
+ await legacyWrite(raw);
+ try{await saveAutoArchive3011(raw,db);autoArchiveStatus3011='独立自動保存成功';}catch(e){autoArchiveStatus3011='独立自動保存失敗（従来保存成功）';}
+}
