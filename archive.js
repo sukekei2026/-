@@ -147,9 +147,13 @@ async function readDelta3015(db,validate){
 // v3016: content-addressed annual rows; manifest preserves field and row order.
 async function annualPack3016(archives){
  const fields={}, blobs=new Map();
+ // v3028: bounded parallel hashing, preserving manifest order.
  for(const [field,rows] of Object.entries(archives)){
   fields[field]=[];
-  for(const row of rows){const raw=JSON.stringify(row),hash=await digest3013(raw);fields[field].push({year:Number.isSafeInteger(row?.year)?row.year:null,hash});blobs.set(hash,raw);}
+  for(let i=0;i<rows.length;i+=8){
+   const batch=await Promise.all(rows.slice(i,i+8).map(async row=>{const raw=JSON.stringify(row);return {raw,hash:await digest3013(raw),year:Number.isSafeInteger(row?.year)?row.year:null};}));
+   for(const {raw,hash,year} of batch){fields[field].push({year,hash});blobs.set(hash,raw);}
+  }
  }
  return {fields,blobs};
 }
@@ -177,7 +181,11 @@ async function saveAnnual3016(raw,db){
  const world=JSON.parse(raw),p=splitArchive308(world),c=JSON.stringify(p.current);
  if(!valid(world)||!Number.isSafeInteger(world.savedAt271)||world.savedAt271<=0)throw Error('Invalid world');
  const {fields,blobs}=await annualPack3016(p.archives),writes=[];
- for(const [hash,value] of blobs){const key='annual3016-'+hash,old=await getArchiveRecord3015(db,key);let reuse=false;try{reuse=old!=null&&await decode298(old)===value;}catch(e){}if(!reuse)writes.push([key,await encode298(value)]);}
+ const entries=[...blobs];
+ for(let i=0;i<entries.length;i+=8){
+  const batch=await Promise.all(entries.slice(i,i+8).map(async ([hash,value])=>{const key='annual3016-'+hash,old=await getArchiveRecord3015(db,key);let reuse=false;try{reuse=old!=null&&await decode298(old)===value;}catch(e){}return reuse?null:[key,await encode298(value)];}));
+  for(const item of batch)if(item)writes.push(item);
+ }
  const record={format:3,stamp:world.savedAt271,current:await encode298(c),fields,hash:await digest3013(JSON.stringify([c,fields]))};
  await new Promise((resolve,reject)=>{const tx=db.transaction('world','readwrite'),st=tx.objectStore('world'),r=st.get('standalone3013');r.onsuccess=()=>{if(r.result!=null&&!recoveredPrimary3014)st.put(r.result,'standalone3014-previous');for(const [k,v] of writes)st.put(v,k);st.put(record,'standalone3013');};tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error||Error('Annual save failed'));});
  recoveredPrimary3014=false;deltaStatus3015=`年度別保存成功（新規・変更 ${writes.length}件／再利用 ${blobs.size-writes.length}件）`;
