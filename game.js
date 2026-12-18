@@ -1505,14 +1505,18 @@ const write3012=write271;
 write271=async function(raw){await write3012(raw);try{await saveStandalone3013(raw,db271);standaloneStatus3013='独立単体保存成功';}catch(e){standaloneStatus3013='独立単体保存失敗（従来保存維持）';}};
 async function start3013(){
  let raw=null,other=null,shadow=null,standalone=null,had=false,uncertain=false;
+ const parse=v=>{try{const x=JSON.parse(v);return {world:valid(x)?x:null,stamp:Number(x?.savedAt271)||0};}catch(e){return {world:null,stamp:0};}};
+ let local={world:null,stamp:0},legacy={world:null,stamp:0};
  try{raw=localStorage.getItem('baseball-v01');had=raw!==null;}catch(e){uncertain=true;}
  try{db271=await open271();try{other=await read271();had=had||other!=null;}catch(e){uncertain=true;}
  try{standalone=await readStandalone3013(db271,valid);had=had||!!standalone;}catch(e){had=true;}
- let legacyStamp=0;for(const v of [raw,other]){try{legacyStamp=Math.max(legacyStamp,Number(JSON.parse(v)?.savedAt271)||0);}catch(e){}}
- if(!standalone||standalone.savedAt271<=legacyStamp){try{shadow=await readAutoArchive3012(db271,valid);}catch(e){}}
+ local=parse(raw);legacy=parse(other);
+ const legacyStamp=Math.max(local.stamp,legacy.stamp);
+ if(!standalone||standalone.savedAt271<legacyStamp){try{shadow=await readAutoArchive3012(db271,valid);}catch(e){}}
  }catch(e){uncertain=true;}
- const parse=v=>{try{const x=JSON.parse(v);return valid(x)?x:null;}catch(e){return null;}};
- const choices=[{world:standalone,source:'独立単体保存から自動復元成功'},{world:shadow,source:'独立保存から自動復元成功（従来セーブ一致）'},{world:parse(raw),source:'従来の端末セーブから復元'},{world:parse(other),source:'従来のIndexedDBセーブから復元'}].filter(x=>x.world).sort((a,b)=>(b.world.savedAt271||0)-(a.world.savedAt271||0));
+ if(!db271){local=parse(raw);legacy=parse(other);}
+ raw=null;other=null;
+ const choices=[{world:standalone,source:'独立単体保存から自動復元成功'},{world:shadow,source:'独立保存から自動復元成功（従来セーブ一致）'},{world:local.world,source:'従来の端末セーブから復元'},{world:legacy.world,source:'従来のIndexedDBセーブから復元'}].filter(x=>x.world).sort((a,b)=>(b.world.savedAt271||0)-(a.world.savedAt271||0));
  loaded271=choices[0]?.world||null;bootSource3012=choices[0]?.source||((had||uncertain)?'復元不可（上書き停止）':'新規開始');stamp271=loaded271?.savedAt271||0;blocked271=(had||uncertain)&&!loaded271;
  if(blocked271)alert('旧セーブを読み込めませんでした。元データを上書きせず、バックアップ復元または新規開始を選択してください。');
  if(loaded271?.offStage===5)loaded271.offStage=6;init();tab(0);
