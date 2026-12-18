@@ -1499,8 +1499,9 @@ async function start3013(){
  let raw=null,other=null,shadow=null,standalone=null,had=false,uncertain=false;
  try{raw=localStorage.getItem('baseball-v01');had=raw!==null;}catch(e){uncertain=true;}
  try{db271=await open271();try{other=await read271();had=had||other!=null;}catch(e){uncertain=true;}
- try{shadow=await readAutoArchive3012(db271,valid);}catch(e){}
  try{standalone=await readStandalone3013(db271,valid);had=had||!!standalone;}catch(e){had=true;}
+ let legacyStamp=0;for(const v of [raw,other]){try{legacyStamp=Math.max(legacyStamp,Number(JSON.parse(v)?.savedAt271)||0);}catch(e){}}
+ if(!standalone||standalone.savedAt271<=legacyStamp){try{shadow=await readAutoArchive3012(db271,valid);}catch(e){}}
  }catch(e){uncertain=true;}
  const parse=v=>{try{const x=JSON.parse(v);return valid(x)?x:null;}catch(e){return null;}};
  const choices=[{world:standalone,source:'独立単体保存から自動復元成功'},{world:shadow,source:'独立保存から自動復元成功（従来セーブ一致）'},{world:parse(raw),source:'従来の端末セーブから復元'},{world:parse(other),source:'従来のIndexedDBセーブから復元'}].filter(x=>x.world).sort((a,b)=>(b.world.savedAt271||0)-(a.world.savedAt271||0));
@@ -1526,4 +1527,8 @@ const init3015=init;
 init=function(){init3015();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button');b.type='button';b.textContent='年度別保存結果（診断）';b.onclick=()=>alert(deltaStatus3015);d.append(b);};
 const init3016=init;
 init=function(){init3016();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button');b.type='button';b.textContent='年度別個別読み込み（診断）';b.onclick=async()=>{if(live||auto156!==null||saveBusy291||saveJob291||!db271){alert('進行・保存完了後に実行してください。');return;}b.disabled=true;try{const stamp=stamp271;const info=await annualSelection3017(db271,undefined,stamp);const options=info.years.join('、')+(info.hasUnknown?'、年度不明':'');if(!options){alert('過去年度記録がありません。');return;}const answer=prompt('読み込む年度を入力してください。\n保存済み年度：'+options, String(info.years.at(-1)??'年度不明'));if(answer===null)return;const year=answer.trim()==='年度不明'?null:Number(answer);if(!(info.years.includes(year)||(year===null&&info.hasUnknown))){alert('保存済み年度を選択してください。');return;}const result=await annualSelection3017(db271,year,stamp);alert('年度別個別読み込み成功（整合性確認済み）\n'+(year??'年度不明')+'：'+result.count+'件／全'+result.total+'件\n取得した記録データ：'+result.reads+'件\n他年度の記録は読み込んでいません。');}catch(e){alert('個別読み込み診断失敗：'+e.message);}finally{b.disabled=false;}};d.append(b);};
+// v3018: retain complete live world and backup compatibility.
+readStandalone3013=readAnnualFast3018;
+const init3018=init;
+init=function(){init3018();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button');b.type='button';b.textContent='起動時優先復元（診断）';b.onclick=()=>alert(bootArchive3018);d.append(b);};
 start3013();

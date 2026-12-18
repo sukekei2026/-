@@ -207,3 +207,14 @@ async function annualSelection3017(db,year,expectedStamp){
  }
  return {years:[...years].filter(Number.isSafeInteger).sort((a,b)=>a-b),hasUnknown:years.has(null),selected,total,count,reads:cache.size};
 }
+
+// v3018: try newest snapshot first; do not decode the redundant previous world on success.
+let bootArchive3018='未実行';
+async function readAnnualFast3018(db,validate){
+ const records=await Promise.all(['standalone3013','standalone3014-previous'].map(k=>getArchiveRecord3015(db,k)));
+ const order=records.map((record,i)=>({record,i})).filter(x=>x.record!=null).sort((a,b)=>(Number(b.record.stamp)||0)-(Number(a.record.stamp)||0));
+ let attempts=0;
+ for(const {record,i} of order){attempts++;try{const world=await unpackAnnual3016(record,db,validate);recoveredPrimary3014=i===1;bootArchive3018=`起動時優先復元成功（${i===0?'最新':'予備'}／検証 ${attempts}件／未展開 ${order.length-attempts}件）`;return world;}catch(e){}}
+ bootArchive3018=order.length?'独立保存の復元失敗':'独立保存なし';
+ if(order.length)throw Error('No valid annual snapshot');return null;
+}
