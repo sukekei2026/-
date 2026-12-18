@@ -1474,4 +1474,21 @@ init=function(){init3011();const d=[...($('settings276')?.querySelectorAll('deta
  const b=document.createElement('button');b.type='button';b.textContent='独立自動保存の一致確認（診断）';
  b.onclick=async()=>{if(live||auto156!==null||saveBusy291||saveJob291){alert('進行・保存が完了してから実行してください。');return;}if(!db271){alert('IndexedDBが利用できません。');return;}b.disabled=true;try{const result=await verifyAutoArchive3011(db271);alert(result==='match'?'独立自動保存・完全一致成功（従来セーブ維持）':result==='missing'?'独立自動保存がありません。1試合日進めて保存してください。':'独立自動保存不一致（従来セーブ維持）\n'+autoArchiveStatus3011);}catch(e){alert('独立自動保存の診断失敗（従来セーブ維持）');}finally{b.disabled=false;}};d.append(b);
 };
-start271();
+// v3012: startup source is reported separately from subsequent save status.
+let bootSource3012='未確認';
+async function start3012(){
+ let raw=null,other=null,shadow=null,had=false;
+ try{raw=localStorage.getItem('baseball-v01');had=raw!==null;}catch(e){}
+ try{db271=await open271();other=await read271();had=had||other!=null;
+  try{shadow=await readAutoArchive3012(db271,valid);}catch(e){}
+ }catch(e){}
+ const parse=v=>{try{const x=JSON.parse(v);return valid(x)?x:null;}catch(e){return null;}};
+ const choices=[{world:shadow,source:'独立保存から自動復元成功（従来セーブ一致）'},{world:parse(raw),source:'従来の端末セーブから復元'},{world:parse(other),source:'従来のIndexedDBセーブから復元'}].filter(x=>x.world).sort((a,b)=>(b.world.savedAt271||0)-(a.world.savedAt271||0));
+ loaded271=choices[0]?.world||null;bootSource3012=choices[0]?.source||(had?'復元不可（上書き停止）':'新規開始');
+ stamp271=loaded271?.savedAt271||0;blocked271=had&&!loaded271;
+ if(blocked271)alert('旧セーブを読み込めませんでした。元データを上書きせず、バックアップ復元または新規開始を選択してください。');
+ if(loaded271?.offStage===5)loaded271.offStage=6;init();tab(0);
+}
+const init3012=init;
+init=function(){init3012();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button');b.type='button';b.textContent='起動時の復元結果（診断）';b.onclick=()=>alert(bootSource3012);d.append(b);};
+start3012();

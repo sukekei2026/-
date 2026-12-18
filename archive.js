@@ -71,3 +71,20 @@ async function writeWithAutoArchive3011(raw,db,legacyWrite){
  await legacyWrite(raw);
  try{await saveAutoArchive3011(raw,db);autoArchiveStatus3011='独立自動保存成功';}catch(e){autoArchiveStatus3011='独立自動保存失敗（従来保存成功）';}
 }
+
+// v3012: only promote a shadow that exactly matches the authoritative current save.
+// A stale shadow can never override a newer legacy save or a reset.
+function chooseArchive3012(current,archives,reference,validate){
+ try{
+  if(!current||!archives||!reference||!validate(reference))return null;
+  const joined=joinArchive308({format:1,current,archives});
+  if(!validate(joined)||!Number.isSafeInteger(joined.savedAt271)||joined.savedAt271<=0||joined.savedAt271!==reference.savedAt271||!equalArchive3010(joined,reference))return null;
+  return joined;
+ }catch(e){return null;}
+}
+async function readAutoArchive3012(db,validate){
+ const values=await new Promise((resolve,reject)=>{const tx=db.transaction('world','readonly'),store=tx.objectStore('world');const requests=['auto3011-current','auto3011-archives','current'].map(k=>store.get(k));tx.oncomplete=()=>resolve(requests.map(r=>r.result));tx.onabort=tx.onerror=()=>reject(tx.error||Error('Archive read failed'));});
+ if(values.some(v=>v==null))return null;
+ const [current,archives,reference]=await Promise.all(values.map(async v=>JSON.parse(await decode298(v))));
+ return chooseArchive3012(current,archives,reference,validate);
+}
