@@ -19,3 +19,16 @@ function archiveReport308(world){
  const parts=splitArchive308(world),size=x=>new Blob([JSON.stringify(x)]).size;
  return {currentBytes:size(parts.current),archiveBytes:size(parts.archives),fields:Object.entries(parts.archives).map(([key,rows])=>({key,count:rows.length,bytes:size(rows)}))};
 }
+
+// v309: optional shadow copy. Legacy current/previous remain authoritative.
+async function shadowArchive309(raw,db){
+ const world=JSON.parse(raw),parts=splitArchive308(world);
+ const current=await encode298(JSON.stringify(parts.current));
+ const archives=await encode298(JSON.stringify(parts.archives));
+ await new Promise((resolve,reject)=>{
+  const tx=db.transaction('world','readwrite'),store=tx.objectStore('world');
+  tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error||Error('Archive save failed'));
+  store.put(current,'shadow309-current');store.put(archives,'shadow309-archives');
+ });
+}
+let shadowStatus309='未実行';

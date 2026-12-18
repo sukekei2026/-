@@ -1451,4 +1451,14 @@ init=function(){init308();const d=[...($('settings276')?.querySelectorAll('detai
  const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='過去年度データ容量を表示';out.style.whiteSpace='pre-wrap';b.onclick=()=>{try{const r=archiveReport308(s),kb=n=>(n/1024).toFixed(1)+' KB';out.textContent=['現役・当年度等：'+kb(r.currentBytes),'分離候補：'+kb(r.archiveBytes),...r.fields.map(f=>f.key+'：'+f.count+'件 / '+kb(f.bytes))].join('\n');}catch(e){out.textContent='容量計測に失敗しました';}};d.append(b,out);
 };
 
+// v309: shadow writes are opt-in and never replace the legacy save.
+async function testShadow309(){
+ if(live||auto156!==null||saveBusy291||saveJob291){alert('進行・保存が完了してから実行してください。');return;}
+ if(!db271){alert('IndexedDBが利用できません。');return;}
+ const raw=JSON.stringify(s),db=db271;
+ try{await shadowArchive309(raw,db);shadowStatus309='独立保存成功（従来セーブは変更なし）';}catch(e){shadowStatus309='独立保存失敗（従来セーブは変更なし）';}
+ alert(shadowStatus309);
+}
+const init309=init;
+init=function(){init309();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button');b.type='button';b.textContent='独立保存を試す（診断）';b.onclick=testShadow309;d.append(b);};
 start271();
