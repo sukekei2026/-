@@ -1520,8 +1520,8 @@ readStandalone3013=readPrimary3014;
 const init3014=init;
 init=function(){init3014();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button');b.type='button';b.textContent='メイン保存結果（診断）';b.onclick=()=>alert(primaryStatus3014);d.append(b);};
 // v3015: primary delta snapshots, with legacy emergency fallback.
-readStandalone3013=readDelta3015;
-write271=async function(raw){try{await saveDelta3015(raw,db271);primaryStatus3014='独立メイン保存成功（従来セーブ維持）';}catch(e){deltaStatus3015='差分保存失敗';try{await legacyWrite3011(raw);primaryStatus3014='独立保存失敗・従来保存へ退避';}catch(f){primaryStatus3014='保存失敗';throw f;}}};
+readStandalone3013=readAnnual3016;
+write271=async function(raw){try{await saveAnnual3016(raw,db271);primaryStatus3014='独立メイン保存成功（従来セーブ維持）';}catch(e){deltaStatus3015='差分保存失敗';try{await legacyWrite3011(raw);primaryStatus3014='独立保存失敗・従来保存へ退避';}catch(f){primaryStatus3014='保存失敗';throw f;}}};
 const init3015=init;
-init=function(){init3015();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button');b.type='button';b.textContent='差分保存結果（診断）';b.onclick=()=>alert(deltaStatus3015);d.append(b);};
+init=function(){init3015();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button');b.type='button';b.textContent='年度別保存結果（診断）';b.onclick=()=>alert(deltaStatus3015);d.append(b);};
 start3013();

@@ -143,3 +143,36 @@ async function readDelta3015(db,validate){
  candidates.sort((a,b)=>b.world.savedAt271-a.world.savedAt271);recoveredPrimary3014=candidates[0]?.i===1;
  if(!candidates.length&&records.some(r=>r!=null))throw Error('No valid delta snapshot');return candidates[0]?.world||null;
 }
+
+// v3016: content-addressed annual rows; manifest preserves field and row order.
+async function annualPack3016(archives){
+ const fields={}, blobs=new Map();
+ for(const [field,rows] of Object.entries(archives)){
+  fields[field]=[];
+  for(const row of rows){const raw=JSON.stringify(row),hash=await digest3013(raw);fields[field].push({year:Number.isSafeInteger(row?.year)?row.year:null,hash});blobs.set(hash,raw);}
+ }
+ return {fields,blobs};
+}
+async function unpackAnnual3016(record,db,validate){
+ if(record?.format!==3)return unpackDelta3015(record,db,validate);
+ if(!Number.isSafeInteger(record.stamp)||record.stamp<=0||!record.fields||typeof record.fields!=='object')throw Error('Invalid annual snapshot');
+ const c=await decode298(record.current);
+ if(await digest3013(JSON.stringify([c,record.fields]))!==record.hash)throw Error('Manifest checksum mismatch');
+ const archives={},cache=new Map();
+ for(const [field,refs] of Object.entries(record.fields)){
+  if(!archiveFields308.includes(field)||!Array.isArray(refs))throw Error('Invalid annual field');
+  archives[field]=[];
+  for(const ref of refs){if(!/^[a-f0-9]{64}$/.test(ref.hash))throw Error('Invalid annual hash');if(!cache.has(ref.hash)){const blob=await getArchiveRecord3015(db,'annual3016-'+ref.hash);if(blob==null)throw Error('Missing annual row');const raw=await decode298(blob);if(await digest3013(raw)!==ref.hash)throw Error('Annual checksum mismatch');cache.set(ref.hash,raw);}const row=JSON.parse(cache.get(ref.hash));if((Number.isSafeInteger(row?.year)?row.year:null)!==ref.year)throw Error('Annual year mismatch');archives[field].push(row);}
+ }
+ const world=joinArchive308({format:1,current:JSON.parse(c),archives});if(world.savedAt271!==record.stamp||!validate(world))throw Error('Invalid annual world');return world;
+}
+async function saveAnnual3016(raw,db){
+ const world=JSON.parse(raw),p=splitArchive308(world),c=JSON.stringify(p.current);
+ if(!valid(world)||!Number.isSafeInteger(world.savedAt271)||world.savedAt271<=0)throw Error('Invalid world');
+ const {fields,blobs}=await annualPack3016(p.archives),writes=[];
+ for(const [hash,value] of blobs){const key='annual3016-'+hash,old=await getArchiveRecord3015(db,key);let reuse=false;try{reuse=old!=null&&await decode298(old)===value;}catch(e){}if(!reuse)writes.push([key,await encode298(value)]);}
+ const record={format:3,stamp:world.savedAt271,current:await encode298(c),fields,hash:await digest3013(JSON.stringify([c,fields]))};
+ await new Promise((resolve,reject)=>{const tx=db.transaction('world','readwrite'),st=tx.objectStore('world'),r=st.get('standalone3013');r.onsuccess=()=>{if(r.result!=null&&!recoveredPrimary3014)st.put(r.result,'standalone3014-previous');for(const [k,v] of writes)st.put(v,k);st.put(record,'standalone3013');};tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error||Error('Annual save failed'));});
+ recoveredPrimary3014=false;deltaStatus3015=`年度別保存成功（新規・変更 ${writes.length}件／再利用 ${blobs.size-writes.length}件）`;
+}
+async function readAnnual3016(db,validate){const records=await Promise.all(['standalone3013','standalone3014-previous'].map(k=>getArchiveRecord3015(db,k)));const candidates=[];for(let i=0;i<records.length;i++){if(records[i]==null)continue;try{candidates.push({world:await unpackAnnual3016(records[i],db,validate),i});}catch(e){}}candidates.sort((a,b)=>b.world.savedAt271-a.world.savedAt271);recoveredPrimary3014=candidates[0]?.i===1;if(!candidates.length&&records.some(r=>r!=null))throw Error('No valid annual snapshot');return candidates[0]?.world||null;}
