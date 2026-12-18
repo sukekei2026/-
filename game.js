@@ -1573,4 +1573,25 @@ function draftYears3025(world){
  const years=new Map();for(const y of h)for(const e of y.entries||[])if(e.result==='指名'&&!years.has(e.id))years.set(e.id,y.year);
  draftCache3025={world,h,n:h.length,last,year:world.year,years};return years;
 }
+// v3027: cache completed-season career aggregates; always recompute live season.
+let careerCache3027=null;
+function accumulateCareer3027(years,league,kind,map,extras){
+ for(const z of years)z.teams.forEach((t,i)=>{for(const p of t.players){
+  if(p.statYear275!=null){let a=extras.get(p.id);if(!a){a=Object.fromEntries(newKeys275.map(k=>[k,0]));extras.set(p.id,a);}for(const k of newKeys275)a[k]+=p[k]||0;}
+  if((league!=='all'&&leagueOf(i)!==+league)||((p.pos==='投')!==(kind==='p')))continue;
+  let a=map.get(p.id);if(!a){a={id:p.id,name:p.name,pos:p.pos,team:t.name,days:0,year:z.year};map.set(p.id,a);}a.days+=z.days??143;a.team=t.name;for(const k of statKeys)a[k]=(a[k]||0)+(p[k]||0);
+ }});
+}
+const recordRows3027=recordRows;
+recordRows=function(y,l,k){
+ if(y!=='career')return recordRows3027(y,l,k);
+ const h=s.history,last=h[h.length-1],c=careerCache3027;
+ if(!c||c.world!==s||c.h!==h||c.n!==h.length||c.last!==last||c.year!==s.year)careerCache3027={world:s,h,n:h.length,last,year:s.year,groups:new Map()};
+ const key=JSON.stringify([l,k]);let g=careerCache3027.groups.get(key);
+ if(!g){g={map:new Map(),extras:new Map()};accumulateCareer3027(h,l,k,g.map,g.extras);careerCache3027.groups.set(key,g);}
+ const clone=m=>new Map(Array.from(m,([id,a])=>[id,{...a}]));const map=clone(g.map),extras=clone(g.extras);
+ accumulateCareer3027([{year:s.year,teams:s.teams,days:s.day}],l,k,map,extras);
+ for(const r of map.values()){const a=extras.get(r.id);if(a){r.statYear275=1;r.partial275=true;for(const key of newKeys275)r[key]=a[key];}}
+ return [...map.values()];
+};
 start3013();
