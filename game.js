@@ -2001,4 +2001,25 @@ function contribution370(world,club){
 let contributionClub370=null,contributionFilter370='all';
 function contributionView370(){const el=$('contribution370');if(!el||!s)return;const club=contributionClub370??s.club,active=new Map(s.teams.flatMap((t,i)=>t.players.map(p=>[p.id,i]))),ret=new Set((s.retired||[]).map(p=>p.id)),status=p=>active.has(p.id)?active.get(p.id)===club?'現役':'他球団':ret.has(p.id)?'引退':'所属なし',rows=contribution370(s,club).filter(p=>contributionFilter370==='all'||status(p)===contributionFilter370),colors={S:'#d4af37',A:'#ef9696',B:'#edc68c',C:'#a5c9e8',D:'#a9c9a2'};el.innerHTML=`<select onchange="contributionClub370=Number(this.value);contributionView370()">${s.teams.map((t,i)=>`<option value="${i}" ${i===club?'selected':''}>${escape252(t.name)}</option>`).join('')}</select><select onchange="contributionFilter370=this.value;contributionView370()">${['all','現役','他球団','引退','所属なし'].map(v=>`<option value="${v}" ${v===contributionFilter370?'selected':''}>${v==='all'?'全選手':v}</option>`).join('')}</select><p><small>保存済み年度の在籍・成績・主力年数・優勝貢献から算出する暫定評価。年度途中の移籍は分割できない場合があります。今季の成績も反映。</small></p><div class="scroll"><table><tr><th>選手</th><th>評価</th><th>点</th><th>在籍年度数</th><th>主力年数</th><th>優勝貢献</th><th>日本一貢献</th><th>状態</th></tr>${rows.slice(0,100).map(p=>`<tr class="${club===s.club?'own':''}"><td><button onclick="recordDetail(${Number(p.id)})">${escape252(p.name)}</button></td><td><b style="color:${colors[p.rank]}">${p.rank}</b></td><td>${p.score}</td><td>${p.years}</td><td>${p.main}</td><td>${p.titles}</td><td>${p.japan}</td><td>${status(p)}</td></tr>`).join('')}</table></div><small>対象 ${rows.length}人・上位100人。引退試合の判定は今後追加。</small>`;recordColors351('contribution370');}
 const records370=renderRecords;renderRecords=function(){records370();if($('contributionPanel370')?.open)contributionView370();};
+// v371: optional retirement exhibition, isolated from official records.
+function farewellEligible371(id){return s.offStage===1&&s.draft?.slots.some(x=>x.team===s.club&&x.id===id)&&['引退了承','説得不成立・引退'].includes(s.retireDecisions?.[id]);}
+function farewell371(id){
+ if(!farewellEligible371(id)||auto156!==null||live)return;
+ const original=s,club=s.club,p=s.teams[club].players.find(p=>p.id===id),c=contribution370(s,club).find(p=>p.id===id);
+ if(!p||!c||c.score<120||(s.farewell371||[]).some(x=>x.year===s.year&&x.id===id))return;
+ if(!confirm(p.name+'の引退記念試合を開催しますか？（公式記録対象外）'))return;
+ const opp=s.teams.findIndex((t,i)=>i!==club&&leagueOf(i)===leagueOf(club));if(opp<0)return;
+ let r;try{
+ s=JSON.parse(JSON.stringify({...original,history:[],cs330:{},results266:[],interleague310:{},interPlayers311:{},matchups313:{},leagueMatchups315:{}}));s.day=0;
+ const t=s.teams[club],q=t.players.find(p=>p.id===id);q.farm=false;q.injury=0;q.fatigue=0;t.bench255=(t.bench255||[]).filter(x=>x!==id);
+ if(q.pos==='投'){t.rotation=[id,...(t.rotation||[]).filter(x=>x!==id)].slice(0,6);}else{const pool=t.players.filter(p=>p.pos!=='投'&&!p.farm&&!p.injury&&p.id!==id);t.order=[id,...pool.slice(0,8).map(p=>p.id)];const cfg=config238(t);cfg.mode='manual';cfg.left=[];cfg.fixed=[id];}
+ r=game(club,opp);
+ }catch(e){console.error(e);}finally{s=original;}
+ const box=r?.box266?.[0]?.find(p=>p.id===id);if(!box||!(box.pa||box.outs||box.g)){alert('引退選手を出場させられませんでした。開催は記録されていません。');return;}
+ (s.farewell371??=[]).push({year:s.year,id,name:p.name,club,team:s.teams[club].name,opponent:s.teams[opp].name,rank:c.rank,score:c.score,years:c.years,hr:r.hr,ar:r.ar,stat:box});save();render();alert(p.name+'選手、長年のご活躍ありがとうございました！');
+}
+function farewellText371(x){const b=x.stat||{};return `<b>${escape252(x.name)}</b> ${x.year}年 ／ 貢献度 ${x.rank}（${x.score}pt）／ 在籍 ${x.years}年<br>${escape252(x.team)} ${x.hr} - ${x.ar} ${escape252(x.opponent)}<br>${b.pos==='投'?`${Math.floor((b.outs||0)/3)}.${(b.outs||0)%3}回・${b.pk||0}奪三振`:`${b.ab||0}打数 ${b.h||0}安打 ${b.hr||0}本塁打`}<br><small>長年のご活躍ありがとうございました！</small>`;}
+const off371=renderOffseason;renderOffseason=function(){off371();if(s.day!==143||s.offStage!==1||!open32)return;const host=$('offBody32');if(!host)return;const slots=s.draft?.slots.filter(x=>x.team===s.club)||[];if(!slots.length)return;const rows=new Map(contribution370(s,s.club).map(p=>[p.id,p]));host.insertAdjacentHTML('beforeend',`<h3>引退記念試合・セレモニー</h3><small>貢献度B以上・引退了承後に任意開催。公式戦成績・収支には反映しません。</small>${slots.map(x=>{const c=rows.get(x.id),p=s.teams[s.club].players.find(p=>p.id===x.id),done=(s.farewell371||[]).find(z=>z.year===s.year&&z.id===x.id);if(!p||!c||c.score<120)return '';return `<p>${done?farewellText371(done):`${escape252(p.name)} 貢献度 ${c.rank}（${c.score}pt） ${farewellEligible371(p.id)?`<button onclick="farewell371(${p.id})">引退試合を開催</button>`:'引退確定後に開催可能'}`}</p>`;}).join('')}`);};
+function farewellHistory371(){const el=$('farewellHistory371');if(!el)return;el.innerHTML=(s.farewell371||[]).slice().reverse().map(x=>`<p>${farewellText371(x)}</p>`).join('')||'<p>開催記録なし</p>';}
+const records371=renderRecords;renderRecords=function(){records371();if($('farewellPanel371')?.open)farewellHistory371();};
 start3013();
