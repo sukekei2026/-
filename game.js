@@ -1753,4 +1753,32 @@ function matrixView314(){
 }
 const matchupBase314=matchupView313;matchupView313=function(){const old=$('matrix314')?.querySelector('.matrix-scroll314'),x=old?.scrollLeft||0,y=old?.scrollTop||0;matchupBase314();matrixView314();const next=$('matrix314')?.querySelector('.matrix-scroll314');if(next){next.scrollLeft=x;next.scrollTop=y;}};
 
+// v3.1.5: separate league aggregates, preserving interleague records.
+function leagueRecord315(world,day,h,a,r){
+ if(leagueOf(h)!==leagueOf(a))return;
+ const year=(world.leagueMatchups315??={})[world.year]??={pairs:{},days:[],names:world.teams.map(t=>t.name),leagues:world.teams.map((t,i)=>leagueOf(i))};
+ const i=Math.min(h,a),j=Math.max(h,a),key=i+':'+j,game=day+':'+key;
+ if(year.days.includes(game))return;
+ const x=h===i?r.hr:r.ar,z=h===i?r.ar:r.hr;
+ if(!Number.isFinite(x)||!Number.isFinite(z))return;
+ const p=year.pairs[key]??={w:0,l:0,d:0,rf:0,ra:0};
+ p[x>z?'w':x<z?'l':'d']++;p.rf+=x;p.ra+=z;year.days.push(game);
+}
+const steps315=gameSteps;gameSteps=function*(h,a){const r=yield* steps315(h,a);leagueRecord315(s,s.day,h,a,r);return r;};
+let leagueYear315='current',leagueMode315='wl',leagueChoice315=null;
+function leagueView315(){
+ const host=$('leagueMatchups315');if(!host||!s)return;
+ const all=s.leagueMatchups315||{},years=[...new Set([s.year,...Object.keys(all).map(Number)])].sort((a,b)=>b-a);
+ const records=leagueYear315==='career'?Object.values(all):[all[leagueYear315==='current'?s.year:Number(leagueYear315)]].filter(Boolean);
+ const leagues=[...new Set(s.teams.map((t,i)=>leagueOf(i)))];
+ const chosen=leagues.includes(leagueChoice315)?leagueChoice315:leagueOf(s.club);
+ const teams=s.teams.map((t,i)=>({i,name:t.name})).filter(t=>leagueOf(t.i)===chosen);
+ const pairs=matrixPairs314(records),old=host.querySelector('.matrix-scroll314'),x=old?.scrollLeft||0,y=old?.scrollTop||0;
+ const heading=t=>`<th scope="col" class="${t.i===s.club?'matrix-own':''}">${escape252(t.name)}</th>`;
+ const rows=teams.map(t=>`<tr><th scope="row" class="${t.i===s.club?'matrix-own':''}">${escape252(t.name)}</th>${teams.map(u=>{const i=t.i,j=u.i,p=pairs.get(Math.min(i,j)+':'+Math.max(i,j)),c=i===j?{label:'×',tone:'empty'}:matrixCell314(p,i>j,leagueMode315);return `<td class="matrix-${c.tone} ${i===s.club||j===s.club?'matrix-own-cell':''}">${c.label}</td>`;}).join('')}</tr>`).join('');
+ const count=[...pairs.entries()].filter(([k])=>k.split(':').map(Number).every(i=>leagueOf(i)===chosen)).reduce((n,[k,p])=>n+p.w+p.l+p.d,0);
+ host.innerHTML=`<label>リーグ <select onchange="leagueChoice315=Number(this.value);leagueView315()">${leagues.map(l=>`<option value="${l}" ${l===chosen?'selected':''}>${escape252(leagueLabel(l))}リーグ</option>`).join('')}</select></label><label>年度 <select onchange="leagueYear315=this.value;leagueView315()"><option value="current" ${leagueYear315==='current'?'selected':''}>今季</option><option value="career" ${leagueYear315==='career'?'selected':''}>通算</option>${years.map(y=>`<option ${String(y)===leagueYear315?'selected':''}>${y}</option>`).join('')}</select></label><label>表示 <select onchange="leagueMode315=this.value;leagueView315()">${[['wl','勝敗'],['pct','勝率'],['diff','得失点差']].map(([k,n])=>`<option value="${k}" ${leagueMode315===k?'selected':''}>${n}</option>`).join('')}</select></label><p><small>Ver.3.1.5導入後のリーグ内 ${count} 試合を集計。縦の球団基準。緑：勝ち越し／赤：負け越し／—：記録なし。</small></p><div class="matrix-scroll314" tabindex="0" aria-label="リーグ戦対戦成績一覧"><table class="matrix-table314"><thead><tr><th>球団</th>${teams.map(heading).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+ const next=host.querySelector('.matrix-scroll314');if(next){next.scrollLeft=x;next.scrollTop=y;}
+}
+const view315=interView310;interView310=function(){view315();if($('leagueMatchups315')?.parentElement.open)leagueView315();};
 start3013();
