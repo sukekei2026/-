@@ -223,6 +223,22 @@ async function annualSelection3017(db,year,expectedStamp,onlyFields=null){
  return {years:[...years].filter(Number.isSafeInteger).sort((a,b)=>a-b),hasUnknown:years.has(null),selected,total,count,reads:cache.size};
 }
 
+// v3029: verify the current snapshot and archive directory without fetching historical rows.
+async function currentDirectory3029(db,expectedStamp){
+ const r=await getArchiveRecord3015(db,'standalone3013');
+ if(r?.format!==3||r.stamp!==expectedStamp)throw Error('最新の年度別保存がありません');
+ const raw=await decode298(r.current);
+ if(await digest3013(JSON.stringify([raw,r.fields]))!==r.hash)throw Error('管理情報の整合性異常');
+ const current=JSON.parse(raw);
+ if(current.savedAt271!==r.stamp||!r.fields||typeof r.fields!=='object')throw Error('保存情報の異常');
+ let count=0;const years=new Set();
+ for(const [field,refs] of Object.entries(r.fields)){
+  if(!archiveFields308.includes(field)||!Array.isArray(refs)||Object.hasOwn(current,field))throw Error('管理情報の異常');
+  for(const ref of refs){if(!ref||! /^[a-f0-9]{64}$/.test(ref.hash)||(ref.year!==null&&!Number.isSafeInteger(ref.year)))throw Error('記録の識別情報異常');count++;if(ref.year!==null)years.add(ref.year);}
+ }
+ return {current,years:[...years].sort((a,b)=>a-b),count};
+}
+
 // v3018: try newest snapshot first; do not decode the redundant previous world on success.
 let bootArchive3018='未実行';
 async function readAnnualFast3018(db,validate){
