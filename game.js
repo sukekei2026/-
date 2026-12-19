@@ -1781,4 +1781,31 @@ function leagueView315(){
  const next=host.querySelector('.matrix-scroll314');if(next){next.scrollLeft=x;next.scrollTop=y;}
 }
 const view315=interView310;interView310=function(){view315();if($('leagueMatchups315')?.parentElement.open)leagueView315();};
+// v320: conservative magic based on remaining fixtures and final winning percentage.
+function magic320(world){
+ const n=world.teams.length, rem=Array(n).fill(0), direct=Array.from({length:n},()=>Array(n).fill(0));
+ for(const round of world.schedule.slice(world.day))for(const [a,b] of round){rem[a]++;rem[b]++;direct[a][b]++;direct[b][a]++;}
+ const teams=world.teams, out={};
+ const ratio=(w,l)=>w+l?w/(w+l):0;
+ const beats=(w,l,v,k)=>ratio(w,l)>ratio(v,k)+1e-12||(Math.abs(ratio(w,l)-ratio(v,k))<1e-12&&w>v);
+ for(let i=0;i<n;i++){
+  const a=teams[i], rivals=teams.map((b,j)=>({b,j})).filter(({j})=>j!==i&&leagueOf(j)===leagueOf(i));
+  const clinched=rivals.every(({b,j})=>beats(a.w,a.l+rem[i],b.w+rem[j],b.l));
+  if(clinched){out[i]={magic:0,self:true};continue;}
+  const self=rivals.every(({b,j})=>beats(a.w+rem[i],a.l,b.w+rem[j]-direct[i][j],b.l+direct[i][j]));
+  const otherSelf=rivals.some(({b,j})=>!beats(a.w+rem[i]-direct[i][j],a.l+direct[i][j],b.w+rem[j],b.l));
+  let m=null;
+  if(self&&!otherSelf){m=0;for(const {b,j} of rivals){let worst=0;for(let x=0;x<=rem[i];x++){let lo=0,hi=rem[j]+1;while(lo<hi){const y=(lo+hi)>>1;if(beats(a.w+x,a.l+rem[i]-x,b.w+rem[j]-y,b.l+y))hi=y;else lo=y+1;}if(lo>0)worst=Math.max(worst,x+Math.min(lo-1,rem[j])+1);}m=Math.max(m,worst);}if(m>rem[i])m=null;}
+  out[i]={magic:m,self};
+ }
+ return {out,rem};
+}
+function updateMagic320(){
+ const {out}=magic320(s), state=s.magic320?.year===s.year?s.magic320:{year:s.year,values:{},events:[]};
+ for(const [i,v] of Object.entries(out)){const old=state.values[i]?.magic??null, now=v.magic;if(old===now)continue;const text=now===0?'リーグ優勝決定！':now===null?'優勝マジック消滅':old===null?`優勝マジック M${now} 点灯`:`優勝マジック M${now}`;if(now===0||now===null||old===null)state.events.push({day:s.day,team:s.teams[i].name,text});}
+ state.values=out;s.magic320=state;
+}
+const economy320=economyDay;economyDay=function(){economy320();updateMagic320();};
+const render320=render;render=function(){render320();if(!s)return;const {out,rem}=magic320(s);const host=$('standings');if(!host)return;host.querySelectorAll('table').forEach((table,l)=>{const ranked=s.teams.map((t,i)=>({t,i})).filter(({i})=>leagueOf(i)===l).sort((a,b)=>pct(b.t)-pct(a.t)||b.t.w-a.t.w);const header=table.rows[0];if(!header)return;header.insertAdjacentHTML('beforeend','<th>残</th>');ranked.forEach(({i},j)=>{const row=table.rows[j+1];if(!row)return;const m=out[i].magic,c=row.cells[6-1];if(m!==null&&c){const gap=j?c.textContent+' / ':'';c.innerHTML=escape252(gap)+`<strong class="magic320">${m===0?'優勝':'M'+m}</strong>`;}row.insertAdjacentHTML('beforeend',`<td>${rem[i]}</td>`);});});const events=s.magic320?.year===s.year?s.magic320.events:[];if(events.length)host.insertAdjacentHTML('beforeend',`<details open><summary>優勝争いの通知</summary>${events.slice(-12).reverse().map(e=>`<p>第${e.day}試合日 ${escape252(e.team)}：${escape252(e.text)}</p>`).join('')}</details>`);};
+
 start3013();
