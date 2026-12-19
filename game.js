@@ -806,7 +806,7 @@ const render284=render;render=function(){render284();let e=$('rotation'),t=s.tea
 // 2.8.6: manual and automatic offseason share the same roster review.
 const off285=offNext;offNext=function(){if(s.day===143&&s.offStage===2&&s.draft?.slots)trim222();return off285();};
 const setup285=setup32;setup32=function(){if(s.offStage===3&&s.draft&&!s.draft.v153)trim222();return setup285();};
-function aiFree285(){if(s.day!==143||s.offStage!==4||s.aiFree285===s.year)return;s.aiFree285=s.year;ensureMarket();ensureEconomy();for(let [i,t] of s.teams.entries()){if(i===s.club||t.players.length>=68)continue;let candidates=(s.freeAgents||[]).filter(p=>!p.injury&&p.age<36&&p.releasedYear===s.year&&p.lastTeam293!==t.name&&!s.teams.some(u=>u.players.some(q=>q.id===p.id))).map(p=>{let peers=t.players.filter(q=>q.pos===p.pos),score=releaseScore222(p),weak=peers.length?Math.min(...peers.map(releaseScore222)):35;return {p,value:score-weak-Math.min(10,(p.salary||0)/1000)};}).filter(x=>x.value>=12&&t.econ.cash>Math.max(500,x.p.salary||0)*2).sort((a,b)=>b.value-a.value);let p=candidates[0]?.p;if(!p)continue;p.farm=true;p.contract=1;p.renewed=s.year;t.players.push(p);s.freeAgents=s.freeAgents.filter(q=>q.id!==p.id);marketLog(t.name+'：'+p.name+' 自由契約から獲得');}save();}
+function aiFree285(){if(s.day!==143||s.offStage!==4||s.aiFree285===s.year)return;s.aiFree285=s.year;ensureMarket();ensureEconomy();for(let [i,t] of s.teams.entries()){if(i===s.club||t.players.length>=68)continue;let candidates=(s.freeAgents||[]).filter(p=>!p.injury&&p.age<36&&p.releasedYear===s.year&&p.lastTeam293!==t.name&&!s.teams.some(u=>u.players.some(q=>q.id===p.id))).map(p=>{let peers=t.players.filter(q=>q.pos===p.pos),score=releaseScore222(p),weak=peers.length?Math.min(...peers.map(releaseScore222)):35;return {p,value:score-weak-Math.min(10,(p.salary||0)/1000)+cpuNeed385(t,p)*.55+cpuAge385(t,p)-5};}).filter(x=>x.value>=12&&t.econ.cash>Math.max(500,x.p.salary||0)*2).sort((a,b)=>b.value-a.value);let p=candidates[0]?.p;if(!p)continue;p.farm=true;p.contract=1;p.renewed=s.year;t.players.push(p);s.freeAgents=s.freeAgents.filter(q=>q.id!==p.id);marketLog(t.name+'：'+p.name+' 自由契約から獲得');}save();}
 const fa285=faPrepare;faPrepare=function(){aiFree285();return fa285();};
 
 
@@ -1299,7 +1299,7 @@ const openingBase2952=opening255;
 opening255=function(){openingBase2952();const t=s.teams[s.club];fillRotation2949(t);const actual=slots2948(t),ids=new Set(t.players.map(p=>p.id));t.rotation=Array.from({length:6},(_,i)=>{const old=t.rotation?.[i];return ids.has(old)&&locks2941(t).includes(old)?old:actual[i]?.id??null;});save();};
 // Fill AI shortfalls only after FA, using available released players, not generated players.
 const yearBase2952=nextYear;
-nextYear=function(){if(s.day===143&&s.offStage===6){for(const [i,t] of s.teams.entries()){if(i===s.club&&auto156===null)continue;while(t.players.length<66){const p=(s.freeAgents||[]).filter(p=>p.releasedYear===s.year&&p.lastTeam293!==t.name&&!p.injury&&!s.teams.some(u=>u.players.some(q=>q.id===p.id))&&t.econ.cash>p.salary).sort((a,b)=>draftScore(t,b)-draftScore(t,a))[0];if(!p)break;p.farm=true;p.contract=1;p.renewed=s.year;t.players.push(p);s.freeAgents=s.freeAgents.filter(q=>q.id!==p.id);marketLog(t.name+'：'+p.name+' 自由契約から獲得');}}}return yearBase2952();};
+nextYear=function(){if(s.day===143&&s.offStage===6){for(const [i,t] of s.teams.entries()){if(i===s.club&&auto156===null)continue;while(t.players.length<66){const p=(s.freeAgents||[]).filter(p=>p.releasedYear===s.year&&p.lastTeam293!==t.name&&!p.injury&&!s.teams.some(u=>u.players.some(q=>q.id===p.id))&&t.econ.cash>p.salary).sort((a,b)=>need2953(t,b)-need2953(t,a))[0];if(!p)break;p.farm=true;p.contract=1;p.renewed=s.year;t.players.push(p);s.freeAgents=s.freeAgents.filter(q=>q.id!==p.id);marketLog(t.name+'：'+p.name+' 自由契約から獲得');}}}return yearBase2952();};
 
 
 // v2953: recruitment based on positional depth and sustainable payroll.
@@ -2085,4 +2085,10 @@ function freeView384(){
  }
 }
 const render384=render;render=function(){const r=render384();if(auto156===null||!deferredRender2920)freeView384();return r;};
+// v385: CPU roster planning, using disclosed draft estimates only.
+function cpuGroup385(p){return ['左','中','右','外'].includes(p.pos)?'外':p.pos;}
+function cpuNeed385(t,p){const k=cpuGroup385(p),peers=t.players.filter(q=>q!==p&&cpuGroup385(q)===k),target=k==='投'?28:k==='外'?9:5,young=peers.filter(q=>q.age<=24).length,old=peers.filter(q=>q.age>=32).length;return Math.min(18,Math.max(0,target-peers.length)*2)+Math.min(8,Math.max(0,Math.ceil(target/3)-young)*2)+Math.min(6,old*1.2);}
+function cpuAge385(t,p){const rebuilding=pct(t)<.43&&t.w+t.l>=45;return rebuilding?Math.max(0,27-p.age)*1.1-Math.max(0,p.age-30)*1.4:Math.max(0,30-p.age)*.25-Math.max(0,p.age-34)*1.5;}
+const draftBase385=draftScore;draftScore=function(t,p){if(!s||t===s.teams[s.club]||s.offStage!==3||!s.draft?.pool.includes(p))return draftBase385(t,p);const estimate=draftEstimate381(p);return (estimate<0?50:estimate)+cpuNeed385(t,p)+cpuAge385(t,p);};
+const needBase385=need2953;need2953=function(t,p,estimated=false){const base=needBase385(t,p,estimated);if(t===s.teams[s.club])return base;return base+cpuNeed385(t,p)*.55+cpuAge385(t,p)-5;};
 start3013();
