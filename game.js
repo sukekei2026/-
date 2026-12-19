@@ -1689,4 +1689,39 @@ function interAwardsView312(){
 }
 const view312=interView310;interView310=function(){view312();interAwardsView312();};
 
+// v3.1.3: compact annual matchup aggregates, independent of game logs.
+function matchupRecord313(world,day,h,a,r){
+ if(leagueOf(h)===leagueOf(a))return;
+ const year=(world.matchups313??={})[world.year]??={pairs:{},days:[],names:world.teams.map(t=>t.name),leagues:world.teams.map((t,i)=>leagueOf(i))};
+ const i=Math.min(h,a),j=Math.max(h,a),key=i+':'+j,game=day+':'+key;
+ if(year.days.includes(game))return;
+ const x=h===i?r.hr:r.ar,z=h===i?r.ar:r.hr;
+ if(!Number.isFinite(x)||!Number.isFinite(z))return;
+ const p=year.pairs[key]??={w:0,l:0,d:0,rf:0,ra:0};
+ p[x>z?'w':x<z?'l':'d']++;p.rf+=x;p.ra+=z;year.days.push(game);
+}
+const steps313=gameSteps;gameSteps=function*(h,a){const r=yield* steps313(h,a);matchupRecord313(s,s.day,h,a,r);return r;};
+function matchupAdd313(target,p,reverse=false){target.w+=reverse?p.l:p.w;target.l+=reverse?p.w:p.l;target.d+=p.d;target.rf+=reverse?p.ra:p.rf;target.ra+=reverse?p.rf:p.ra;}
+function matchupRows313(records,club){
+ const leagues=new Map(),teams=new Map();
+ const add=(map,key,name,p,reverse)=>{if(!map.has(key))map.set(key,{name,w:0,l:0,d:0,rf:0,ra:0});matchupAdd313(map.get(key),p,reverse);};
+ for(const y of records)for(const [key,p] of Object.entries(y.pairs)){
+  const [i,j]=key.split(':').map(Number),a=y.leagues[i],b=y.leagues[j];
+  if(a!==b){const lo=Math.min(a,b),hi=Math.max(a,b);add(leagues,lo+':'+hi,leagueLabel(lo)+'リーグ 対 '+leagueLabel(hi)+'リーグ',p,a!==lo);}
+  if(i===club||j===club){const other=i===club?j:i;add(teams,other,y.names[other],p,j===club);}
+ }
+ return {leagues:[...leagues.values()],teams:[...teams.values()].sort((a,b)=>pct(b)-pct(a)||b.w-a.w)};
+}
+let matchupYear313='current',matchupClub313=null;
+function matchupView313(){
+ const el=$('matchups313');if(!el||!s)return;
+ const all=s.matchups313||{},years=[...new Set([s.year,...Object.keys(all).map(Number)])].sort((a,b)=>b-a);
+ const selected=matchupYear313==='career'?years:[matchupYear313==='current'?s.year:Number(matchupYear313)];
+ const records=selected.map(y=>all[y]).filter(Boolean),club=matchupClub313??s.club,rows=matchupRows313(records,club);
+ const count=records.reduce((n,y)=>n+y.days.length,0),expected=selected.reduce((n,y)=>n+(s.interleague310?.[y]?.days.length||0),0);
+ const table=rs=>rs.length?`<div class="scroll"><table><tr><th>対戦</th><th>試合</th><th>勝</th><th>敗</th><th>分</th><th>勝率</th><th>得点</th><th>失点</th><th>得失点差</th></tr>${rs.map(p=>`<tr><td>${escape252(p.name)}</td><td>${p.w+p.l+p.d}</td><td>${p.w}</td><td>${p.l}</td><td>${p.d}</td><td>${p.w+p.l?rate(p.w,p.w+p.l):'—'}</td><td>${p.rf}</td><td>${p.ra}</td><td>${p.rf-p.ra}</td></tr>`).join('')}</table></div>`:'<p>対戦記録なし</p>';
+ el.innerHTML=`<label>年度 <select onchange="matchupYear313=this.value;matchupView313()"><option value="current" ${matchupYear313==='current'?'selected':''}>今季</option><option value="career" ${matchupYear313==='career'?'selected':''}>通算</option>${years.map(y=>`<option ${String(y)===matchupYear313?'selected':''}>${y}</option>`).join('')}</select></label><p><small>Ver.3.1.3導入後のみ集計：${count} 試合（全球団）${count<expected?'・過去の未集計試合あり':''}。リーグ間は左側リーグ基準。</small></p><h3>リーグ間対戦</h3>${table(rows.leagues)}<h3>球団別対戦</h3><label>球団 <select onchange="matchupClub313=Number(this.value);matchupView313()">${s.teams.map((t,i)=>`<option value="${i}" ${i===club?'selected':''}>${escape252(t.name)}${i===s.club?'（自球団）':''}</option>`).join('')}</select></label>${table(rows.teams)}`;
+}
+const view313=interView310;interView310=function(){view313();if($('matchups313')?.parentElement.open)matchupView313();};
+
 start3013();
