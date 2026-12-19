@@ -2446,4 +2446,19 @@ function contextText463(x,prev){
 let previousLogs463=[];const stepContext463=stepWatch;stepWatch=function(...a){previousLogs463=watchLogs461().slice();try{return stepContext463(...a);}finally{previousLogs463=[];}};
 playText461=function(x,index,rows){const all=watchLogs461();let i=all.indexOf(x),prev=i>0?all[i-1]:null;if(i<0){const g=s.last?.find(g=>g.h===s.club||g.a===s.club);const logs=g?.logs||[];i=logs.indexOf(x);if(i>0)prev=logs[i-1];}if(!prev&&index>0)prev=rows[index-1];if(!prev&&index===0&&previousLogs463.length)prev=previousLogs463[previousLogs463.length-1];return contextText463(x,prev);};
 
+// 4.6.4: special calls from recorded plays and complete box scores.
+const playSpecialBase464=playText461;
+playText461=function(x,index,rows){let text=playSpecialBase464(x,index,rows);if(!x)return text;const ev=x.event||'',score=x.runs,side=x.side?1:0;
+ if(ev==='本塁打'){const label=x.sc===4?'満塁ホームラン':'ホームラン';text=text.replace('ホームラン。',(x.hrNo>0?'第'+x.hrNo+'号、':'')+label+'！');}
+ if(side===1&&x.inn>=9&&x.sc>0&&Array.isArray(score)&&score[1]>score[0]&&score[1]-x.sc<=score[0])text+='サヨナラ！ 試合を決めました！';
+ return text;
+};
+const resultSpecialBase464=resultText461;
+resultText461=function(g){let text=resultSpecialBase464(g);if(!g||!Array.isArray(g.box266)||g.box266.length!==2)return text;const boxes=g.box266;
+ for(let i=0;i<2;i++){const own=i?g.ar:g.hr,opp=i?g.hr:g.ar,team=names[i?g.a:g.h],bat=boxes[i].filter(p=>p.pos!=='投'),other=boxes[1-i].filter(p=>p.pos!=='投'),pitch=boxes[i].filter(p=>p.pos==='投'&&p.outs>0);for(const p of bat)if(p.h>=3)text+=p.name+'、'+p.h+'安打、猛打賞です。';
+ if(own>opp&&opp===0){const hits=other.reduce((n,p)=>n+(p.h||0),0),outs=pitch.reduce((n,p)=>n+p.outs,0);text+=team+'、完封勝利！';if(hits===0&&outs>=27&&pitch.length===1){const p=pitch[0],logs=g.logs||[],op=logs.filter(x=>x.side===(i?1:0));const reached=op.some(x=>x.bases?.some(Boolean)||/四球|死球|失策|振り逃げ/.test(x.event||''));const pa=other.reduce((n,p)=>n+(p.pa||0),0);text+=p.name+'、'+(!reached&&pa===outs?'完全試合':'ノーヒットノーラン')+'達成！';}}
+ }
+ for(const p of g.farewell452||[])if(p.appeared)text+=p.name+'選手、引退試合。長年のご活躍、お疲れさまでした。';return text;
+};
+
 start3013();
