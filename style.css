@@ -26,3 +26,5 @@ body{font:15px system-ui,sans-serif;background:#eef3f0;color:#172e27;margin:0}ma
 .newsItem352{border-bottom:1px solid #64748b;padding:8px}.newsItem352 b,.newsLatest352{color:#eab308}.newsOwn352{border-left:4px solid #34d399;padding-left:8px}
 
 .abilities410{display:grid;grid-template-columns:repeat(2,minmax(108px,1fr));gap:4px 8px;text-align:left;white-space:nowrap}.abilities410>span{display:flex;align-items:center;justify-content:space-between;gap:5px}.abilities410 small{font-size:11px}.abilities410 .rank{white-space:nowrap}#training391 [data-name410]{display:inline-block;padding:4px 6px;border-radius:5px}
+
+#camp420 .abilities410{grid-template-columns:repeat(2,minmax(76px,1fr));gap:2px 5px}#camp420 td{padding:4px}#camp420 .pitch412{grid-column:1/-1;font-size:11px}#camp420 select{max-width:145px}
