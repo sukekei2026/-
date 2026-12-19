@@ -26,7 +26,7 @@ function cancelWatch(){if(!live||!confirm('この試合を開始前に戻しま�
 function abilityLabels(p){return p.pos==='投'?['球速','球威','制球','スタミナ','変化球総合','緩急','クイック']:['ミート','パワー','選球眼','走力','走塁','肩力','守備力','捕球'];}
 function ensureGrowth(){s.growthReport??=[];for(const t of s.teams)for(const p of t.players){if(p.dev)continue;let peak=25+rand(9);p.dev={peak,rate:.65+Math.random()*.7,decline:.65+Math.random()*.7,cap:p.a.map(v=>Math.min(100,v+5+rand(26))),raw:[...p.a],offset:p.est.map((v,i)=>v-p.a[i]),base:[...p.a],lastG:p.g||0,burst:0};p.training='auto';}}
 function setTraining(id,v){let p=s.teams[s.club].players.find(q=>q.id===id);if(p){p.training=v;save();}}
-function developDay(){sync221();ensureGrowth();ensureEconomy();for(const t of s.teams)for(const p of t.players){let d=p.dev,played=p.g>d.lastG||p.farmPlayed;d.lastG=p.g;let focus=p.training==='auto'?d.raw.indexOf(Math.min(...d.raw)):+p.training; if(Math.random()<.00012&&p.age<30){d.burst=25;if(t===s.teams[s.club])s.growthReport.unshift({day:s.day,id:p.id,text:p.name+'：急成長の兆し'});}const factor423=growthFactor423(p,p.age+s.day/143);for(let i=0;i<p.a.length;i++){let physical=p.pos==='投'?[0,2].includes(i):[3,5].includes(i);let age=p.age+s.day/143;let gain=age<d.peak?(.012+(d.peak-age)*.003)*d.rate:age<d.peak+3?.008*d.rate:0;gain*= (p.injury?0.2:1)*(played?1.25:1)*(i===focus?1.65:1)*(d.burst?2.5:1);gain*=Math.max(.15,1-(p.fatigue||0)/125)*(1+(t.econ.coach-50)*.002+(facilityLevel287(t,p)-1)*.025);gain*=.85*factor423;let loss=Math.max(0,age-d.peak-(physical?0:2))*(physical?.010:.008)*d.decline;d.raw[i]=clamp(d.raw[i]+gain-loss,1,d.cap[i]);p.a[i]=Math.round(d.raw[i]);p.est[i]=clamp(p.a[i]+d.offset[i],1,100);}if(d.burst)d.burst--;if(s.day%28===0||s.day===143){let changes=p.a.map((v,i)=>v-d.base[i]);if(t===s.teams[s.club]&&indices221(p).some(i=>changes[i]))s.growthReport.unshift({day:s.day,id:p.id,text:p.name+'：'+changes.map((v,i)=>v&&indices221(p).includes(i)?abilityLabels(p)[i]+(v>0?'+':'')+v:'').filter(Boolean).join(' / ')});d.base=[...p.a];}}s.growthReport=s.growthReport.slice(0,150);}
+function developDay(){sync221();ensureGrowth();ensureEconomy();for(const t of s.teams)for(const p of t.players){let d=p.dev,played=p.g>d.lastG||p.farmPlayed;d.lastG=p.g;let focus=p.training==='auto'?d.raw.indexOf(Math.min(...d.raw)):+p.training; if(Math.random()<.00012&&p.age<30){d.burst=25;if(t===s.teams[s.club])s.growthReport.unshift({day:s.day,id:p.id,text:p.name+'：急成長の兆し'});}const curve=growthCurve424(p,p.age+s.day/143);for(let i=0;i<p.a.length;i++){let physical=p.pos==='投'?[0,1,3,6].includes(i):[1,3,4,5].includes(i);let gain=curve.gain*d.rate;gain*= (p.injury?0.2:1)*(played?1.25:1)*(i===focus?1.65:1)*(d.burst?2.5:1);gain*=Math.max(.15,1-(p.fatigue||0)/125)*(1+(t.econ.coach-50)*.002+(facilityLevel287(t,p)-1)*.025);gain*=.85;let loss=(physical?curve.physical:curve.technical)*d.decline;d.raw[i]=clamp(d.raw[i]+gain-loss,1,d.cap[i]);p.a[i]=Math.round(d.raw[i]);p.est[i]=clamp(p.a[i]+d.offset[i],1,100);}if(d.burst)d.burst--;if(s.day%28===0||s.day===143){let changes=p.a.map((v,i)=>v-d.base[i]);if(t===s.teams[s.club]&&indices221(p).some(i=>changes[i]))s.growthReport.unshift({day:s.day,id:p.id,text:p.name+'：'+changes.map((v,i)=>v&&indices221(p).includes(i)?abilityLabels(p)[i]+(v>0?'+':'')+v:'').filter(Boolean).join(' / ')});d.base=[...p.a];}}s.growthReport=s.growthReport.slice(0,150);}
 function renderGrowth(){let e=$('growthReport');if(!e)return;let rows=s.growthReport.filter(r=>s.teams[s.club].players.some(p=>p.id===r.id));e.innerHTML=rows.length?rows.slice(0,40).map(r=>`<p><small>${r.day}試合日</small> ${r.text}</p>`).join(''):'<p>28試合日ごとに能力変化を報告します。</p>';}
 
 const statKeys='pa ab h hr bb k rbi tb outs er pk pbb ph g w l sb cs e sf sh hbp phbp sv hd rw hp'.split(' ');
@@ -1125,6 +1125,18 @@ function awardName2939(a,p){
 function growthProfile423(p){const d=p.dev;if(!d||!Number.isFinite(d.peak))return null;if(!d.profile423){const u=((Math.imul(Number(p.id)||1,2654435761)>>>0)%1000)/1000;d.profile423=d.peak<=27?(u<.25?'超早熟型':'早熟型'):d.peak<=30?(u<.18?'持続型':u<.36?'波型':'普通型'):(u<.22?'大器晩成型':'晩成型');}return d.profile423;}
 function growthType2940(p){return growthProfile423(p)||'未判明';}
 function growthFactor423(p,age){switch(growthProfile423(p)){case '超早熟型':return age<23?1.22:age<27?.85:.65;case '早熟型':return age<25?1.10:.92;case '持続型':return age<25?.88:1.05;case '波型':return 1+.25*Math.sin((age-18)*2.1+(Number(p.id)||0)%7);case '大器晩成型':return age<25?.65:age<29?.95:1.15;case '晩成型':return age<25?.85:1.03;default:return 1;}}
+// 4.2.4: deterministic individual plateau, preserving saved peak, cap and raw abilities.
+function growthCurve424(p,age){
+ const d=p.dev,type=growthProfile423(p),u=((Math.imul((Number(p.id)||1)^0x51ed270b,1597334677)>>>0)%1000)/999;
+ const profiles={'超早熟型':[.5,1.15,1.12],'早熟型':[1,1.05,1.05],'普通型':[1.5,1,1],'持続型':[3,.85,.85],'波型':[1.5,1,1],'晩成型':[.8,.88,1.12],'大器晩成型':[.3,.82,1.22]};
+ const [hold,scale,wear]=profiles[type]||profiles['普通型'];
+ const plateau=hold+u*1.5,delta=age-d.peak;
+ const gain=(delta<0?.012+Math.min(7,-delta)*.003: .012*Math.max(0,1-delta/(plateau+1)))*scale*growthFactor423(p,age)*Math.max(0,Math.min(1,(39-age)/5));
+ const physical=(Math.max(0,delta-plateau)*.008+Math.max(0,age-31)*.0035+Math.max(0,age-37)*.004)*wear;
+ const technical=(Math.max(0,delta-plateau-1.5)*.005+Math.max(0,age-34)*.0025+Math.max(0,age-39)*.003)*wear;
+ return {gain,physical,technical};
+}
+
 const detail2940=detail;detail=function(id){detail2940(id);const e=$('playerDetail'),p=s.teams.flatMap(t=>t.players).find(q=>q.id===id);if(!e||!p||profile241.tab!=='ability')return;e.querySelector('.growth2940')?.remove();const h=e.querySelector('h3');if(h){const d=document.createElement('p');d.className='growth2940';d.textContent='成長タイプ：'+growthType2940(p);h.after(d);}};profileFrom242=detail;
 
 
@@ -2207,7 +2219,7 @@ function campApply421(k){
  if(v==='rest'){const old=p.fatigue||0;p.fatigue=Math.max(0,old-25);result[p.id]='休養・疲労 '+(p.fatigue-old);continue;}
  const pit=p.pos==='投',factor=Math.max(.25,Math.min(1.2,1-(p.age-24)*.045))*(d.rate||1)*(1+((t.econ.coach||50)-50)*.004+(facilityLevel287(t,p)-1)*.07);let targets=pit?(v==='control'?[2]:v==='pitch'?[0,1,3,4]:[0,1,2,3,4]):(v==='bat'?[0,1]:v==='field'?[3,5,6,7]:[0,1,3,5,6,7]);
  if(v==='auto')targets=[targets.reduce((a,b)=>p.a[a]<=p.a[b]?a:b)];
- const gain=Math.min(2.5,Math.max(0,factor*(v==='auto'?.85:1.5)/Math.sqrt(targets.length)));
+ const gain=Math.min(2.5,Math.max(0,Math.min(1,growthCurve424(p,p.age).gain/.012)*factor*(v==='auto'?.85:1.5)/Math.sqrt(targets.length)));
  for(const i of targets){if(pit&&i===4){const keys=Object.keys(p.extra.pitches||{}).filter(x=>p.extra.pitches[x]>0&&p.extra.pitches[x]<100);if(keys.length){const key=keys.reduce((a,b)=>p.extra.pitches[a]<=p.extra.pitches[b]?a:b);const old=p.extra.pitches[key];p.extra.pitches[key]=Math.min(100,old+Math.round(gain));if(p.extra.pitches[key]>old)changes.push((key===original237?p.originalName237||key:key)+' +'+(p.extra.pitches[key]-old));}continue;}
  const old=p.a[i],raw=d.raw[i]??old;d.raw[i]=Math.max(raw,Math.min(d.cap[i]??100,raw+gain));p.a[i]=Math.round(d.raw[i]);p.est[i]=clamp(p.a[i]+(d.offset[i]||0),1,100);if(p.a[i]>old)changes.push(abilityLabels(p)[i]+' +'+(p.a[i]-old));}
  result[p.id]=changes.join(' / ')||'表示能力変化なし';
