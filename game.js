@@ -1508,9 +1508,11 @@ async function start3013(){
  const parse=v=>{try{const x=JSON.parse(v);return {world:valid(x)?x:null,stamp:Number(x?.savedAt271)||0};}catch(e){return {world:null,stamp:0};}};
  let local={world:null,stamp:0},legacy={world:null,stamp:0};
  try{raw=localStorage.getItem('baseball-v01');had=raw!==null;}catch(e){uncertain=true;}
- try{db271=await open271();try{other=await read271();had=had||other!=null;}catch(e){uncertain=true;}
- try{standalone=await readStandalone3013(db271,valid);had=had||!!standalone;}catch(e){had=true;}
- local=parse(raw);legacy=parse(other);
+ try{db271=await open271();
+ const results=await Promise.allSettled([readLegacyBoot3030(db271,valid),readStandalone3013(db271,valid)]);
+ if(results[0].status==='fulfilled'){legacy=results[0].value;had=had||legacy.found;recovered2919=legacy.recovered;}else{uncertain=true;}
+ if(results[1].status==='fulfilled'){standalone=results[1].value;had=had||!!standalone;}else{had=true;}
+ local=parse(raw);
  const legacyStamp=Math.max(local.stamp,legacy.stamp);
  if(!standalone||standalone.savedAt271<legacyStamp){try{shadow=await readAutoArchive3012(db271,valid);}catch(e){}}
  }catch(e){uncertain=true;}
@@ -1594,4 +1596,15 @@ recordRows=function(y,l,k){
  for(const r of map.values()){const a=extras.get(r.id);if(a){r.statYear275=1;r.partial275=true;for(const key of newKeys275)r[key]=a[key];}}
  return [...map.values()];
 };
+// v3030: startup-only legacy reader; decode and parse each candidate at most once.
+async function readLegacyBoot3030(db,validate){
+ let found=false;
+ for(const key of ['current','previous']){
+  const value=await getArchiveRecord3015(db,key);
+  if(value==null)continue;
+  found=true;
+  try{const world=JSON.parse(await decode298(value));if(validate(world))return {world,stamp:Number(world.savedAt271)||0,found,recovered:key==='previous'};}catch(e){}
+ }
+ return {world:null,stamp:0,found,recovered:false};
+}
 start3013();
