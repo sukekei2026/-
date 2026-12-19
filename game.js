@@ -1724,4 +1724,33 @@ function matchupView313(){
 }
 const view313=interView310;interView310=function(){view313();if($('matchups313')?.parentElement.open)matchupView313();};
 
+// v3.1.4: matrix derived from existing annual matchup aggregates.
+let matrixMode314='wl';
+function matrixPairs314(records){
+ const pairs=new Map();
+ for(const y of records)for(const [key,p] of Object.entries(y.pairs||{})){
+  if(!pairs.has(key))pairs.set(key,{w:0,l:0,d:0,rf:0,ra:0});
+  matchupAdd313(pairs.get(key),p);
+ }
+ return pairs;
+}
+function matrixCell314(p,reverse,mode){
+ if(!p)return {label:'—',tone:'empty'};
+ const w=reverse?p.l:p.w,l=reverse?p.w:p.l,d=p.d,diff=reverse?p.ra-p.rf:p.rf-p.ra;
+ return {label:mode==='pct'?(w+l?rate(w,w+l):'—'):mode==='diff'?(diff>0?'+':'')+diff:`${w}-${l}${d?' ('+d+'分)':''}`,tone:w>l?'win':w<l?'loss':'even'};
+}
+function matrixView314(){
+ const host=$('matchups313');if(!host||!s)return;
+ const all=s.matchups313||{},records=matchupYear313==='career'?Object.values(all):[all[matchupYear313==='current'?s.year:Number(matchupYear313)]].filter(Boolean);
+ const pairs=matrixPairs314(records),teams=s.teams.map((t,i)=>({i,name:t.name})).sort((a,b)=>leagueOf(a.i)-leagueOf(b.i)||a.i-b.i);
+ const heading=t=>`<th class="${t.i===s.club?'matrix-own':''}" scope="col" title="${escape252(t.name)}">${escape252(t.name)}</th>`;
+ const rows=teams.map(t=>`<tr><th scope="row" class="${t.i===s.club?'matrix-own':''}">${escape252(t.name)}</th>${teams.map(u=>{
+  const i=t.i,j=u.i,key=Math.min(i,j)+':'+Math.max(i,j),p=pairs.get(key),c=i===j?{label:'×',tone:'empty'}:matrixCell314(p,i>j,matrixMode314);
+  return `<td class="matrix-${c.tone} ${i===s.club||j===s.club?'matrix-own-cell':''}">${c.label}</td>`;
+ }).join('')}</tr>`).join('');
+ const section=document.createElement('section');section.id='matrix314';section.innerHTML=`<h3>交流戦対戦成績一覧</h3><label>表示 <select onchange="matrixMode314=this.value;matchupView313()">${[['wl','勝敗'],['pct','勝率'],['diff','得失点差']].map(([k,n])=>`<option value="${k}" ${matrixMode314===k?'selected':''}>${n}</option>`).join('')}</select></label><p><small>縦の球団から見た成績。緑：勝ち越し／赤：負け越し／—：記録なし。勝敗の括弧内は引分数。年度は上の選択と連動。</small></p><div class="matrix-scroll314" tabindex="0" aria-label="交流戦対戦成績一覧"><table class="matrix-table314"><thead><tr><th>球団</th>${teams.map(heading).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+ const old=$('matrix314');if(old)old.remove();const h=host.querySelectorAll('h3')[1];if(h)host.insertBefore(section,h);else host.append(section);
+}
+const matchupBase314=matchupView313;matchupView313=function(){const old=$('matrix314')?.querySelector('.matrix-scroll314'),x=old?.scrollLeft||0,y=old?.scrollTop||0;matchupBase314();matrixView314();const next=$('matrix314')?.querySelector('.matrix-scroll314');if(next){next.scrollLeft=x;next.scrollTop=y;}};
+
 start3013();
