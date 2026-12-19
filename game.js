@@ -2146,4 +2146,13 @@ function payroll401(){
  for(const b of el.querySelectorAll('[data-pay401]')){const p=ps.find(p=>String(p.id)===b.dataset.pay401);if(p)paint273(b,p);}
 }
 
+
+let attendanceSort402='crowd';
+function attendance402(){
+ const el=$('attendance402');if(!el||!s)return;ensureEconomy();const t=s.teams[s.club],e=t.econ,avg=x=>x.home?x.attendance/x.home:null,num=x=>x==null?'—':Math.round(x).toLocaleString('ja-JP'),diff=x=>x==null?'—':(x>0?'+':'')+num(x),prev=e.history.at(-1),cur=avg(e),old=prev?avg(prev):null;
+ const rows=s.teams.map((t,i)=>({t,i,a:avg(t.econ)})).sort((a,b)=>attendanceSort402==='pop'?b.t.econ.pop-a.t.econ.pop:attendanceSort402==='total'?b.t.econ.attendance-a.t.econ.attendance:(b.a??-1)-(a.a??-1));
+ const bar=(n,max)=>`<div style="height:7px;background:#77889933;border-radius:4px;overflow:hidden"><div style="height:100%;width:${Math.max(0,Math.min(100,n/max*100))}%;background:#399b79"></div></div>`;
+ el.innerHTML=`<h3>${escape252(t.name)} ${s.year}年度</h3><button onclick="attendance402()">更新</button><p>球団人気 <b>${num(e.pop)}/100</b>${bar(e.pop,100)}</p><p>主催 ${e.home}試合 ／ 総観客 ${num(e.attendance)}人 ／ 平均 ${num(cur)}人</p><p>平均観客の前年との差 ${diff(cur===null||old===null?null:cur-old)}人</p><small>人気は既存の勝率連動モデル。観客は主催試合の集計値です。38,000人は現行モデルの上限で、球場の実収容人数ではありません。</small><h3>全球団比較</h3><select onchange="attendanceSort402=this.value;attendance402()">${[['crowd','平均観客順'],['total','総観客順'],['pop','人気順']].map(([v,l])=>`<option value="${v}" ${attendanceSort402===v?'selected':''}>${l}</option>`).join('')}</select><div class="scroll"><table><tr><th>順</th><th>球団</th><th>人気</th><th>主催</th><th>平均観客</th><th>総観客</th></tr>${rows.map((r,i)=>`<tr style="${r.i===s.club?'background:#399b7933;font-weight:bold':''}"><td>${i+1}</td><td>${escape252(r.t.name)}</td><td>${num(r.t.econ.pop)}</td><td>${r.t.econ.home}</td><td>${num(r.a)}</td><td>${num(r.t.econ.attendance)}</td></tr>`).join('')}</table></div><h3>年度別観客動員</h3><div class="scroll"><table><tr><th>年度</th><th>主催</th><th>総観客</th><th>平均観客</th></tr>${[{...e,year:s.year},...e.history.slice().reverse()].map((x,i)=>`<tr><td>${x.year}${i===0?'（今季）':''}${x.startDay?'※':''}</td><td>${x.home}</td><td>${num(x.attendance)}</td><td>${num(avg(x))}${avg(x)===null?'':bar(avg(x),38000)}</td></tr>`).join('')}</table></div><small>※途中からの集計。過去の人気は保存されていないため表示しません。</small>`;
+}
+
 start3013();
