@@ -2424,4 +2424,26 @@ const stepSound462=stepWatch;stepWatch=function(...a){if(!live&&!replay)return s
 const autoSound462=autoWatch;autoWatch=function(ms){if(ms>=500)unlock462();return autoSound462(ms);};
 const viewSound462=audioView460;audioView460=function(){viewSound462();const el=$('audio460');if(el)el.innerHTML=el.innerHTML.replace('効果音・歓声は試聴のみ。','効果音・歓声も手動・通常観戦に連動します。簡易合成音を使用。');};
 
+// 4.6.3: context-aware commentary, derived from existing chronological logs.
+function contextText463(x,prev){
+ if(!x)return '';const ev=String(x.event||''),name=x.b||'',same=prev&&prev.inn===x.inn&&prev.side===x.side;
+ if(ev==='投手交代')return '投手交代。'+name+'に代わり、'+x.p+'がマウンドに上がります。';
+ if(ev.includes('代打'))return '代打、'+name+'。';
+ if(ev.includes('交代'))return '選手交代、'+name+'。';
+ const bases=same?(prev.bases||[]):[],outs=same?(prev.outs||0):0,side=x.side?1:0;
+ const score=Array.isArray(x.runs)?x.runs:null,after=score?score[side]-score[1-side]:null,before=after===null?null:after-(x.sc||0);
+ const hit=/安打|二塁打|三塁打|本塁打/.test(ev),pick=a=>a[Math.floor(Math.random()*a.length)];
+ let text=(x.batOrder461?x.batOrder461+'番、':'')+name+'、'+(ev==='本塁打'?'ホームラン':ev)+'。';
+ if(bases.filter(Boolean).length===3)text='満塁、'+outs+'アウト。'+text;
+ else if(bases[1]||bases[2])text=outs+'アウト、得点圏にランナー。'+text;
+ else if(!same&&hit&&ev!=='本塁打')text+=pick(['先頭打者が出塁しました。','イニングの先頭からヒットです。']);
+ else if(x.inn>=7&&before!==null&&Math.abs(before)<=1)text='終盤の接戦です。'+text;
+ if(x.sc){text+=x.sc+'点入りました。';if(before!==null&&before<0&&after>0)text+='逆転です！';else if(before===0&&after>0)text+='勝ち越しました！';else if(before!==null&&before<0&&after===0)text+='同点に追いつきました！';else if(hit&&ev!=='本塁打')text+=pick(['貴重なタイムリーです。','ランナーがホームに帰りました。']);}
+ if(x.outs>=3)text+='スリーアウト。'+x.inn+'回'+(x.side?'裏':'表')+'終了。';
+ return text;
+}
+// Resolve preceding play by object identity; final-step logs are available in last/replay.
+let previousLogs463=[];const stepContext463=stepWatch;stepWatch=function(...a){previousLogs463=watchLogs461().slice();try{return stepContext463(...a);}finally{previousLogs463=[];}};
+playText461=function(x,index,rows){const all=watchLogs461();let i=all.indexOf(x),prev=i>0?all[i-1]:null;if(i<0){const g=s.last?.find(g=>g.h===s.club||g.a===s.club);const logs=g?.logs||[];i=logs.indexOf(x);if(i>0)prev=logs[i-1];}if(!prev&&index>0)prev=rows[index-1];if(!prev&&index===0&&previousLogs463.length)prev=previousLogs463[previousLogs463.length-1];return contextText463(x,prev);};
+
 start3013();
