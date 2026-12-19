@@ -2091,4 +2091,14 @@ function cpuNeed385(t,p){const k=cpuGroup385(p),peers=t.players.filter(q=>q!==p&
 function cpuAge385(t,p){const rebuilding=pct(t)<.43&&t.w+t.l>=45;return rebuilding?Math.max(0,27-p.age)*1.1-Math.max(0,p.age-30)*1.4:Math.max(0,30-p.age)*.25-Math.max(0,p.age-34)*1.5;}
 const draftBase385=draftScore;draftScore=function(t,p){if(!s||t===s.teams[s.club]||s.offStage!==3||!s.draft?.pool.includes(p))return draftBase385(t,p);const estimate=draftEstimate381(p);return (estimate<0?50:estimate)+cpuNeed385(t,p)+cpuAge385(t,p);};
 const needBase385=need2953;need2953=function(t,p,estimated=false){const base=needBase385(t,p,estimated);if(t===s.teams[s.club])return base;return base+cpuNeed385(t,p)*.55+cpuAge385(t,p)-5;};
+
+let growthFilter390={pos:'all',age:'all',sort:'gain'};
+function growthView390(){
+ const el=$('growth390');if(!el||!s)return;const f=growthFilter390,t=s.teams[s.club],esc=escape252;
+ const rows=t.players.filter(p=>(f.pos==='all'||p.pos===f.pos)&&(f.age==='all'||(f.age==='young'?p.age<=24:p.age>=32))).map(p=>{const hist=p.extra?.history||[],prev=hist.filter(x=>x.year<s.year).at(-1),keys=indices221(p).filter(i=>!(p.pos==='投'&&i===0)),diff=prev?.a?keys.filter(i=>Number.isFinite(prev.a[i])).map(i=>({i,d:p.a[i]-prev.a[i]})):[];return {p,prev,diff,gain:diff.length?diff.reduce((a,x)=>a+x.d,0)/diff.length:null};});
+ rows.sort((a,b)=>f.sort==='age'?a.p.age-b.p.age:f.sort==='pos'?a.p.pos.localeCompare(b.p.pos,'ja'):(b.gain??-999)-(a.gain??-999));
+ const select=(k,opts)=>`<select onchange="growthFilter390.${k}=this.value;growthView390()">${opts.map(([v,l])=>`<option value="${v}" ${f[k]===v?'selected':''}>${l}</option>`).join('')}</select>`;
+ el.innerHTML=`<p><button onclick="growthView390()">更新</button> ${select('pos',[['all','全守備位置'],...Array.from(new Set(t.players.map(p=>p.pos))).map(x=>[esc(x),esc(x)])])} ${select('age',[['all','全年齢'],['young','24歳以下'],['old','32歳以上']])} ${select('sort',[['gain','成長順'],['age','年齢順'],['pos','守備位置順']])}</p><small>直近の保存済み年度末能力との比較。投手の球速は平均差から除外。比較記録がない選手は未記録。</small><div class="scroll"><table><tr><th>選手</th><th>年齢</th><th>守備</th><th>所属</th><th>成長タイプ</th><th>平均変化</th><th>能力変化</th></tr>${rows.map(({p,prev,diff,gain})=>`<tr><td>${esc(p.name)}</td><td>${p.age}</td><td>${esc(p.pos)}</td><td>${p.farm?'二軍':'一軍'}</td><td>${growthType2940(p)}</td><td style="color:${gain>0?'#79b58b':gain<0?'#e88c9a':'inherit'}">${gain===null?'未記録':(gain>0?'+':'')+gain.toFixed(1)}</td><td>${diff.filter(x=>x.d!==0).map(x=>esc(abilityLabels(p)[x.i])+' '+(x.d>0?'+':'')+x.d).join(' / ')|| (diff.length?'変化なし':'—')}</td></tr>`).join('')}</table></div>`;
+}
+
 start3013();
