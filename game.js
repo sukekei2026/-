@@ -1818,7 +1818,7 @@ function csInit330(world){
 }
 function csApply330(c,q,r){
  const ids=q.stage===1?q.seeds.slice(1):[q.seeds[0],q.first];
- const stage=q.stage;q.games.push({stage,h:r.h,a:r.a,hr:r.hr,ar:r.ar});
+ const stage=q.stage;q.games.push({stage,h:r.h,a:r.a,hr:r.hr,ar:r.ar,innings:r.innings,logs:r.logs,box266:r.box266});
  if(r.hr!==r.ar)q.w[ids.indexOf(r.hr>r.ar?r.h:r.a)]++;
  for(const [i,rows] of (r.box266||[]).entries())for(const p of rows){const team=i===0?r.h:r.a,key=team+':'+p.id,v=c.players[key]??={name:p.name,pos:p.pos,team};for(const k of statKeys)v[k]=(v[k]||0)+(p[k]||0);}
  const limit=stage===1?3:6,target=stage===1?2:4,played=q.games.filter(g=>g.stage===stage).length;
@@ -1829,11 +1829,11 @@ function csSim330(c,q){
  const ids=q.stage===1?q.seeds.slice(1):[q.seeds[0],q.first];
  const original=s;let r;
  try{ s=JSON.parse(JSON.stringify({...original,history:[],cs330:{},results266:[],interleague310:{},interPlayers311:{},matchups313:{},leagueMatchups315:{}}));s.day=q.games.length;for(const t of s.teams)for(const p of t.players)p.fatigue=Math.max(0,(p.fatigue||0)-20);r=game(ids[0],ids[1]); }finally{s=original;}
- csApply330(c,q,r);
+ csApply330(c,q,r);return q.games.at(-1);
 }
 function csAdvance330(all=false){if(live||s.day!==143||s.offStage)return;const c=csInit330(s);do{for(const q of c.series)if(q.stage!==3)csSim330(c,q);}while(all&&!c.done);save();render();}
 let csYear330='current';
-function csView330(){const host=$('cs330');if(!host||!s)return;const all=s.cs330||{},c=all[csYear330==='current'?s.year:csYear330];const name=i=>escape252(c.names[i]||'不明');host.innerHTML=`<label>年度 <select onchange="csYear330=this.value;csView330()"><option value="current">今季</option>${Object.keys(all).sort((a,b)=>b-a).map(y=>`<option ${csYear330===y?'selected':''}>${y}</option>`).join('')}</select></label>`;if(!c){host.innerHTML+='<p>レギュラーシーズン終了後に開催。</p>';return;}host.innerHTML+=c.series.map(q=>`<h3>${escape252(leagueLabel(q.league))}リーグ CS</h3><p>1位 ${name(q.seeds[0])} ／ 2位 ${name(q.seeds[1])} ／ 3位 ${name(q.seeds[2])}</p><p>1st ${q.first==null?q.w.join(' - '):q.firstWins.join(' - ')+'：'+name(q.first)+' 突破'}</p>${q.stage>=2?`<p>Final ${name(q.seeds[0])} ${q.w.join(' - ')} ${name(q.first)}（1勝優位込み）</p>`:''}${q.winner!=null?`<p><b>CS突破：${name(q.winner)}</b></p>`:''}<div class="scroll"><table><tr><th>ステージ</th><th>ホーム</th><th>得点</th><th>ビジター</th></tr>${q.games.map(g=>`<tr><td>${g.stage===1?'1st':'Final'}</td><td>${name(g.h)}</td><td>${g.hr} - ${g.ar}</td><td>${name(g.a)}</td></tr>`).join('')}</table></div>`).join('');const rows=Object.values(c.players);host.innerHTML+=`<details><summary>CS専用個人成績</summary><div class="scroll"><table><tr><th>選手</th><th>球団</th><th>打率</th><th>HR</th><th>打点</th><th>防御率</th><th>奪三振</th></tr>${rows.sort((a,b)=>(b.hr||0)-(a.hr||0)||(b.pk||0)-(a.pk||0)).map(p=>`<tr><td>${escape252(p.name)}</td><td>${name(p.team)}</td><td>${p.pos==='投'?'—':rate(p.h,p.ab)}</td><td>${p.hr||0}</td><td>${p.rbi||0}</td><td>${p.outs?(27*p.er/p.outs).toFixed(2):'—'}</td><td>${p.pk||0}</td></tr>`).join('')}</table></div></details>`;}
+function csView330(){const host=$('cs330');if(!host||!s)return;const all=s.cs330||{},c=all[csYear330==='current'?s.year:csYear330];const name=i=>escape252(c.names[i]||'不明');host.innerHTML=`<label>年度 <select onchange="csYear330=this.value;csView330()"><option value="current">今季</option>${Object.keys(all).sort((a,b)=>b-a).map(y=>`<option ${csYear330===y?'selected':''}>${y}</option>`).join('')}</select></label>`;if(!c){host.innerHTML+='<p>レギュラーシーズン終了後に開催。</p>';return;}host.innerHTML+=c.series.map(q=>`<h3>${escape252(leagueLabel(q.league))}リーグ CS</h3><p>1位 ${name(q.seeds[0])} ／ 2位 ${name(q.seeds[1])} ／ 3位 ${name(q.seeds[2])}</p><p>1st ${q.first==null?q.w.join(' - '):q.firstWins.join(' - ')+'：'+name(q.first)+' 突破'}</p>${q.stage>=2?`<p>Final ${name(q.seeds[0])} ${q.w.join(' - ')} ${name(q.first)}（1勝優位込み）</p>`:''}${q.winner!=null?`<p><b>CS突破：${name(q.winner)}</b></p>`:''}<div class="scroll"><table><tr><th>ステージ</th><th>ホーム</th><th>得点</th><th>ビジター</th></tr>${q.games.map(g=>`<tr><td>${g.stage===1?'1st':'Final'}</td><td>${name(g.h)}</td><td><button onclick="csDetail332(${c.year},${q.league},${q.games.indexOf(g)})">${g.hr} - ${g.ar}</button></td><td>${name(g.a)}</td></tr>`).join('')}</table></div>`).join('');const rows=Object.values(c.players);host.innerHTML+=`<details><summary>CS専用個人成績</summary><div class="scroll"><table><tr><th>選手</th><th>球団</th><th>打率</th><th>HR</th><th>打点</th><th>防御率</th><th>奪三振</th></tr>${rows.sort((a,b)=>(b.hr||0)-(a.hr||0)||(b.pk||0)-(a.pk||0)).map(p=>`<tr><td>${escape252(p.name)}</td><td>${name(p.team)}</td><td>${p.pos==='投'?'—':rate(p.h,p.ab)}</td><td>${p.hr||0}</td><td>${p.rbi||0}</td><td>${p.outs?(27*p.er/p.outs).toFixed(2):'—'}</td><td>${p.pk||0}</td></tr>`).join('')}</table></div></details>`;}
 const off330=offStart;offStart=function(){if(s.day===143&&!s.offStage&&!s.cs330?.[s.year]?.done){csAdvance330(true);return;}return off330();};
 const offView330=renderOffseason;renderOffseason=function(){offView330();if(s.day!==143||s.offStage)return;const c=csInit330(s);if(c.done)return;const host=open32?$('offBody32'):$('offseason');if(host)host.innerHTML='<h3>クライマックスシリーズ</h3><p>レギュラーシーズン終了。CSを開催します。</p><button class="primary" onclick="csAdvance330()">CS 1試合日</button><button onclick="csAdvance330(true)">CS終了まで</button><button onclick="tab(2)">CS結果を見る</button>';};
 const render330=render;render=function(){render330();csView330();};
@@ -1861,4 +1861,23 @@ render=function(){
  const controls=$('regularControls331');if(controls)controls.hidden=!!post||!!s.offStage;
  return r;
 };
+// v332: postseason replay from the actual simulated game, without touching regular stats.
+let csReplay332=null;
+function csDetail332(year,league,index,watch=false){
+ const c=s.cs330?.[year],g=c?.series.find(q=>q.league===league)?.games[index];if(!g)return;
+ csReplay332={c,g,n:watch?0:(g.logs||[]).length};tab(1);csPaint332();
+}
+function csPaint332(){
+ const host=$('csReplay332');if(!host||!csReplay332)return;
+ const {c,g,n}=csReplay332,e=escape252,logs=g.logs||[],done=n>=logs.length,shown=logs.slice(0,n),score=done?[g.ar,g.hr]:(shown.at(-1)?.runs||[0,0]);
+ const name=i=>e(c.names[i]||'不明');
+ const table=(h,rows)=>'<div class="scroll"><table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table></div>';
+ let html=`<h3>${c.year}年 CS ${g.stage===1?'1st':'Final'} 試合詳細</h3><button onclick="csReplay332=null;$('csReplay332').innerHTML=''">閉じる</button><p><b>${name(g.a)} ${score[0]} - ${score[1]} ${name(g.h)}</b></p>`;
+ if(!g.logs){host.innerHTML=html+'<p>旧バージョンの試合は得点のみ保存されています。</p>';return;}
+ if(!done)html+='<button onclick="csReplay332.n++;csPaint332()">次の打席・プレー</button><button onclick="csReplay332.n=csReplay332.g.logs.length;csPaint332()">最後まで見る</button>';
+ if(done){const innings=g.innings||[];html+=table(['球団',...innings.map((_,i)=>i+1),'計'],[[name(g.a),...innings.map(x=>x[0]),g.ar],[name(g.h),...innings.map(x=>x[1]),g.hr]]);for(const [i,rows] of (g.box266||[]).entries()){html+='<h4>'+name(i?g.a:g.h)+'</h4>'+table(['野手','打数','安打','HR','打点','盗塁'],rows.filter(p=>p.pos!=='投').map(p=>[e(p.name),p.ab||0,p.h||0,p.hr||0,p.rbi||0,p.sb||0]))+table(['投手','投球回','奪三振','自責点','勝敗S'],rows.filter(p=>p.pos==='投').map(p=>[e(p.name),Math.floor((p.outs||0)/3)+'.'+(p.outs||0)%3,p.pk||0,p.er||0,p.w?'勝':p.l?'敗':p.sv?'S':'—']));}}
+ html+='<h4>プレー経過</h4>'+shown.map(x=>`<div style="padding:4px;border-bottom:1px solid #475569;color:${['安打','二塁打','本塁打'].includes(x.event)?'#4ade80':['三振','凡退','併殺打'].includes(x.event)?'#f87171':'inherit'}">${x.inn}回${x.side?'裏':'表'} ${e(x.b||'')} ${e(x.event||'')} ${x.sc?'（'+x.sc+'得点）':''}</div>`).join('');host.innerHTML=html;
+}
+function csWatch332(){if(live||auto156!==null||s.day!==143||s.offStage)return;const c=csInit330(s),q=c.series.find(q=>q.stage!==3&&(q.stage===1?q.seeds.slice(1):[q.seeds[0],q.first]).includes(s.club));if(!q)return;for(const z of c.series)if(z.stage!==3)csSim330(c,z);save();render();csDetail332(c.year,q.league,q.games.length-1,true);}
+const render332=render;render=function(){const r=render332();if(!s)return r;const c=s.cs330?.[s.year],host=$('postHome331');if(host&&s.day===143&&!s.offStage&&c&&!c.done&&c.series.some(q=>q.stage!==3&&(q.stage===1?q.seeds.slice(1):[q.seeds[0],q.first]).includes(s.club))){const b=document.createElement('button');b.textContent='自球団CSを観戦';b.disabled=auto156!==null||!!live;b.onclick=csWatch332;host.append(b);}csPaint332();return r;};
 start3013();
