@@ -1661,4 +1661,32 @@ function interPlayersView311(){
 }
 const view311=interView310;interView310=function(){view311();interPlayersView311();};
 
+// v3.1.2: finalize only complete interleague records, never award partial seasons.
+function interFinalize312(world,year){
+ const standings=world.interleague310?.[year],players=world.interPlayers311?.[year];
+ const expected=leagueConfig.interleagueGamesPerOpponent*leagueConfig.teamsPerLeague*(leagueConfig.leagueCount-1)*world.teams.length/2;
+ if(!standings||standings.days.length!==expected||standings.teams.length!==world.teams.length||!standings.teams.every(t=>t.w+t.l+t.d===expected*2/world.teams.length))return;
+ const awards=world.interAwards312??={};if(awards[year])return awards[year];
+ const ranked=standings.teams.map((t,i)=>({...t,i})).sort((a,b)=>pct(b)-pct(a)||b.w-a.w||a.i-b.i);
+ const best=ranked[0],champions=ranked.filter(t=>pct(t)===pct(best)&&t.w===best.w).map(t=>({...t,name:world.teams[t.i].name}));
+ let mvp=null;
+ if(players&&new Set(players.days).size===expected&&standings.days.every(k=>players.days.includes(k))){
+  const candidates=Object.values(players.players).filter(p=>p.pos==='投'?(p.outs||0)>=18||(p.sv||0)>=3||(p.hd||0)>=4:(p.pa||0)>=36).map(p=>{
+   const n=k=>Number(p[k])||0;const score=p.pos==='投'?n('outs')*.45-n('er')*2+n('pk')*.35+n('w')*3+n('sv')*2.5+n('hd')*1.5:(n('h')*.7+n('hr')*2+n('rbi')*.8+n('bb')*.4+n('sb')*.7+(interValue311(p,'ops')||0)*12);
+   return {p,score:score*(champions.some(t=>t.i===p.team)?1.05:1)};
+  }).sort((a,b)=>b.score-a.score||String(a.p.id).localeCompare(String(b.p.id)));
+  if(candidates.length){const p=candidates[0].p;mvp={...p,teamName:world.teams[p.team]?.name||'—'};}
+ }
+ return awards[year]={champions,mvp};
+}
+const steps312=gameSteps;gameSteps=function*(h,a){const r=yield* steps312(h,a);if(leagueOf(h)!==leagueOf(a))interFinalize312(s,s.year);return r;};
+let awardYear312=null;
+function interAwardsView312(){
+ const el=$('interAwards312');if(!el||!s)return;
+ const all=s.interAwards312||{},years=[...new Set([s.year,...Object.keys(all).map(Number)])].sort((a,b)=>b-a),year=years.includes(awardYear312)?awardYear312:s.year,a=all[year];
+ const p=a?.mvp,cols=p?.pos==='投'?pitching311:batting311;
+ el.innerHTML=`<label>年度 <select onchange="awardYear312=Number(this.value);interAwardsView312()">${years.map(y=>`<option ${y===year?'selected':''}>${y}</option>`).join('')}</select></label>${a?`<h3>交流戦優勝</h3>${a.champions.map(t=>`<p>${escape252(t.name)}　${t.w}勝 ${t.l}敗 ${t.d}分　勝率 ${rate(t.w,t.w+t.l)}</p>`).join('')}<h3>交流戦MVP</h3>${p?`<p>${escape252(p.name)}（${escape252(p.teamName)}・${escape252(p.pos)}）</p><div class="scroll"><table><tr>${cols.map(([k,n])=>`<th>${n}</th>`).join('')}</tr><tr>${cols.map(([k])=>`<td>${interFormat311(p,k)}</td>`).join('')}</tr></table></div>`:'<p>個人成績不足・対象選手なしのため未選出</p>'}`:'<p>交流戦未終了、または導入前のため記録なし。</p>'}<h3>歴代交流戦記録</h3><div class="scroll"><table><tr><th>年度</th><th>優勝球団</th><th>MVP</th></tr>${years.filter(y=>all[y]).map(y=>`<tr><td><button onclick="awardYear312=${y};interAwardsView312()">${y}</button></td><td>${all[y].champions.map(t=>escape252(t.name)).join(' / ')}</td><td>${escape252(all[y].mvp?.name||'—')}</td></tr>`).join('')}</table></div>`;
+}
+const view312=interView310;interView310=function(){view312();interAwardsView312();};
+
 start3013();
