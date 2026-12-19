@@ -1513,7 +1513,7 @@ async function start3013(){
  if(results[0].status==='fulfilled'){legacy=results[0].value;had=had||legacy.found;recovered2919=legacy.recovered;}else{uncertain=true;}
  if(results[1].status==='fulfilled'){standalone=results[1].value;had=had||!!standalone;}else{had=true;}
  local=parse(raw);
- const legacyStamp=Math.max(local.stamp,legacy.stamp);
+ const legacyStamp=Math.max(local.world?local.stamp:0,legacy.world?legacy.stamp:0);
  if(!standalone||standalone.savedAt271<legacyStamp){try{shadow=await readAutoArchive3012(db271,valid);}catch(e){}}
  }catch(e){uncertain=true;}
  if(!db271){local=parse(raw);legacy=parse(other);}
@@ -1521,7 +1521,7 @@ async function start3013(){
  const choices=[{world:standalone,source:'独立単体保存から自動復元成功'},{world:shadow,source:'独立保存から自動復元成功（従来セーブ一致）'},{world:local.world,source:'従来の端末セーブから復元'},{world:legacy.world,source:'従来のIndexedDBセーブから復元'}].filter(x=>x.world).sort((a,b)=>(b.world.savedAt271||0)-(a.world.savedAt271||0));
  loaded271=choices[0]?.world||null;bootSource3012=choices[0]?.source||((had||uncertain)?'復元不可（上書き停止）':'新規開始');stamp271=loaded271?.savedAt271||0;blocked271=(had||uncertain)&&!loaded271;
  if(blocked271)alert('旧セーブを読み込めませんでした。元データを上書きせず、バックアップ復元または新規開始を選択してください。');
- if(loaded271?.offStage===5)loaded271.offStage=6;init();tab(0);
+ if(loaded271?.offStage===5)loaded271.offStage=6;init();loaded271=null;tab(0);
 }
 const init3013=init;
 init=function(){init3013();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button');b.type='button';b.textContent='独立単体復元（診断）';b.onclick=async()=>{if(live||auto156!==null||saveBusy291||saveJob291){alert('進行・保存が完了してから実行してください。');return;}if(!db271){alert('IndexedDBが利用できません。');return;}b.disabled=true;try{const x=await readStandalone3013(db271,valid);alert(x?'独立単体復元成功（整合性確認済み）\n'+x.year+'年 / '+x.day+'試合日':'単体保存がありません。1試合日進めてください。');}catch(e){alert('独立単体復元失敗（従来セーブ維持）\n'+standaloneStatus3013);}finally{b.disabled=false;}};d.append(b);};
