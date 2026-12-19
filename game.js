@@ -841,7 +841,7 @@ async function drain291(){return drainStorage307();}
 persist271=function(){if(blocked271){fail291('保存停止：旧データの復元または新規開始を選択してください');return;}let raw;try{s.savedAt271=stamp271=Math.max(Date.now(),stamp271+1);raw=JSON.stringify(s);}catch(e){fail291('保存失敗：データ変換エラー');return;}let local=false;try{localStorage.setItem('baseball-v01',raw);local=true;}catch(e){}if(local){saveFailed291=false;status271('端末内に自動保存済み');return;}if(!db271){fail291('保存不可：自動進行を停止しました。バックアップしてください');return;}saveJob291={raw,stamp:stamp271,local};status271('端末内に保存中…');drain291();};
 stop156=function(){autoToken291++;if(auto156!==null)clearTimeout(auto156);auto156=null;};
 const tick291=autoTick156;
-start156=function(){if(auto156!==null)return;if(saveFailed291){save();if(saveFailed291){status271('保存の再試行中です。完了後にもう一度開始してください');return;}}autoError156='';let token=++autoToken291;let delay=()=>({slow:700,normal:300,fast:120})[settings234().speed]||300;function schedule(){if(token===autoToken291)auto156=setTimeout(run,delay());}function run(){if(token!==autoToken291)return;if(saveBusy291||saveJob291){schedule();return;}if(saveFailed291){stop156();return;}try{if(mode222==='season'&&s.day>=143||mode222==='off'&&s.day<143){stop156();render();return;}if(s.day<143&&mode222!=='off'){advance(1);}else if(s.day===143&&s.offStage===5){s.offStage=6;save();render();}else tick291();}catch(e){stop156();autoError156=String(e.message||e);lastError2959=`${s.year}年 ${s.day}試合日 / ${settings234().speed}\n${String(e.stack||e).slice(0,12000)}`;try{render();}catch(_){}return;}if(token===autoToken291)schedule();}schedule();render();};
+start156=function(){if(auto156!==null)return;if(saveFailed291){save();if(saveFailed291){status271('保存の再試行中です。完了後にもう一度開始してください');return;}}autoError156='';let token=++autoToken291;let delay=()=>({slow:700,normal:300,fast:120})[settings234().speed]||300;function schedule(){if(token===autoToken291)auto156=setTimeout(run,delay());}function run(){if(token!==autoToken291)return;if(saveBusy291||saveJob291){schedule();return;}if(saveFailed291){stop156();return;}try{if(mode222==='season'&&s.day>=143||mode222==='postoff'&&s.day>=143&&s.cs330?.[s.year]?.done||mode222==='off'&&s.day<143){stop156();render();return;}if(s.day===143&&!s.offStage&&!s.cs330?.[s.year]?.done){csAdvance330();}else if(s.day<143&&mode222!=='off'){advance(1);}else if(s.day===143&&s.offStage===5){s.offStage=6;save();render();}else tick291();}catch(e){stop156();autoError156=String(e.message||e);lastError2959=`${s.year}年 ${s.day}試合日 / ${settings234().speed}\n${String(e.stack||e).slice(0,12000)}`;try{render();}catch(_){}return;}if(token===autoToken291)schedule();}schedule();render();};
 const off291=offNext;offNext=function(){if(s.day===143&&s.offStage===5){s.offStage=6;save();render();return;}return off291();};
 // A legacy save already partway through active draft retains completed moves.
 const render291=render;render=function(){if(s.day===143&&s.offStage===5)s.offStage=6;render291();for(const b of document.querySelectorAll('button')){let a=b.getAttribute('onclick')||'';if(/^(activeDraft|mandatoryActive|active153|submit33)\(/.test(a))b.hidden=true;}for(const e of document.querySelectorAll('summary'))if(e.textContent.includes('FA・現役ドラフト'))e.textContent='FA';};
@@ -1838,4 +1838,27 @@ const off330=offStart;offStart=function(){if(s.day===143&&!s.offStage&&!s.cs330?
 const offView330=renderOffseason;renderOffseason=function(){offView330();if(s.day!==143||s.offStage)return;const c=csInit330(s);if(c.done)return;const host=open32?$('offBody32'):$('offseason');if(host)host.innerHTML='<h3>クライマックスシリーズ</h3><p>レギュラーシーズン終了。CSを開催します。</p><button class="primary" onclick="csAdvance330()">CS 1試合日</button><button onclick="csAdvance330(true)">CS終了まで</button><button onclick="tab(2)">CS結果を見る</button>';};
 const render330=render;render=function(){render330();csView330();};
 
+// v331: home postseason controls and bounded automatic progression.
+function csStage331(){
+ if(live||auto156!==null||s.day!==143||s.offStage)return;
+ const c=csInit330(s), stages=c.series.map(q=>q.stage);
+ for(let n=0;n<6&&!c.done;n++){
+  for(let i=0;i<c.series.length;i++){const q=c.series[i];if(q.stage!==3&&q.stage===stages[i])csSim330(c,q);}
+  if(c.series.every((q,i)=>q.stage===3||q.stage!==stages[i]))break;
+ }
+ save();render();
+}
+const csAdvanceBase331=csAdvance330;
+csAdvance330=function(all=false){if(open32){open32=false;stop32();}return csAdvanceBase331(all);};
+const advance331=advance;
+advance=function(n){if(s.day===143&&!s.offStage&&!s.cs330?.[s.year]?.done){if(auto156===null&&!live)csAdvance330(n>1);return;}return advance331(n);};
+const render331=render;
+render=function(){
+ const r=render331();if(!s)return r;
+ const busy=auto156!==null, post=s.day===143&&!s.offStage, c=post?csInit330(s):null, active=post&&!c.done;
+ const panel=$('autoPanel156');if(panel){const b=panel.querySelector('button[onclick="start222(\'season\')"]');if(b)b.textContent='ポストシーズンまで';const next=document.createElement('button');next.textContent='オフシーズンまで';next.disabled=busy||!!s.offStage||(post&&c.done)||!!live;next.onclick=()=>start222('postoff');if(b)b.after(next);}
+ const host=$('postHome331');if(host){host.hidden=!post;host.innerHTML=post?`<h3>${c.done?'ポストシーズン終了':'クライマックスシリーズ'}</h3>${c.series.map(q=>{const ids=q.stage===1?q.seeds.slice(1):[q.seeds[0],q.first];return `<p>${escape252(leagueLabel(q.league))}：${q.stage===3?'突破 '+escape252(c.names[q.winner]):(q.stage===1?'1st ':'Final ')+escape252(c.names[ids[0]])+' '+q.w.join(' - ')+' '+escape252(c.names[ids[1]])}</p>`;}).join('')}${active?`<button onclick="csAdvance330()" ${busy?'disabled':''}>CS 1試合日</button><button onclick="csStage331()" ${busy?'disabled':''}>現在のステージ終了まで</button><button onclick="start222('postoff')" ${busy?'disabled':''}>オフシーズンまでオート</button>`:`<button onclick="openOff32()">オフシーズンへ</button>`}<button onclick="tab(2)">CS詳細</button>`:'';}
+ const controls=$('regularControls331');if(controls)controls.hidden=!!post||!!s.offStage;
+ return r;
+};
 start3013();
