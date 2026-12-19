@@ -2411,4 +2411,17 @@ const skipBase461=skipWatch;skipWatch=function(...a){voiceMute461++;audioStop460
 const inningBase461=inningWatch;inningWatch=function(...a){voiceMute461++;audioStop460();try{return inningBase461(...a);}finally{voiceMute461--;}};
 const tabBase461=tab;tab=function(i){if(i!==1&&replay)stopWatch();return tabBase461(i);};
 
+
+// 4.6.2: short synthesized stadium sounds, only for visible watch actions.
+let soundEpoch462=0;
+const stopSoundBase462=audioStop460;audioStop460=function(){soundEpoch462++;return stopSoundBase462();};
+function unlock462(){if(!audioPrefs460.effects&&!audioPrefs460.crowd)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;audioContext460 ||= new C();audioContext460.resume().catch(()=>{});}catch(e){}}
+function sound462(kind,delay=0){const group=['cheer','big','ambience'].includes(kind)?'crowd':'effects';if(!audioPrefs460[group]||!audioPrefs460[group+'Volume']||document.hidden||voiceMute461||voiceMode461==='fast')return;const c=audioContext460;if(!c||c.state!=='running')return;try{const spec={bat:[.09,3500,.48],catch:[.13,900,.35],strike:[.12,1500,.27],cheer:[.75,1100,.24],big:[1.45,1500,.33],ambience:[.65,500,.09]}[kind];const [dur,hz,amp]=spec,b=c.createBuffer(1,Math.ceil(c.sampleRate*dur),c.sampleRate),d=b.getChannelData(0);let low=0;for(let i=0;i<d.length;i++){const t=i/d.length,n=Math.random()*2-1;low=.94*low+.06*n;d[i]=group==='crowd'?(n*.25+low*2)*Math.sin(Math.PI*t)*(.8+.2*Math.sin(t*37)):n*Math.exp(-t*9)+(kind==='bat'?.25*Math.sin(i/c.sampleRate*1250*2*Math.PI)*Math.exp(-t*20):0);}const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();src.buffer=b;f.type='lowpass';f.frequency.value=hz;g.gain.value=amp*audioPrefs460[group+'Volume']/100;src.connect(f);f.connect(g);g.connect(c.destination);audioNodes460.push(src);src.onended=()=>{audioNodes460=audioNodes460.filter(n=>n!==src);src.disconnect();f.disconnect();g.disconnect();};src.start(c.currentTime+delay);}catch(e){}}
+function playSounds462(rows){for(const x of rows.slice(-3)){const ev=String(x.event||'');if(/三振/.test(ev)){sound462('catch');sound462('strike',.12);}else if(/四球|死球|盗塁/.test(ev)){sound462('catch');}else if(ev){sound462('bat');if(!/本塁打/.test(ev))sound462('catch',.19);}if(/本塁打/.test(ev))sound462('big',.12);else if(x.sc||/安打|二塁打|三塁打|盗塁成功/.test(ev))sound462('cheer',.15);}}
+const startSound462=watchStart;watchStart=function(...a){unlock462();const old=live,r=startSound462(...a);if(!old&&live)sound462('ambience');return r;};
+const replaySound462=replayStart;replayStart=function(...a){unlock462();const r=replaySound462(...a);if(replay)sound462('ambience');return r;};
+const stepSound462=stepWatch;stepWatch=function(...a){if(!live&&!replay)return stepSound462(...a);const before=watchLogs461().length,oldReplay=replay?.g,fast=voiceMode461==='fast'||voiceMute461; if(!fast)unlock462();const r=stepSound462(...a);if(!fast){const g=oldReplay||s.last?.find(g=>g.h===s.club||g.a===s.club);const rows=(live||replay)?watchLogs461().slice(before):g?.logs?.slice(before)||[];playSounds462(rows);}return r;};
+const autoSound462=autoWatch;autoWatch=function(ms){if(ms>=500)unlock462();return autoSound462(ms);};
+const viewSound462=audioView460;audioView460=function(){viewSound462();const el=$('audio460');if(el)el.innerHTML=el.innerHTML.replace('効果音・歓声は試聴のみ。','効果音・歓声も手動・通常観戦に連動します。簡易合成音を使用。');};
+
 start3013();
