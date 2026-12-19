@@ -2131,4 +2131,9 @@ function annualGrowth393(){
  for(const b of el.querySelectorAll('[data-growth393]')){const p=ps.find(p=>p.id===Number(b.dataset.growth393));if(p)paint273(b,p);}
 }
 
+function financeView400(){
+ const el=$('finance400');if(!el||!s)return;ensureEconomy();const t=s.teams[s.club],e=t.econ,fmt=n=>Math.round(n).toLocaleString('ja-JP')+'万円',net=e.income-e.cost,prev=e.history[e.history.length-1],pay=t.players.reduce((a,p)=>a+(Number(p.salary)||0),0),max=Math.max(1,e.income,e.cost),bar=(n,c)=>`<div style="height:10px;background:#77889933;border-radius:4px;overflow:hidden"><div style="height:100%;width:${Math.max(0,n/max*100)}%;background:${c}"></div></div>`;
+ el.innerHTML=`<h3>${escape252(t.name)} ${s.year}年度</h3><button onclick="financeView400()">更新</button><div class="scroll"><table><tr><th>保有資金</th><td><b style="color:${e.cash<0?'#e88c9a':'inherit'}">${fmt(e.cash)}</b></td></tr><tr><th>今季収入</th><td>${fmt(e.income)}${bar(e.income,'#399b79')}</td></tr><tr><th>今季支出</th><td>${fmt(e.cost)}${bar(e.cost,'#d66b70')}</td></tr><tr><th>今季収支</th><td style="color:${net<0?'#e88c9a':'#79b58b'}">${net>0?'+':''}${fmt(net)}</td></tr><tr><th>年間選手年俸</th><td>${fmt(pay)}</td></tr><tr><th>年間施設維持費</th><td>${fmt(facilityMaintenance287(e))}</td></tr><tr><th>主催試合</th><td>${e.home}試合</td></tr><tr><th>平均観客</th><td>${e.home?Math.round(e.attendance/e.home).toLocaleString()+'人':'—'}</td></tr><tr><th>球団人気</th><td>${Math.round(e.pop)}/100</td></tr><tr><th>年末自動投資</th><td>${e.auto?'ON':'OFF'}</td></tr><tr><th>前年末残高との差</th><td>${prev?fmt(e.cash-prev.cash):'未記録'}</td></tr></table></div><small>収入・支出は今季実績、年俸・施設維持費は現在の年間換算額です。二重に加算しません。${e.startDay?'今季は途中からの集計です。':''}表示は開いた時点の値です。</small>`;
+}
+
 start3013();
