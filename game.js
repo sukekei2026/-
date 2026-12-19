@@ -1632,4 +1632,33 @@ function interView310(){
 const interRender310=render;render=function(){const r=interRender310();if(currentTab===2)interView310();return r;};
 const interTab310=tab;tab=function(i){const r=interTab310(i);if(i===2)interView310();return r;};
 
+// v3.1.1: aggregate completed interleague box scores only.
+const batting311=[['g','試合'],['pa','打席'],['ab','打数'],['avg','打率'],['h','安打'],['hr','本塁打'],['rbi','打点'],['sb','盗塁'],['obp','出塁率'],['slg','長打率'],['ops','OPS']];
+const pitching311=[['g','登板'],['ip','投球回'],['era','防御率'],['w','勝'],['l','敗'],['pk','奪三振'],['sv','セーブ'],['hd','ホールド'],['whip','WHIP']];
+function interPlayersRecord311(world,day,h,a,result){
+ if(leagueOf(h)===leagueOf(a)||!Array.isArray(result.box266)||result.box266.length!==2)return;
+ const y=(world.interPlayers311??={})[world.year]??={days:[],players:{}};
+ const key=day+':'+Math.min(h,a)+':'+Math.max(h,a);if(y.days.includes(key))return;
+ for(const [i,rows] of result.box266.entries())for(const p of rows){
+  const team=i===0?h:a, id=String(p.id)+':'+(p.pos==='投'?'P':'B');
+  const q=y.players[id]??={id:p.id,name:p.name,pos:p.pos,team};q.team=team;q.name=p.name;q.pos=p.pos;
+  for(const k of statKeys)q[k]=(q[k]||0)+(Number(p[k])||0);
+ }
+ y.days.push(key);
+}
+const steps311=gameSteps;gameSteps=function*(h,a){const r=yield* steps311(h,a);interPlayersRecord311(s,s.day,h,a,r);return r;};
+function interValue311(p,k){return k==='ip'?p.outs||0:metricValue(p,k);}
+function interFormat311(p,k){const v=interValue311(p,k);if(v==null)return '—';if(k==='ip')return Math.floor(v/3)+'.'+v%3;if(['avg','obp','slg','ops'].includes(k))return v.toFixed(3);if(['era','whip'].includes(k))return v.toFixed(2);return String(v);}
+let interYear311=null,interType311='B',interSort311='hr',interAsc311=false;
+function interPlayersView311(){
+ const el=$('interPlayers311');if(!el||!s)return;
+ const all=s.interPlayers311||{},years=[...new Set([s.year,...Object.keys(s.interleague310||{}).map(Number),...Object.keys(all).map(Number)])].sort((a,b)=>b-a);
+ const year=years.includes(interYear311)?interYear311:s.year,y=all[year],cols=interType311==='P'?pitching311:batting311;
+ if(!cols.some(([k])=>k===interSort311)){interSort311=interType311==='P'?'era':'hr';interAsc311=interType311==='P';}
+ const rows=Object.values(y?.players||{}).filter(p=>(p.pos==='投'?'P':'B')===interType311).sort((a,b)=>{const x=interValue311(a,interSort311),z=interValue311(b,interSort311);return x==null?z==null?0:1:z==null?-1:(interAsc311?x-z:z-x)||a.id-b.id;});
+ const count=y?.days.length||0,expected=s.interleague310?.[year]?.days.length||0;
+ el.innerHTML=`<label>年度 <select onchange="interYear311=Number(this.value);interPlayersView311()">${years.map(v=>`<option ${v===year?'selected':''}>${v}</option>`).join('')}</select></label> <label>区分 <select onchange="interType311=this.value;interPlayersView311()"><option value="B" ${interType311==='B'?'selected':''}>野手</option><option value="P" ${interType311==='P'?'selected':''}>投手</option></select></label><p><small>個人成績集計 ${count} 試合（全球団）${count<expected?'・導入前の記録は未集計':''}。率部門は規定未到達も表示。</small></p>${rows.length?`<div class="scroll"><table><tr><th>選手</th><th>球団</th>${cols.map(([k,n])=>`<th><button onclick="interSort311=== '${k}'?interAsc311=!interAsc311:(interSort311='${k}',interAsc311=${['era','whip'].includes(k)});interPlayersView311()">${n}${interSort311===k?(interAsc311?'▲':'▼'):''}</button></th>`).join('')}</tr>${rows.map(p=>`<tr class="${p.team===s.club?'own':''}"><td>${escape252(p.name)}</td><td>${escape252(s.teams[p.team]?.name||'—')}</td>${cols.map(([k])=>`<td>${interFormat311(p,k)}</td>`).join('')}</tr>`).join('')}</table></div>`:'<p>交流戦の個人成績はまだありません。</p>'}`;
+}
+const view311=interView310;interView310=function(){view311();interPlayersView311();};
+
 start3013();
