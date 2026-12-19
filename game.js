@@ -1607,4 +1607,29 @@ async function readLegacyBoot3030(db,validate){
  }
  return {world:null,stamp:0,found,recovered:false};
 }
+// v3.1.0: incremental interleague standings, including watched games.
+function interRecord310(world,day,h,a,result){
+ if(leagueOf(h)===leagueOf(a))return;
+ const all=world.interleague310??={};
+ const y=all[world.year]??={teams:world.teams.map(()=>({w:0,l:0,d:0})),days:[]};
+ const key=day+':'+Math.min(h,a)+':'+Math.max(h,a);
+ if(y.days.includes(key))return;
+ y.days.push(key);const x=y.teams[h],z=y.teams[a];
+ if(result.hr===result.ar){x.d++;z.d++;}else if(result.hr>result.ar){x.w++;z.l++;}else{x.l++;z.w++;}
+}
+const interSteps310=gameSteps;
+gameSteps=function*(h,a){const r=yield* interSteps310(h,a);interRecord310(s,s.day,h,a,r);return r;};
+function interExpected310(world){return world.schedule.slice(0,world.day).reduce((n,round)=>n+round.filter(([h,a])=>leagueOf(h)!==leagueOf(a)).length,0);}
+function interView310(){
+ const el=$('interleague310');if(!el||!s)return;
+ const all=s.interleague310||{}, years=[...new Set([s.year,...Object.keys(all).map(Number)])].sort((a,b)=>b-a);
+ const old=Number(el.querySelector('select')?.value)||s.year,year=years.includes(old)?old:s.year,y=all[year];
+ const expected=year===s.year?interExpected310(s):leagueConfig.interleagueGamesPerOpponent*leagueConfig.teamsPerLeague*(leagueConfig.leagueCount-1)*s.teams.length/2;
+ const rows=(y?.teams||s.teams.map(()=>({w:0,l:0,d:0}))).map((t,i)=>({...t,i})).sort((a,b)=>pct(b)-pct(a)||b.w-a.w||a.i-b.i);
+ const count=y?.days.length||0;
+ el.innerHTML=`<label>年度 <select onchange="interView310()">${years.map(v=>`<option ${v===year?'selected':''}>${v}</option>`).join('')}</select></label><p><small>${count<expected?'途中導入のため一部記録なし。':count===0?'交流戦開始前。':'導入後の交流戦記録。'} 集計 ${count} / ${expected} 試合（全球団）</small></p><div class="scroll"><table><tr><th>順位</th><th>球団</th><th>試合</th><th>勝</th><th>敗</th><th>分</th><th>勝率</th></tr>${rows.map((t,i)=>`<tr class="${t.i===s.club?'own':''}"><td>${count?i+1:'—'}</td><td>${escape252(s.teams[t.i].name)}</td><td>${t.w+t.l+t.d}</td><td>${t.w}</td><td>${t.l}</td><td>${t.d}</td><td>${t.w+t.l?rate(t.w,t.w+t.l):'—'}</td></tr>`).join('')}</table></div>`;
+}
+const interRender310=render;render=function(){const r=interRender310();if(currentTab===2)interView310();return r;};
+const interTab310=tab;tab=function(i){const r=interTab310(i);if(i===2)interView310();return r;};
+
 start3013();
