@@ -1,5 +1,10 @@
 // Even-sized leagues; one game per club per round. Existing 12-club ordering preserved.
 function schedule(cfg=leagueConfig){
+ const rounds=rawSchedule41138(cfg);
+ if(cfg.leagueCount===2&&cfg.teamsPerLeague===6&&cfg.districtsPerLeague===undefined)balanceLegacy41138(rounds,12);
+ return rounds;
+}
+function rawSchedule41138(cfg){
  if(cfg.districtsPerLeague!==undefined)return districtSchedule(cfg);
  const {leagueCount:L,teamsPerLeague:N,leagueGamesPerOpponent:R,interleagueGamesPerOpponent:I,interleagueStart:S,seasonGames:T}=cfg;
  if(![L,N,R,I,S,T].every(Number.isInteger)||L<1||N<2||N%2||R<0||I<0||S<0||S>R*(N-1)||T!==R*(N-1)+I*N*(L-1))throw Error('Invalid schedule configuration');
@@ -40,3 +45,13 @@ function schedule491(cfg){
 }
 function interSchedule491(rounds,cfg){const r=rounds||schedule(cfg);let days=0,games=0;for(const round of r){const n=round.filter(([a,b])=>Math.floor(a/cfg.teamsPerLeague)!==Math.floor(b/cfg.teamsPerLeague)).length;if(n)days++;games+=n;}return {days,games};}
 function homeAudit491(rounds,n){const h=Array(n).fill(0),a=Array(n).fill(0);for(const round of rounds)for(const [x,y] of round){h[x]++;a[y]++;}return {min:Math.min(...h),max:Math.max(...h),gap:Math.max(...h.map((v,i)=>Math.abs(v-a[i])))};}
+
+// Balance each opponent pair first, then orient the odd residual edges.
+function balanceLegacy41138(rounds,n){
+ const pairs=new Map(),adj=Array.from({length:n+1},()=>[]),edges=[];
+ for(const r of rounds)for(const g of r){const a=Math.min(...g),b=Math.max(...g),k=a+':'+b;if(!pairs.has(k))pairs.set(k,[]);pairs.get(k).push(g);}
+ function add(a,b,g){const i=edges.length;edges.push({a,b,g,used:false});adj[a].push(i);adj[b].push(i);}
+ for(const gs of pairs.values()){const a=gs[0][0],b=gs[0][1];for(let i=0;i+1<gs.length;i+=2){gs[i][0]=a;gs[i][1]=b;gs[i+1][0]=b;gs[i+1][1]=a;}if(gs.length%2)add(a,b,gs.at(-1));}
+ for(let i=0;i<n;i++)if(adj[i].length%2)add(i,n,null);
+ for(let i=0;i<=n;i++){const stack=[i];while(stack.length){const a=stack.at(-1);let id;while(adj[a].length){const j=adj[a].pop();if(!edges[j].used){id=j;break;}}if(id===undefined){stack.pop();continue;}const e=edges[id];e.used=true;const b=e.a===a?e.b:e.a;if(e.g){e.g[0]=a;e.g[1]=b;}stack.push(b);}}
+}

@@ -3514,7 +3514,7 @@ async function finalAudit41137(){
  const out=$('finalAudit41137');if(!devMode41135||!expandedBoot41126||!idle4113()||busy41113||checkpointBusy4117||timer4113!==null||!db271||saveFailed291||blocked271){out.textContent='開発版の独立通常プレイで進行・保存終了後に実行してください';return;}
  const main=document.querySelector('main'),inert=main.inert,world=s,raw=JSON.stringify(s),n=expandedSize41128;let db;const lines=[];busy41113=true;checkpointBusy4117=true;main.inert=true;
  try{out.textContent='最終総合検証中…';
- for(const size of [12,16,20,24]){const cfg=expansionConfig490(size/2),r=schedule491(cfg),a=auditSchedule490(cfg,r),h=homeAudit491(r,size);if(size!==12&&h.gap>1)throw Error(size+'球団ホーム差異常');lines.push(size+'球団：年間'+a.days+'試合 / 日程正常');}
+ for(const size of [12,16,20,24]){const cfg=expansionConfig490(size/2),r=schedule491(cfg),a=auditSchedule490(cfg,r),h=homeAudit491(r,size);if(h.gap>1)throw Error(size+'球団ホーム差異常');lines.push(size+'球団：年間'+a.days+'試合 / 日程正常 / 新規日程ホーム差最大'+h.gap);}
  if(!slotValid41128(world,n)||db271.name!==expandedDB41128(n))throw Error('現在保存枠異常');finalSchedule41137(world.teams,world.schedule);
  if(world.teams.some(t=>t.w+t.l+t.d!==world.day)||world.teams.reduce((a,t)=>a+t.w-t.l,0)!==0||world.teams.reduce((a,t)=>a+t.rf-t.ra,0)!==0)throw Error('現在成績集計異常');
  db=await openNamed41126(db271.name);const record=await getArchiveRecord3015(db,'standalone3013');if(!record)throw Error('最新年度別保存なし');const saved=await unpackAnnual3016(record,db,w=>slotValid41128(w,n));
