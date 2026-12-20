@@ -3417,7 +3417,7 @@ function slotValid41128(w,n=expandedSize41128){return validExpansion4111(w)&&w.t
 function saveKey41126(){return expandedBoot41126?'baseball-v01-expanded41126'+(expandedSize41128===24?'':'-'+expandedSize41128):'baseball-v01';}
 const legacyValid41126=valid;
 valid=function(w){return expandedBoot41126?slotValid41128(w):legacyValid41126(w);};
-function expandedURL41126(on,n=expandedSize41128||24){const u=new URL(location.href);u.searchParams.set('v','41129');if(on)u.searchParams.set('expanded',n===24?'1':String(n));else u.searchParams.delete('expanded');return u.href;}
+function expandedURL41126(on,n=expandedSize41128||24){const u=new URL(location.href);u.searchParams.set('v','41130');if(on)u.searchParams.set('expanded',n===24?'1':String(n));else u.searchParams.delete('expanded');return u.href;}
 async function enterExpanded41126(seed){const out=$('expandedStatus41126');if(!idle4113()||checkpointBusy4117||busy41113||timer4113!==null)return;let db;try{if(seed){if(!validExpansion4111(play4113))throw Error('試験データを復元してください');if(!confirm('独立通常プレイ用データを作成します。既存の通常セーブは変更しません。'))return;checkpointBusy4117=true;const w=JSON.parse(JSON.stringify(play4113));w.savedAt271=Date.now();db=await openNamed41126(expandedDB41128(w.teams.length));const old=await readAnnualFast3018(db,validExpansion4111);if(old)throw Error('独立通常プレイ保存が既にあります。再開を選択してください');await saveAnnual3016(JSON.stringify(w),db,validExpansion4111);const read=await readAnnualFast3018(db,validExpansion4111);if(!equalArchive3010(w,read))throw Error('初回保存不一致');}location.href=expandedURL41126(true,seed?play4113.teams.length:expandedSize41128||24);}catch(e){out.textContent='起動準備停止：'+e.message;}finally{if(db)db.close();checkpointBusy4117=false;}}
 const oldInit41126=init;
 init=function(){if(expandedBoot41126&&!valid(loaded271)){document.querySelector('main').hidden=true;const b=document.createElement('button');b.textContent='独立保存を読み込めません。通常版へ戻る';b.onclick=()=>location.href=expandedURL41126(false);document.body.append(b);return;}oldInit41126();if(expandedBoot41126){$('expandedStatus41126').textContent=`独立通常起動成功：${s.year}年 / ${s.teams.length}球団 / ${s.day}試合日 / 過去${(s.history||[]).length}年度 / ${bootSource3012}`;const banner=document.createElement('p');banner.textContent='独立通常プレイ（既存セーブと分離）';$('status').before(banner);for(const id of ['club','viewClub']){const el=$(id);el.replaceChildren(...s.teams.map((t,i)=>new Option(t.name,i)));el.value=s.club;}const reset=[...$('settings276').querySelectorAll('button')].find(b=>b.textContent==='新規開始');if(reset)reset.disabled=true;}};
@@ -3453,4 +3453,26 @@ async function openSize41128(createNew){
  }catch(e){out.textContent='起動停止：'+e.message;}finally{if(db)db.close();checkpointBusy4117=false;main.inert=inert;}
 }
 function selectSize41128(){const n=Number($('size41128').value);$('sizeClub41128').replaceChildren(...[...leagueConfig.teamNames,...expansionCandidates492.slice(0,n-12).map(t=>t[0])].map((name,i)=>new Option(name,i)));}
+// Read-only multi-season audit of the actual independent save slot.
+async function auditYears41130(){
+ const out=$('yearsAudit41130');
+ if(!expandedBoot41126||!idle4113()||busy41113||checkpointBusy4117||timer4113!==null||!db271||saveFailed291||blocked271){out.textContent='進行・保存終了後に実行してください';return;}
+ const main=document.querySelector('main'),inert=main.inert,world=s,raw=JSON.stringify(s),n=expandedSize41128;let db;
+ busy41113=true;checkpointBusy4117=true;main.inert=true;
+ try{
+ out.textContent='年度履歴・実保存を確認中…';
+ if(!slotValid41128(world,n)||db271.name!==expandedDB41128(n))throw Error('球団数・保存先異常');
+ db=await openNamed41126(db271.name);const saved=await readAnnualFast3018(db,w=>slotValid41128(w,n));
+ if(!saved)throw Error('保存なし');
+ const projection=w=>({year:w.year,day:w.day,club:w.club,history:w.history,schedule:w.schedule,teams:w.teams.map(t=>({name:t.name,w:t.w,l:t.l,d:t.d,rf:t.rf,ra:t.ra,players:t.players.map(p=>[p.id,p.age,...statKeys.map(k=>p[k])])}))});
+ if(!equalArchive3010(projection(world),projection(saved)))throw Error('実保存と画面不一致');
+ const lines=[],years=new Set();let full=0,legacy=0,prev=null;
+ function checkTeams(teams,days,label){const ids=teams.flatMap(t=>t.players.map(p=>p.id));if(new Set(ids).size!==ids.length)throw Error(label+' 選手ID重複');if(teams.some(t=>t.w+t.l+t.d!==days)||teams.reduce((a,t)=>a+t.w-t.l,0)!==0||teams.reduce((a,t)=>a+t.rf-t.ra,0)!==0)throw Error(label+' 試合数・勝敗・得失点異常');}
+ for(const h of world.history||[]){if(!Number.isInteger(h.year)||h.year>=world.year||years.has(h.year)||(prev!==null&&h.year!==prev+1))throw Error('年度履歴順序異常');years.add(h.year);prev=h.year;if(h.teams?.length!==n){legacy++;lines.push(h.year+'年：旧球団構成 '+(h.teams?.length||0)+'球団（保持確認のみ）');continue;}checkTeams(h.teams,world.schedule.length,h.year+'年');full++;lines.push(h.year+'年：'+n+'球団 / '+world.schedule.length+'試合 / 集計正常');}
+ if(prev!==null&&prev!==world.year-1)throw Error('直前年履歴なし');
+ checkTeams(world.teams,world.day,world.year+'年');
+ if(s!==world||JSON.stringify(s)!==raw)throw Error('元データ変化');
+ out.textContent=['複数年進行・履歴確認正常',world.year+'年 / '+n+'球団 / '+world.day+'試合日',...lines,'現年度集計・選手ID・日程・実保存一致','同球団数の完了年度 '+full+'年 / 旧構成 '+legacy+'年',full>=2&&world.day>0?'同球団数2年度以上・翌年試合進行確認':'複数年検証継続：同球団数2年度終了後、翌年1試合日進めて再確認','読取のみ・元データ変更なし。年齢推移・個別移籍・他保存枠は未検証。'].join('\n');
+ }catch(e){out.textContent='複数年確認停止：'+(e.name||'Error')+' / '+e.message;}finally{if(db)db.close();main.inert=inert;busy41113=false;checkpointBusy4117=false;}
+}
 start3013();
