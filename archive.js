@@ -206,7 +206,12 @@ async function saveAnnual3016(raw,db,validate=valid){
   for(const item of batch)if(item)writes.push(item);
  }
  const record={format:3,stamp:world.savedAt271,current:await encode298(c),fields,hash:await digest3013(JSON.stringify([c,fields]))};
- await new Promise((resolve,reject)=>{const tx=db.transaction('world','readwrite'),st=tx.objectStore('world'),r=st.get('standalone3013');r.onsuccess=()=>{if(r.result!=null&&!recoveredPrimary3014)st.put(r.result,'standalone3014-previous');for(const [k,v] of writes)st.put(v,k);st.put(record,'standalone3013');};tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error||Error('Annual save failed'));});
+ // Materialize the previous manifest payload before replacing its IndexedDB record.
+ // Safari may retain a reference to the old Blob rather than an independent copy.
+ const keepPrevious=!recoveredPrimary3014;
+ const prior=keepPrevious?await getArchiveRecord3015(db,'standalone3013'):null;
+ const previous=prior?.format===3||prior?.format===2?{...prior,current:await decode298(prior.current)}:prior;
+ await new Promise((resolve,reject)=>{const tx=db.transaction('world','readwrite'),st=tx.objectStore('world'),r=st.get('standalone3013');let conflict=false;r.onsuccess=()=>{if(keepPrevious&&(r.result?.stamp!==prior?.stamp||r.result?.hash!==prior?.hash)){conflict=true;tx.abort();return;}if(previous!=null)st.put(previous,'standalone3014-previous');for(const [k,v] of writes)st.put(v,k);st.put(record,'standalone3013');};tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(conflict?Error('Annual save conflict'):tx.error||Error('Annual save failed'));});
  recoveredPrimary3014=false;deltaStatus3015=`年度別保存成功（新規・変更 ${writes.length}件／再利用 ${blobs.size-writes.length}件）`;
 }
 async function readAnnual3016(db,validate){const records=await Promise.all(['standalone3013','standalone3014-previous'].map(k=>getArchiveRecord3015(db,k)));const candidates=[];for(let i=0;i<records.length;i++){if(records[i]==null)continue;try{candidates.push({world:await unpackAnnual3016(records[i],db,validate),i});}catch(e){}}candidates.sort((a,b)=>b.world.savedAt271-a.world.savedAt271);recoveredPrimary3014=candidates[0]?.i===1;if(!candidates.length&&records.some(r=>r!=null))throw Error('No valid annual snapshot');return candidates[0]?.world||null;}

@@ -3367,7 +3367,7 @@ async function auditIntegrated41124(){
  if(!idle4113()||timer4113!==null||!play4113||!validExpansion4111(play4113)||saveFailed291||blocked271){out.textContent='試験データを復元し進行を停止してください';return;}
  const original=s,raw=JSON.stringify(s),trial=play4113,traw=JSON.stringify(trial),w=JSON.parse(traw),main=document.querySelector('main'),inert=main.inert;
  if(w.offStage||w.schedule.length-w.day<2){out.textContent='残り2試合日以上の試験データが必要です';return;}
- const recovered=recoveredPrimary3014,status=deltaStatus3015;let db,stage='初期化';const sourceName='baseball-integrated-source-411241',restoreName='baseball-integrated-restore-411241';
+ const recovered=recoveredPrimary3014,status=deltaStatus3015;let db,stage='初期化';const sourceName='baseball-integrated-source-411242',restoreName='baseball-integrated-restore-411242';
  const open=name=>new Promise((resolve,reject)=>{const r=indexedDB.open(name,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('world'))r.result.createObjectStore('world');};r.onsuccess=()=>{if(!r.result.objectStoreNames.contains('world')){r.result.close();reject(Error('worldストアなし'));return;}resolve(r.result);};r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('DB blocked'));});
  const clear=()=>new Promise((resolve,reject)=>{const tx=db.transaction('world','readwrite');tx.objectStore('world').clear();tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error||Error('DB初期化失敗'));});
  const step=x=>withTrial4113(x,()=>{farm245();ensureExtra();ensureGrowth();sync221();if(!regularDay41110())throw Error('試合進行異常');});
@@ -3378,7 +3378,7 @@ async function auditIntegrated41124(){
  stage='JSONバックアップ解析';const imported=await parseBackup41123(backupBlob41123(first),validExpansion4111);if(!equalArchive3010(first,imported))throw Error('バックアップ不一致');
  stage='復元専用DB準備';db.close();db=null;db=await open(restoreName);await clear();recoveredPrimary3014=false;stage='復元書込・読戻し';await saveAnnual3016(JSON.stringify(imported),db,validExpansion4111);const restored=await readAnnual3016(db,validExpansion4111);if(!equalArchive3010(imported,restored))throw Error('復元不一致');
  stage='復元後試合・再保存';step(restored);restored.savedAt271=Math.max(Date.now(),imported.savedAt271+1);await saveAnnual3016(JSON.stringify(restored),db,validExpansion4111);
- stage='復元DB再接続・前回保存確認';db.close();db=null;db=await open(restoreName);const last=await readAnnual3016(db,validExpansion4111);const prev=await unpackAnnual3016(await getArchiveRecord3015(db,'standalone3014-previous'),db,validExpansion4111);
+ stage='復元DB再接続';db.close();db=null;db=await open(restoreName);stage='最新保存読戻し';const last=await readAnnual3016(db,validExpansion4111);stage='前回保存管理情報取得';const prevRecord=await getArchiveRecord3015(db,'standalone3014-previous');if(!prevRecord)throw Error('前回保存なし');stage='前回保存展開・検証';const prev=await unpackAnnual3016(prevRecord,db,validExpansion4111);
  if(!equalArchive3010(last,restored)||!equalArchive3010(prev,imported)||last.day!==start+2||!equalArchive3010(last.history,trial.history))throw Error('再開後保存・履歴不一致');
  if(s!==original||JSON.stringify(s)!==raw||play4113!==trial||JSON.stringify(trial)!==traw)throw Error('元データ変化');
  out.textContent=`通常保存関連総合試験正常\n${last.year}年 / 全${last.teams.length}球団 / ${start}→${last.day}試合日\n初回保存・DB再接続・JSONバックアップ・復元一致\n復元後試合進行・再保存・前回保存一致\n過去${last.history.length}年度保持 / 元データ変更なし\n初回保存・復元専用の独立DB使用。通常起動・Safari終了後復元・通常保存は未解禁。`;
