@@ -190,13 +190,19 @@ async function unpackAnnual3016(record,db,validate){
  }));}
  const world=joinArchive308({format:1,current:JSON.parse(c),archives});if(world.savedAt271!==record.stamp||!validate(world))throw Error('Invalid annual world');return world;
 }
+// Batch historical reads in a single readonly transaction per group.
+const annualIO482={reads:0,batches:0,reused:0};
+async function readAnnualBatch482(db,keys){
+ return new Promise((resolve,reject)=>{const tx=db.transaction('world','readonly'),st=tx.objectStore('world'),rs=keys.map(k=>st.get(k));tx.oncomplete=()=>{annualIO482.batches++;annualIO482.reads+=keys.length;resolve(rs.map(r=>r.result));};tx.onabort=tx.onerror=()=>reject(tx.error||Error('Annual batch read failed'));});
+}
 async function saveAnnual3016(raw,db){
  const world=JSON.parse(raw),p=splitArchive308(world),c=JSON.stringify(p.current);
  if(!valid(world)||!Number.isSafeInteger(world.savedAt271)||world.savedAt271<=0)throw Error('Invalid world');
  const {fields,blobs}=await annualPack3016(p.archives),writes=[];
  const entries=[...blobs];
  for(let i=0;i<entries.length;i+=8){
-  const batch=await Promise.all(entries.slice(i,i+8).map(async ([hash,value])=>{const key='annual3016-'+hash,old=await getArchiveRecord3015(db,key);let reuse=false;try{reuse=old!=null&&await decode298(old)===value;}catch(e){}return reuse?null:[key,await encode298(value)];}));
+  const group=entries.slice(i,i+8),keys=group.map(([hash])=>'annual3016-'+hash),olds=await readAnnualBatch482(db,keys);
+  const batch=await Promise.all(group.map(async ([hash,value],j)=>{const key=keys[j],old=olds[j];let reuse=false;try{reuse=old!=null&&await decode298(old)===value;}catch(e){}if(reuse){annualIO482.reused++;return null;}return [key,await encode298(value)];}));
   for(const item of batch)if(item)writes.push(item);
  }
  const record={format:3,stamp:world.savedAt271,current:await encode298(c),fields,hash:await digest3013(JSON.stringify([c,fields]))};
