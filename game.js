@@ -3417,7 +3417,7 @@ function slotValid41128(w,n=expandedSize41128){return validExpansion4111(w)&&w.t
 function saveKey41126(){return expandedBoot41126?'baseball-v01-expanded41126'+(expandedSize41128===24?'':'-'+expandedSize41128):'baseball-v01';}
 const legacyValid41126=valid;
 valid=function(w){return expandedBoot41126?slotValid41128(w):legacyValid41126(w);};
-function expandedURL41126(on,n=expandedSize41128||24){const u=new URL(location.href);u.searchParams.set('v','41130');if(on)u.searchParams.set('expanded',n===24?'1':String(n));else u.searchParams.delete('expanded');return u.href;}
+function expandedURL41126(on,n=expandedSize41128||24){const u=new URL(location.href);u.searchParams.set('v','41131');if(on)u.searchParams.set('expanded',n===24?'1':String(n));else u.searchParams.delete('expanded');return u.href;}
 async function enterExpanded41126(seed){const out=$('expandedStatus41126');if(!idle4113()||checkpointBusy4117||busy41113||timer4113!==null)return;let db;try{if(seed){if(!validExpansion4111(play4113))throw Error('試験データを復元してください');if(!confirm('独立通常プレイ用データを作成します。既存の通常セーブは変更しません。'))return;checkpointBusy4117=true;const w=JSON.parse(JSON.stringify(play4113));w.savedAt271=Date.now();db=await openNamed41126(expandedDB41128(w.teams.length));const old=await readAnnualFast3018(db,validExpansion4111);if(old)throw Error('独立通常プレイ保存が既にあります。再開を選択してください');await saveAnnual3016(JSON.stringify(w),db,validExpansion4111);const read=await readAnnualFast3018(db,validExpansion4111);if(!equalArchive3010(w,read))throw Error('初回保存不一致');}location.href=expandedURL41126(true,seed?play4113.teams.length:expandedSize41128||24);}catch(e){out.textContent='起動準備停止：'+e.message;}finally{if(db)db.close();checkpointBusy4117=false;}}
 const oldInit41126=init;
 init=function(){if(expandedBoot41126&&!valid(loaded271)){document.querySelector('main').hidden=true;const b=document.createElement('button');b.textContent='独立保存を読み込めません。通常版へ戻る';b.onclick=()=>location.href=expandedURL41126(false);document.body.append(b);return;}oldInit41126();if(expandedBoot41126){$('expandedStatus41126').textContent=`独立通常起動成功：${s.year}年 / ${s.teams.length}球団 / ${s.day}試合日 / 過去${(s.history||[]).length}年度 / ${bootSource3012}`;const banner=document.createElement('p');banner.textContent='独立通常プレイ（既存セーブと分離）';$('status').before(banner);for(const id of ['club','viewClub']){const el=$(id);el.replaceChildren(...s.teams.map((t,i)=>new Option(t.name,i)));el.value=s.club;}const reset=[...$('settings276').querySelectorAll('button')].find(b=>b.textContent==='新規開始');if(reset)reset.disabled=true;}};
@@ -3462,13 +3462,24 @@ async function auditYears41130(){
  try{
  out.textContent='年度履歴・実保存を確認中…';
  if(!slotValid41128(world,n)||db271.name!==expandedDB41128(n))throw Error('球団数・保存先異常');
- db=await openNamed41126(db271.name);const saved=await readAnnualFast3018(db,w=>slotValid41128(w,n));
- if(!saved)throw Error('保存なし');
+ db=await openNamed41126(db271.name);
+ const check=w=>slotValid41128(w,n), candidates=[], notes=[];
+ for(const key of ['standalone3013','standalone3014-previous','current','previous']){
+  try{const r=await getArchiveRecord3015(db,key);if(r==null){notes.push(key+'：なし');continue;}
+   const w=key.startsWith('standalone')?await unpackAnnual3016(r,db,check):JSON.parse(await decode298(r));
+   if(!check(w))throw Error('形式異常');candidates.push({key,w});notes.push(key+'：'+w.year+'年 / '+w.day+'日 / '+w.savedAt271);
+  }catch(e){notes.push(key+'：'+e.name+' '+e.message);}
+ }
+ candidates.sort((a,b)=>b.w.savedAt271-a.w.savedAt271);const chosen=candidates[0],saved=chosen?.w;
+ if(!saved)throw Error('保存なし\n'+notes.join('\n'));
  const projection=w=>({year:w.year,day:w.day,club:w.club,history:w.history,schedule:w.schedule,teams:w.teams.map(t=>({name:t.name,w:t.w,l:t.l,d:t.d,rf:t.rf,ra:t.ra,players:t.players.map(p=>[p.id,p.age,...statKeys.map(k=>p[k])])}))});
- if(!equalArchive3010(projection(world),projection(saved)))throw Error('実保存と画面不一致');
+ const a=JSON.parse(JSON.stringify(projection(world))),b=JSON.parse(JSON.stringify(projection(saved)));
+ const diff=(x,y,path='')=>{if(equalArchive3010(x,y))return '';if(x==null||y==null||typeof x!=='object'||typeof y!=='object')return path+'：画面 '+String(x)+' / 保存 '+String(y);for(const k of new Set([...Object.keys(x),...Object.keys(y)])){const d=diff(x[k],y[k],path+'.'+k);if(d)return d;}return path+'：構造不一致';};
+ const mismatch=diff(a,b);if(mismatch||saved.savedAt271!==world.savedAt271)throw Error('実保存と画面不一致\n画面 '+world.year+'年 / '+world.day+'日 / '+world.savedAt271+'\n'+(mismatch||'保存日時不一致')+'\n'+notes.join('\n')+'\n保存状態：'+primaryStatus3014+' / '+deltaStatus3015);
+ if(chosen.key!=='standalone3013')throw Error('最新年度別保存は未確認（退避・予備保存一致）\n'+notes.join('\n')+'\n保存状態：'+primaryStatus3014+' / '+deltaStatus3015);
  const lines=[],years=new Set();let full=0,legacy=0,prev=null;
  function checkTeams(teams,days,label){const ids=teams.flatMap(t=>t.players.map(p=>p.id));if(new Set(ids).size!==ids.length)throw Error(label+' 選手ID重複');if(teams.some(t=>t.w+t.l+t.d!==days)||teams.reduce((a,t)=>a+t.w-t.l,0)!==0||teams.reduce((a,t)=>a+t.rf-t.ra,0)!==0)throw Error(label+' 試合数・勝敗・得失点異常');}
- for(const h of world.history||[]){if(!Number.isInteger(h.year)||h.year>=world.year||years.has(h.year)||(prev!==null&&h.year!==prev+1))throw Error('年度履歴順序異常');years.add(h.year);prev=h.year;if(h.teams?.length!==n){legacy++;lines.push(h.year+'年：旧球団構成 '+(h.teams?.length||0)+'球団（保持確認のみ）');continue;}checkTeams(h.teams,world.schedule.length,h.year+'年');full++;lines.push(h.year+'年：'+n+'球団 / '+world.schedule.length+'試合 / 集計正常');}
+ for(const h of world.history||[]){if(!Number.isInteger(h.year)||h.year>=world.year||years.has(h.year)||(prev!==null&&h.year!==prev+1))throw Error('年度履歴順序異常');years.add(h.year);prev=h.year;if(h.teams?.length!==n){legacy++;lines.push(h.year+'年：旧球団構成 '+(h.teams?.length||0)+'球団（保持確認のみ）');continue;}checkTeams(h.teams,seasonLength493(h.teams),h.year+'年');full++;lines.push(h.year+'年：'+n+'球団 / '+seasonLength493(h.teams)+'試合 / 集計正常');}
  if(prev!==null&&prev!==world.year-1)throw Error('直前年履歴なし');
  checkTeams(world.teams,world.day,world.year+'年');
  if(s!==world||JSON.stringify(s)!==raw)throw Error('元データ変化');
