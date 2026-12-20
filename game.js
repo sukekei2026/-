@@ -2391,14 +2391,14 @@ let audioPrefs460=audioNormalize460(null),audioContext460=null,audioNodes460=[],
 try{audioPrefs460=audioNormalize460(JSON.parse(localStorage.getItem(audioKey460)||'null'));}catch(e){}
 function audioSet460(k,v){if(!Object.prototype.hasOwnProperty.call(audioPrefs460,k))return;audioPrefs460=audioNormalize460({...audioPrefs460,[k]:v});let ok=true;try{localStorage.setItem(audioKey460,JSON.stringify(audioPrefs460));}catch(e){ok=false;}if(k==='voice'||k==='effects'||k==='crowd')audioStop460();const el=$('audioStatus460');if(el)el.textContent=ok?'設定を保存しました':'端末への保存に失敗しました（今回のみ有効）';const out=$('audioValue460'+k);if(out)out.textContent=audioPrefs460[k]+'%';}
 function audioStop460(){if(audioUtterance460&&window.speechSynthesis)window.speechSynthesis.cancel();audioUtterance460=null;for(const n of audioNodes460){try{n.stop();}catch(e){}}audioNodes460=[];}
-async function audioTest460(k){const el=$('audioStatus460');const msg=t=>{if(el)el.textContent=t;};audioStop460();if(!audioPrefs460[k]){msg('先に該当する音声をONにしてください');return;}if(!audioPrefs460[k+'Volume']){msg('音量が0%です');return;}try{if(k==='voice'){if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)throw Error('読み上げ非対応');const u=new SpeechSynthesisUtterance('プレイボール。まもなく試合開始です。');u.lang='ja-JP';u.volume=audioPrefs460.voiceVolume/100;audioUtterance460=u;u.onend=()=>{if(audioUtterance460===u)audioUtterance460=null;};u.onerror=()=>{if(audioUtterance460===u){audioUtterance460=null;msg('読み上げに失敗しました');}};window.speechSynthesis.speak(u);msg('実況テストを再生');return;}const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error('音声非対応');audioContext460 ||= new C();const c=audioContext460;await c.resume();if(!audioPrefs460[k])return;const dur=k==='crowd'?1.2:.16,b=c.createBuffer(1,Math.ceil(c.sampleRate*dur),c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++){const t=i/d.length;d[i]=(Math.random()*2-1)*(k==='crowd'?Math.sin(Math.PI*t):Math.exp(-t*12));}const src=c.createBufferSource(),g=c.createGain(),filter=c.createBiquadFilter();filter.type='lowpass';filter.frequency.value=k==='crowd'?650:2500;g.gain.value=audioPrefs460[k+'Volume']/100*.25;src.buffer=b;src.connect(filter);filter.connect(g);g.connect(c.destination);audioNodes460.push(src);src.onended=()=>{audioNodes460=audioNodes460.filter(n=>n!==src);src.disconnect();filter.disconnect();g.disconnect();};src.start();msg('サンプル音を再生');}catch(e){msg('再生できません：'+e.message);}}
+async function audioTest460(k){const el=$('audioStatus460');const msg=t=>{if(el)el.textContent=t;};audioStop460();if(!audioPrefs460[k]){msg('先に該当する音声をONにしてください');return;}if(!audioPrefs460[k+'Volume']){msg('音量が0%です');return;}try{if(k==='voice'){if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)throw Error('読み上げ非対応');const u=new SpeechSynthesisUtterance('プレイボール。まもなく試合開始です。');u.lang='ja-JP';u.rate=audioRate465;u.volume=audioPrefs460.voiceVolume/100;audioUtterance460=u;u.onend=()=>{if(audioUtterance460===u)audioUtterance460=null;};u.onerror=()=>{if(audioUtterance460===u){audioUtterance460=null;msg('読み上げに失敗しました');}};window.speechSynthesis.speak(u);msg('実況テストを再生');return;}const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error('音声非対応');audioContext460 ||= new C();const c=audioContext460;await c.resume();if(!audioPrefs460[k])return;const dur=k==='crowd'?1.2:.16,b=c.createBuffer(1,Math.ceil(c.sampleRate*dur),c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++){const t=i/d.length;d[i]=(Math.random()*2-1)*(k==='crowd'?Math.sin(Math.PI*t):Math.exp(-t*12));}const src=c.createBufferSource(),g=c.createGain(),filter=c.createBiquadFilter();filter.type='lowpass';filter.frequency.value=k==='crowd'?650:2500;g.gain.value=audioPrefs460[k+'Volume']/100*.25;src.buffer=b;src.connect(filter);filter.connect(g);g.connect(c.destination);audioNodes460.push(src);src.onended=()=>{audioNodes460=audioNodes460.filter(n=>n!==src);src.disconnect();filter.disconnect();g.disconnect();};src.start();msg('サンプル音を再生');}catch(e){msg('再生できません：'+e.message);}}
 function audioView460(){const el=$('audio460');if(!el)return;el.innerHTML='<p><small>端末ごとの設定。実況は観戦の手動・通常速度で再生。高速・一括進行では無音。効果音・歓声は試聴のみ。</small></p>'+[['voice','音声実況'],['effects','効果音'],['crowd','球場歓声']].map(([k,n])=>`<p><label><input type="checkbox" ${audioPrefs460[k]?'checked':''} onchange="audioSet460('${k}',this.checked)">${n}</label> <button type="button" onclick="audioTest460('${k}')">試聴</button><br><label>音量 <input type="range" min="0" max="100" step="5" value="${audioPrefs460[k+'Volume']}" oninput="audioSet460('${k}Volume',Number(this.value))"> <span id="audioValue460${k}Volume">${audioPrefs460[k+'Volume']}%</span></label></p>`).join('')+'<button type="button" onclick="audioStop460()">再生停止</button><p id="audioStatus460" role="status"></p>';}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)audioStop460();});
 
 
 // 4.6.1: commentary is driven only by visible watch actions, never simulation.
 let voiceMode461='manual',voiceMute461=0;
-function speak461(text){if(!text||voiceMute461||voiceMode461==='fast'||document.hidden||!audioPrefs460.voice||!audioPrefs460.voiceVolume||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;try{if(audioUtterance460)window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.volume=audioPrefs460.voiceVolume/100;u.rate=1.05;audioUtterance460=u;u.onend=u.onerror=()=>{if(audioUtterance460===u)audioUtterance460=null;};window.speechSynthesis.speak(u);}catch(e){audioUtterance460=null;}}
+function speak461(text){if(!text||voiceMute461||voiceMode461==='fast'||document.hidden||!audioPrefs460.voice||!audioPrefs460.voiceVolume||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;try{if(audioUtterance460)window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.volume=audioPrefs460.voiceVolume/100;u.rate=audioRate465;audioUtterance460=u;u.onend=u.onerror=()=>{if(audioUtterance460===u)audioUtterance460=null;};window.speechSynthesis.speak(u);}catch(e){audioUtterance460=null;}}
 function watchLogs461(){return live?live.frame?.logs||[]:replay?replay.g.logs.slice(0,replay.i):[];}
 function playText461(x){if(!x)return '';const ev=x.event==='本塁打'?'ホームラン':x.event;return (x.batOrder461?x.batOrder461+'番、':'')+(x.b||'')+'、'+ev+'。'+(x.sc?x.sc+'点入りました。':'')+(x.outs>=3?' スリーアウト。'+x.inn+'回'+(x.side?'裏':'表')+'終了。':'');}
 function resultText461(g){return g?'試合終了。'+names[g.a]+'、'+g.ar+'対'+g.hr+'、'+names[g.h]+'。':'';}
@@ -2437,7 +2437,7 @@ function contextText463(x,prev){
  if(bases.filter(Boolean).length===3)text='満塁、'+outs+'アウト。'+text;
  else if(bases[1]||bases[2])text=outs+'アウト、得点圏にランナー。'+text;
  else if(!same&&hit&&ev!=='本塁打')text+=pick(['先頭打者が出塁しました。','イニングの先頭からヒットです。']);
- else if(x.inn>=7&&before!==null&&Math.abs(before)<=1)text='終盤の接戦です。'+text;
+ else if(x.inn>=7&&before!==null&&Math.abs(before)<=1&&(!same||!Array.isArray(prev.runs)||Math.abs(prev.runs[side]-prev.runs[1-side])>1))text='終盤の接戦です。'+text;
  if(x.sc){text+=x.sc+'点入りました。';if(before!==null&&before<0&&after>0)text+='逆転です！';else if(before===0&&after>0)text+='勝ち越しました！';else if(before!==null&&before<0&&after===0)text+='同点に追いつきました！';else if(hit&&ev!=='本塁打')text+=pick(['貴重なタイムリーです。','ランナーがホームに帰りました。']);}
  if(x.outs>=3)text+='スリーアウト。'+x.inn+'回'+(x.side?'裏':'表')+'終了。';
  return text;
@@ -2446,7 +2446,7 @@ function contextText463(x,prev){
 let previousLogs463=[];const stepContext463=stepWatch;stepWatch=function(...a){previousLogs463=watchLogs461().slice();try{return stepContext463(...a);}finally{previousLogs463=[];}};
 playText461=function(x,index,rows){const all=watchLogs461();let i=all.indexOf(x),prev=i>0?all[i-1]:null;if(i<0){const g=s.last?.find(g=>g.h===s.club||g.a===s.club);const logs=g?.logs||[];i=logs.indexOf(x);if(i>0)prev=logs[i-1];}if(!prev&&index>0)prev=rows[index-1];if(!prev&&index===0&&previousLogs463.length)prev=previousLogs463[previousLogs463.length-1];return contextText463(x,prev);};
 
-// 4.6.4: special calls from recorded plays and complete box scores.
+// 4.6.5: special calls from recorded plays and complete box scores.
 const playSpecialBase464=playText461;
 playText461=function(x,index,rows){let text=playSpecialBase464(x,index,rows);if(!x)return text;const ev=x.event||'',score=x.runs,side=x.side?1:0;
  if(ev==='本塁打'){const label=x.sc===4?'満塁ホームラン':'ホームラン';text=text.replace('ホームラン。',(x.hrNo>0?'第'+x.hrNo+'号、':'')+label+'！');}
@@ -2461,4 +2461,17 @@ resultText461=function(g){let text=resultSpecialBase464(g);if(!g||!Array.isArray
  for(const p of g.farewell452||[])if(p.appeared)text+=p.name+'選手、引退試合。長年のご活躍、お疲れさまでした。';return text;
 };
 
+// 4.6.5: playback lifecycle, watchdog and configurable speech rate.
+let audioRate465=1.05, voiceWatchdog465=null;
+try{const r=Number(localStorage.getItem('pennant.audio.rate'));if(r>=.75&&r<=1.5)audioRate465=r;}catch(e){}
+function rateSet465(v){audioRate465=Math.max(.75,Math.min(1.5,Number(v)||1.05));try{localStorage.setItem('pennant.audio.rate',String(audioRate465));}catch(e){}audioStop460();const el=$('rateValue465');if(el)el.textContent=audioRate465.toFixed(2)+'倍';}
+const stop465=audioStop460;audioStop460=function(){clearTimeout(voiceWatchdog465);voiceWatchdog465=null;return stop465();};
+const speak465=speak461;speak461=function(text){clearTimeout(voiceWatchdog465);speak465(text);const u=audioUtterance460;if(u)voiceWatchdog465=setTimeout(()=>{if(audioUtterance460===u)audioStop460();},Math.max(12000,Math.min(45000,text.length*350/audioRate465+4000)));};
+const auto465=autoWatch;autoWatch=function(ms){audioStop460();return auto465(ms);};
+const tab465=tab;tab=function(i){if(i!==1){stopWatch();audioStop460();}return tab465(i);};
+const advance465=advance;advance=function(...a){audioStop460();return advance465(...a);};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopWatch();});
+window.addEventListener('pagehide',()=>{stopWatch();audioStop460();});
+const set465=audioSet460;audioSet460=function(k,v){set465(k,v);if(k.endsWith('Volume')&&Number(v)===0)audioStop460();};
+const view465=audioView460;audioView460=function(){view465();const el=$('audio460');if(el)el.insertAdjacentHTML('beforeend',`<p><label>実況速度 <input type="range" min="0.75" max="1.5" step="0.05" value="${audioRate465}" oninput="rateSet465(this.value)"> <span id="rateValue465">${audioRate465.toFixed(2)}倍</span></label></p><small>画面移動・バックグラウンド移行で観戦自動再生を停止します。</small>`);};
 start3013();
