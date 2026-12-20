@@ -2889,4 +2889,27 @@ function preview4110(w,target){
  return {teams,counts,cfg,order,mapped,year:w.year+1,club:w.club};
 }
 function showPreview4110(){const out=$('previewResult4110');if(!out)return;try{if(live||auto156!==null||saveBusy291||saveJob291)throw Error('進行・保存終了後に実行してください');const n=Number($('previewSize4110').value),r=preview4110(s,n);out.replaceChildren();const add=(tag,text,parent=out)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;};add('h3',`${r.year}年 拡張プレビュー：${n}球団`);add('p',`年間${r.cfg.seasonGames}試合 / 全${r.mapped.length*n/2}試合 / 新規${n-12}球団・${(n-12)*60}人`);for(const l of [0,1]){add('h4',l?'西リーグ':'東リーグ');const wrap=add('div','');wrap.className='scroll';const table=add('table','',wrap);const head=add('tr','',table);for(const h of ['球団','区分','所属','主催','遠征','交流戦'])add('th',h,head);for(const i of r.order.filter(i=>teamLeague493(r.teams[i],i)===l)){const t=r.teams[i],tr=add('tr','',table);for(const v of [t.name,i===r.club?'操作球団':i>=12?'新規':'既存',t.players.length,...r.counts[i]])add('td',String(v),tr);}}add('h4','開幕試合日（仮）');for(const [h,a] of r.mapped[0])add('div',`${r.teams[h].name} vs ${r.teams[a].name}`);add('p','日程・元データ一致。閲覧専用：球団追加・保存・試合進行は行いません。');}catch(e){out.textContent='プレビュー失敗：'+e.message;}}
+// 4.11.1: isolated expansion save schema; live loader remains legacy-only.
+function validExpansion4111(x){
+ if(x?.version!==1||x.expansionSave4111?.format!==1||![16,20,24].includes(x.teams?.length))return false;
+ const n=x.teams.length, m=expansionConfig490(n/2).seasonGames;
+ if(x.expansionSave4111.teamCount!==n||!Number.isInteger(x.year)||!Number.isInteger(x.club)||x.club<0||x.club>=n||!Number.isInteger(x.day)||x.day<0||x.day>m||x.schedule?.length!==m)return false;
+ if(x.teams.some((t,i)=>!t||![0,1].includes(t.league)||!Array.isArray(t.players)||t.players.length<14||t.players.length>70||t.players.some(p=>!p||!Number.isSafeInteger(p.id)||!Array.isArray(p.a))))return false;
+ if(x.teams.filter(t=>t.league===0).length!==n/2)return false;
+ const ids=x.teams.flatMap(t=>t.players.map(p=>p.id));if(new Set(ids).size!==ids.length||!Number.isSafeInteger(x.nextId)||ids.some(id=>id>=x.nextId))return false;
+ return x.schedule.every(r=>Array.isArray(r)&&r.length===n/2&&r.every(g=>Array.isArray(g)&&g.length===2&&g.every(i=>Number.isInteger(i)&&i>=0&&i<n))&&new Set(r.flat()).size===n);
+}
+async function expansionSaveTrial4111(w){
+ const before=JSON.stringify(w), lines=[];if(!valid(w))throw Error('既存形式異常');
+ for(const n of [16,20,24]){
+ const copy=JSON.parse(before),r=preview4110(copy,n);copy.teams=r.teams;copy.teams.forEach((t,i)=>t.league=teamLeague493(t,i));copy.schedule=r.mapped;copy.day=0;copy.last=[];copy.year=r.year;copy.nextId=Math.max(copy.nextId||0,...copy.teams.flatMap(t=>t.players.map(p=>p.id+1)));copy.expansionSave4111={format:1,teamCount:n};
+ if(!validExpansion4111(copy)||valid(copy))throw Error(n+'球団形式判定異常');
+ const parts=splitArchive308(copy), restored=joinArchive308({format:1,current:JSON.parse(await decode298(await encode298(JSON.stringify(parts.current)))),archives:JSON.parse(await decode298(await encode298(JSON.stringify(parts.archives))))});
+ if(!validExpansion4111(restored)||!equalArchive3010(copy,restored)||!equalArchive3010(w.history,restored.history))throw Error(n+'球団復元不一致');
+ const bad=JSON.parse(JSON.stringify(restored));bad.schedule[0][0][0]=n;if(validExpansion4111(bad))throw Error('不正日程を許可');bad.schedule=restored.schedule;bad.teams[0].players[0].id=bad.teams[1].players[0].id;if(validExpansion4111(bad))throw Error('重複IDを許可');
+ lines.push(`${n}球団：形式・圧縮・年度分離復元一致 / 不正日程・重複ID拒否 / 過去${(copy.history||[]).length}年度保持`);
+ }
+ if(s!==w||JSON.stringify(w)!==before||!valid(JSON.parse(before)))throw Error('元データ変化');return '拡張セーブ互換性試験正常\n'+lines.join('\n\n')+'\n既存12球団形式・元データ一致。メモリ内試験のみ。通常保存・起動は未解禁。';
+}
+async function showSaveTrial4111(){const b=$('saveTrial4111'),out=$('saveResult4111');if(live||auto156!==null||saveBusy291||saveJob291)return;b.disabled=true;try{out.textContent=await expansionSaveTrial4111(s);}catch(e){out.textContent='試験失敗：'+e.message;}finally{b.disabled=false;}}
 start3013();
