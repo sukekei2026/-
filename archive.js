@@ -126,7 +126,7 @@ async function unpackDelta3015(record,db,validate){
 }
 async function saveDelta3015(raw,db){
  const world=JSON.parse(raw),p=splitArchive308(world),c=JSON.stringify(p.current),a=JSON.stringify(p.archives);
- if(!valid(world)||!Number.isSafeInteger(world.savedAt271)||world.savedAt271<=0)throw Error('Invalid world');
+ if(!validate(world)||!Number.isSafeInteger(world.savedAt271)||world.savedAt271<=0)throw Error('Invalid world');
  const archiveHash=await digest3013(a),key='archive3015-'+archiveHash;
  const existing=await getArchiveRecord3015(db,key);let reuse=false;
  try{reuse=existing!=null&&await decode298(existing)===a;}catch(e){}
@@ -195,9 +195,9 @@ const annualIO482={reads:0,batches:0,reused:0};
 async function readAnnualBatch482(db,keys){
  return new Promise((resolve,reject)=>{const tx=db.transaction('world','readonly'),st=tx.objectStore('world'),rs=keys.map(k=>st.get(k));tx.oncomplete=()=>{annualIO482.batches++;annualIO482.reads+=keys.length;resolve(rs.map(r=>r.result));};tx.onabort=tx.onerror=()=>reject(tx.error||Error('Annual batch read failed'));});
 }
-async function saveAnnual3016(raw,db){
+async function saveAnnual3016(raw,db,validate=valid){
  const world=JSON.parse(raw),p=splitArchive308(world),c=JSON.stringify(p.current);
- if(!valid(world)||!Number.isSafeInteger(world.savedAt271)||world.savedAt271<=0)throw Error('Invalid world');
+ if(!validate(world)||!Number.isSafeInteger(world.savedAt271)||world.savedAt271<=0)throw Error('Invalid world');
  const {fields,blobs}=await annualPack3016(p.archives),writes=[];
  const entries=[...blobs];
  for(let i=0;i<entries.length;i+=8){

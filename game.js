@@ -3312,3 +3312,23 @@ async function auditYear41120(){
 }
 
 start3013();
+// 4.11.21: real annual storage roundtrip in a dedicated database, never the live DB.
+async function auditStorage41121(){
+ const out=$('storageAudit41121');if(busy41113||checkpointBusy4117)return;
+ if(!idle4113()||timer4113!==null||!play4113||!validExpansion4111(play4113)){out.textContent='拡張試験データを復元し進行を停止してください';return;}
+ busy41113=true;checkpointBusy4117=true;const original=s,raw=JSON.stringify(s),trial=play4113,traw=JSON.stringify(trial),main=document.querySelector('main'),inert=main.inert;const recovered=recoveredPrimary3014,status=deltaStatus3015;let db;
+ try{main.inert=true;out.textContent='年度別保存試験中…';
+ db=await new Promise((resolve,reject)=>{const r=indexedDB.open('baseball-normal-storage-audit-41121',1);r.onupgradeneeded=()=>r.result.createObjectStore('world');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('DB blocked'));});
+ await new Promise((resolve,reject)=>{const tx=db.transaction('world','readwrite');tx.objectStore('world').clear();tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error||Error('初期化失敗'));});
+ const w=JSON.parse(traw);w.savedAt271=Date.now();recoveredPrimary3014=false;
+ await saveAnnual3016(JSON.stringify(w),db,validExpansion4111);
+ const first=await readAnnual3016(db,validExpansion4111);if(!equalArchive3010(w,first))throw Error('初回保存不一致');
+ const previous=JSON.parse(JSON.stringify(w));w.savedAt271++;
+ await saveAnnual3016(JSON.stringify(w),db,validExpansion4111);
+ const second=await readAnnual3016(db,validExpansion4111);if(!equalArchive3010(w,second))throw Error('再保存不一致');
+ const prevRecord=await getArchiveRecord3015(db,'standalone3014-previous');if(!equalArchive3010(previous,await unpackAnnual3016(prevRecord,db,validExpansion4111)))throw Error('前回保存不一致');
+ const backup=JSON.parse(await new Blob([JSON.stringify(second)],{type:'application/json'}).text());if(!validExpansion4111(backup)||!equalArchive3010(second,backup))throw Error('JSON不一致');
+ if(s!==original||JSON.stringify(s)!==raw||play4113!==trial||JSON.stringify(trial)!==traw)throw Error('元データ変化');
+ out.textContent=`通常年度別保存互換試験正常\n${w.year}年 / 全${w.teams.length}球団 / 過去${(w.history||[]).length}年度\n年度別DB実書込・読戻し一致 / 再保存一致\n前回保存保持 / JSONバックアップ形式一致\n独立DB使用・元データ変更なし。通常起動・実ファイル復元・通常自動保存は未解禁。`;
+ }catch(e){out.textContent='互換試験停止：'+e.message;}finally{if(db)db.close();recoveredPrimary3014=recovered;deltaStatus3015=status;main.inert=inert;busy41113=false;checkpointBusy4117=false;}
+}
