@@ -3084,4 +3084,28 @@ async function auditTimed41113(){
  out.textContent=`通常オート実時間連続進行試験正常\n通常タイマー：${start}→${w.day} / 3試合日\n全${w.teams.length}球団・勝敗・得失点一致\n停止後750ms進行なし / 保存呼出${saves}回（書込なし）\n元データ変更なし。通常保存・音声・シーズン境界は未検証。`;
  }catch(e){out.textContent='互換試験停止：'+e.message;}finally{if(auto156!==null)stop156();autoScope41113=null;mode222=oldMode;autoError156=oldError;lastError2959=oldLastError;main.inert=oldInert;document.body.className=oldClass;$('stopDock351').hidden=oldDock;busy41113=false;}
 }
+async function auditBoundary41114(){
+ const out=$('boundaryAudit41114');if(busy41113)return;
+ if(!idle4113()||timer4113!==null||checkpointBusy4117||auditBusy41111||!play4113||replay||saveFailed291||deferredRender2920||blocked271){out.textContent='試験データを復元し進行を停止してください';return;}
+ busy41113=true;
+ const original=s, raw=JSON.stringify(s), trial=play4113, trialRaw=JSON.stringify(trial), w=JSON.parse(trialRaw);
+ const oldMode=mode222,oldError=autoError156,oldClass=document.body.className,oldLastError=lastError2959;
+ const main=document.querySelector('main'),oldInert=main.inert, oldDock=$('stopDock351').hidden;
+ const oldRender=render,oldSave=save,oldPersist=persist271;let saves=0, failure=null, days=[];
+ const pause=ms=>new Promise(r=>setTimeout(r,ms));
+ function scoped(fn){return withTrial4113(w,()=>{render=()=>{};save=()=>{saves++;};persist271=()=>{throw Error('試験中の保存書込を遮断');};try{return fn();}finally{render=oldRender;save=oldSave;persist271=oldPersist;}});}
+ try{
+ if(w.schedule.length-w.day<2)throw Error('残り2試合日以上必要');
+ main.inert=true;out.textContent='最終2試合日まで準備進行中…（時間がかかる場合があります）';
+ scoped(()=>{farm245();ensureExtra();ensureGrowth();sync221();w.clubLocked=true;while(w.day<w.schedule.length-2){if(!regularDay41110())throw Error("準備進行異常");}settings234().speed='normal';});
+ const start=w.day, end=w.schedule.length, stage=w.offStage, year=w.year;mode222='season';
+ autoScope41113=fn=>{try{scoped(fn);if(autoError156)throw Error(autoError156);if(days.length===2){if(w.day!==end||auto156!==null||w.offStage!==stage||w.year!==year)throw Error('自然停止異常');return;}if(w.day!==start+days.length+1)throw Error('進行日数異常');if(w.last.length!==w.teams.length/2||w.teams.some(t=>t.w+t.l+t.d!==w.day)||w.teams.reduce((a,t)=>a+t.w-t.l,0)!==0||w.teams.reduce((a,t)=>a+t.rf-t.ra,0)!==0)throw Error('全球団集計異常');days.push(w.day);}catch(e){failure=e;stop156();}};
+ scoped(()=>start156());if(auto156===null)throw Error('開始異常');
+ const deadline=performance.now()+30000;while(auto156!==null&&performance.now()<deadline)await pause(50);
+ if(failure)throw failure;if(days.length!==2||auto156!==null)throw Error('連続進行未完了または手動停止');
+ await pause(750);if(w.day!==end||auto156!==null||saves!==2)throw Error('停止後進行または保存呼出異常');
+ if(s!==original||JSON.stringify(s)!==raw||play4113!==trial||JSON.stringify(trial)!==trialRaw||!validExpansion4111(w))throw Error('元データまたは形式異常');
+ out.textContent=`通常シーズン境界・自動停止互換試験正常\n通常タイマー：${start}→${w.day} / 最終2試合日・自然停止\n全${w.teams.length}球団・勝敗・得失点一致\n停止後750ms進行なし / 保存呼出${saves}回（書込なし）\n元データ変更なし。通常保存・音声・ポストシーズン進行は未検証。`;
+ }catch(e){out.textContent='互換試験停止：'+e.message;}finally{if(auto156!==null)stop156();autoScope41113=null;mode222=oldMode;autoError156=oldError;lastError2959=oldLastError;main.inert=oldInert;document.body.className=oldClass;$('stopDock351').hidden=oldDock;busy41113=false;}
+}
 start3013();
