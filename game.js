@@ -2761,7 +2761,7 @@ const init4100=init;init=function(){init4100();const d=[...($('settings276')?.qu
 // 4.10.1: full season rehearsal on an isolated copy, without persistence.
 function trial4101(w, detailed=false,target=16){
  const original=s,before=JSON.stringify(w),copy=JSON.parse(before),oldBaseline=baseline352;
- const added=expansionPlan492(copy,target);copy.teams.push(...added);copy.nextId=Math.max(copy.nextId||0,...copy.teams.flatMap(t=>t.players.map(p=>p.id+1)));copy.day=0;copy.retirement450=null;copy.last=[];delete copy.farm17;delete copy.newRoster245;
+ const added=copy.teams.length===target?[]:expansionPlan492(copy,target);copy.teams.push(...added);copy.nextId=Math.max(copy.nextId||0,...copy.teams.flatMap(t=>t.players.map(p=>p.id+1)));copy.day=0;copy.retirement450=null;copy.last=[];delete copy.farm17;delete copy.newRoster245;
  const order=[0,1].flatMap(l=>copy.teams.map((t,i)=>i).filter(i=>teamLeague493(copy.teams[i],i)===l));
  const cfg=expansionConfig490(target/2),rounds=schedule491(cfg);auditSchedule490(cfg,rounds);copy.schedule=rounds.map(r=>r.map(([a,b])=>[order[a],order[b]]));
  const matches=[];let count=0,injuries=0,changed=0;const started=performance.now();
@@ -2797,8 +2797,8 @@ function report4102(w,matches){
 }
 const init4102=init;init=function(){init4102();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='16球団・年間成績集計試験';out.style.whiteSpace='pre-wrap';out.style.overflowWrap='anywhere';b.onclick=()=>{if(live||auto156!==null||saveBusy291||saveJob291){out.textContent='進行・保存完了後に実行してください。';return;}try{out.textContent=trial4101(s,true);}catch(e){out.textContent='試験失敗：'+e.message;}};d.append(b,out);};
 // 4.10.3: isolated offseason rehearsal; no UI or persistence calls.
-function trial4103(w,target=16){
- const before=JSON.stringify(w),original=s,copy=trial4101(w,'world',target),year=copy.year,oldHistory=JSON.stringify(copy.history||[]),club=copy.club;
+function trial4103(w,target=16,season=null,returnWorld=false){
+ const before=JSON.stringify(w),original=s,copy=season?JSON.parse(JSON.stringify(season)):trial4101(w,'world',target),year=copy.year,oldHistory=JSON.stringify(copy.history||[]),club=copy.club;
  const snapshot={year,teams:copy.teams.map((t,i)=>({name:t.name,league:teamLeague493(t,i),w:t.w,l:t.l,d:t.d,rf:t.rf,ra:t.ra,players:t.players.map(p=>({id:p.id,name:p.name,age:p.age,pos:p.pos,...Object.fromEntries(statKeys.map(k=>[k,p[k]||0]))}))}))};
  const ages=new Map(copy.teams.flatMap(t=>t.players.map(p=>[p.id,p.age]))), retired=[], picks=[], renewed=new Set(),multi=new Map();
  try{s=copy;ensureYear();ensureMarket();
@@ -2818,12 +2818,13 @@ function trial4103(w,target=16){
  const restored=JSON.parse(JSON.stringify(copy));if(JSON.stringify(restored.history.at(-1))!==JSON.stringify(snapshot))throw Error('年度記録復元不一致');
  }finally{s=original;}
  if(JSON.stringify(w)!==before)throw Error('元データ変化');
+ if(returnWorld)return copy;
  return `${target}球団・年度更新試験正常 / ${year}年→${copy.year}年\n引退 ${retired.length}人 / 新人指名 ${picks.length}人 / 契約処理 ${renewed.size}人\n選手ID・加齢・年度記録・元データ一致\n翌年度${copy.schedule.length}試合日・日程正常\n\n`+copy.teams.map((t,i)=>`${t.name}：引退${retired.filter(p=>p.team===i).length} / 指名${picks.filter(p=>p.team===i).length} / 所属${t.players.length}人`).join('\n')+'\n\n仮年度更新のみ。FA・現役ドラフト・経営・端末保存・通常オフ画面は対象外。';
 }
 const init4103=init;init=function(){init4103();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='16球団・年度更新試験';out.style.whiteSpace='pre-wrap';out.style.overflowWrap='anywhere';b.onclick=()=>{if(live||auto156!==null||saveBusy291||saveJob291){out.textContent='進行・保存終了後に実行してください。';return;}try{out.textContent=trial4103(s);}catch(e){out.textContent='試験失敗：'+e.message;}};d.append(b,out);};
 // 4.10.4: isolated postseason rehearsal using existing series rules.
-function trial4104(w, returnWorld=false,target=16){
- const original=s,before=JSON.stringify(w),copy=trial4101(w,'world',target),regular=JSON.stringify(copy.teams),baseline=baseline352;
+function trial4104(w, returnWorld=false,target=16,season=null){
+ const original=s,before=JSON.stringify(w),copy=season?JSON.parse(JSON.stringify(season)):trial4101(w,'world',target),regular=JSON.stringify(copy.teams),baseline=baseline352;
  const c={year:copy.year,names:copy.teams.map(t=>t.name),series:[0,1].map(l=>({league:l,seeds:copy.teams.map((t,i)=>({t,i})).filter(x=>teamLeague493(x.t,x.i)===l).sort((a,b)=>pct(b.t)-pct(a.t)||b.t.w-a.t.w||a.i-b.i).slice(0,3).map(x=>x.i),stage:1,w:[0,0],games:[],winner:null})),players:{},done:false};
  if(new Set(c.series.flatMap(q=>q.seeds)).size!==6)throw Error('出場枠異常');
  function match(h,a,n){const tmp=JSON.parse(regular);copy.teams=tmp;copy.day=n;const prior=tmp.map(t=>new Map(t.players.map(p=>[p.id,Object.fromEntries(statKeys.map(k=>[k,p[k]||0]))])));const it=steps265(h,a);let r=it.next();while(!r.done)r=it.next();const g=r.value;if(!Number.isFinite(g.hr)||!Number.isFinite(g.ar))throw Error('得点異常');g.box266=[h,a].map(i=>tmp[i].players.map(p=>({id:p.id,name:p.name,pos:p.pos,...Object.fromEntries(statKeys.map(k=>[k,(p[k]||0)-(prior[i].get(p.id)?.[k]||0)]))})).filter(p=>p.g||p.pa||p.outs));if(g.box266.some(rows=>!rows.length))throw Error('試合別個人成績なし');return g;}
@@ -2861,4 +2862,19 @@ async function trial4106(w,target){
  return `${n}球団・拡張総合仮試験正常\n年間${cfg.seasonGames}試合日 / ${matches.length}試合 / 交流戦${cross}試合\n各球団${cfg.interleagueGamesPerOpponent*n/2}交流戦 / 対戦表${n}×${n}正常\n${off.split('\n').slice(0,4).join('\n')}\nCS・日本シリーズ正常 / 日本一：${post.teams[post.expansionPost4105.japan.winner].name}\n圧縮・年度分離復元一致 / ${(new Blob([raw]).size/1024).toFixed(1)} KB\n元データ一致。各試験は独立した仮シーズン。端末保存・通常画面は対象外。`;
 }
 const init4106=init;init=function(){init4106();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;for(const n of [20,24]){const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent=n+'球団・拡張総合仮試験';out.style.whiteSpace='pre-wrap';out.style.overflowWrap='anywhere';b.onclick=async()=>{if(live||auto156!==null||saveBusy291||saveJob291)return; b.disabled=true;out.textContent='試験中…';try{out.textContent=await trial4106(s,n);}catch(e){out.textContent='試験失敗：'+e.message;}finally{b.disabled=false;}};d.append(b,out);}};
+// 4.10.7: connected two-season rehearsal on an isolated copy.
+async function trial4107(w,n){
+ const before=JSON.stringify(w),seed=JSON.parse(before),added=expansionPlan492(seed,n);
+ // Provisional expansion roster: raise weak new players toward established roster averages.
+ const avg=(p)=>indices221(p).reduce((a,i)=>a+p.a[i],0)/indices221(p).length;
+ for(const t of added)for(const p of t.players){const peers=seed.teams.flatMap(t=>t.players).filter(q=>q.pos===p.pos&&!!q.farm===!!p.farm);const mean=peers.length?peers.reduce((a,q)=>a+avg(q),0)/peers.length:50;const delta=Math.max(0,Math.min(18,Math.round(mean-5-avg(p))));p.a=p.a.map((v,i)=>indices221(p).includes(i)?clamp(v+delta,1,99):v);p.est=p.a.slice();}
+ seed.teams.push(...added);seed.nextId=Math.max(seed.nextId||0,...seed.teams.flatMap(t=>t.players.map(p=>p.id+1)));
+ let world=seed;const lines=[];for(let k=0;k<2;k++){
+ const {copy,matches}=trial4101(world,'bundle',n);const post=trial4104(world,true,n,copy);const next=trial4103(world,n,copy,true);next.expansionPost4105=post.expansionPost4105;
+ const ids=next.teams.flatMap(t=>t.players.map(p=>p.id));if(new Set(ids).size!==ids.length||next.year!==world.year+1||next.history.length!==world.history.length+1)throw Error('連続年度不一致');
+ const parts=splitArchive308(next),restored=joinArchive308({format:1,current:JSON.parse(await decode298(await encode298(JSON.stringify(parts.current)))),archives:JSON.parse(await decode298(await encode298(JSON.stringify(parts.archives))))});if(!equalArchive3010(next,restored))throw Error('連続年度復元不一致');
+ lines.push(`${copy.year}年：${matches.length}試合 / 日本一 ${post.teams[post.expansionPost4105.japan.winner].name} / 翌年${next.year}年 / 選手${ids.length}人 / 復元一致`,...copy.teams.slice(12).map(t=>`${t.name} ${t.w}勝${t.l}敗${t.d}分`));world=restored;
+ }if(s!==w||JSON.stringify(w)!==before)throw Error('元データ変化');return `${n}球団・2年連続仮試験正常\n`+lines.join('\n')+'\n元データ一致。新球団能力補正は暫定。通常オフ・端末保存は対象外。';
+}
+const init4107=init;init=function(){init4107();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;for(const n of [16,20,24]){const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent=n+'球団・2年連続仮試験';out.style.whiteSpace='pre-wrap';out.style.overflowWrap='anywhere';b.onclick=async()=>{if(live||auto156!==null||saveBusy291||saveJob291)return;b.disabled=true;out.textContent='試験中…';try{out.textContent=await trial4107(s,n);}catch(e){out.textContent='試験失敗：'+e.message;}finally{b.disabled=false;}};d.append(b,out);}};
 start3013();
