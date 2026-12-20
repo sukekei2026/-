@@ -2969,7 +2969,7 @@ function migrate4116(w,n){
  const added=expansionPlan492(base,n).slice(oldCount-12);for(const t of added)t.econ.year=copy.year;
  copy.teams.forEach((t,i)=>t.league=teamLeague493(t,i));copy.teams.push(...added);
  copy.nextId=Math.max(base.nextId,...added.flatMap(t=>t.players.map(p=>p.id+1)));
- const cfg=expansionConfig490(n/2),rounds=schedule491(cfg);auditSchedule490(cfg,rounds);const order=[0,1].flatMap(l=>copy.teams.map((t,i)=>i).filter(i=>t.league===l));copy.schedule=rounds.map(r=>r.map(([a,b])=>[order[a],order[b]]));copy.expansionSave4111={format:1,teamCount:n};copy.last=[];
+ const cfg=expansionConfig490(n/2),rounds=schedule491(cfg);auditSchedule490(cfg,rounds);const order=[0,1].flatMap(l=>copy.teams.map((t,i)=>i).filter(i=>copy.teams[i].league===l));copy.schedule=rounds.map(r=>r.map(([a,b])=>[order[a],order[b]]));copy.expansionSave4111={format:1,teamCount:n};copy.last=[];
  if(!validExpansion4111(copy)||JSON.stringify(copy.history)!==JSON.stringify(w.history)||copy.club!==w.club||copy.year!==w.year||JSON.stringify(w)!==before)throw Error('拡張整合性異常');
  for(let i=0;i<oldCount;i++){const expected={...w.teams[i],league:teamLeague493(w.teams[i],i)};if(!equalArchive3010(expected,copy.teams[i]))throw Error('既存球団変化');}
  if(added.some(t=>t.players.some(p=>reserved.includes(p.id))))throw Error('過去選手ID重複');return copy;
