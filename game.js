@@ -2582,4 +2582,20 @@ init=function(){init484();const d=[...($('settings276')?.querySelectorAll('detai
  const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='画面描画診断';b.onclick=()=>{out.textContent=`非表示描画省略：${drawPerf484.skipped}回\n描画実行：${drawPerf484.drawn}回\n画面切替時の更新：${drawPerf484.opened}回`;};d.append(b,out);
  const reset=[...d.querySelectorAll('button')].find(x=>x.textContent==='計測をリセット');reset?.addEventListener('click',()=>{for(const k of Object.keys(drawPerf484))drawPerf484[k]=0;out.textContent='';});
 };
+// 4.8.5: skip the entire render wrapper chain during throttled auto days.
+const autoDraw485={skipped:0,full:0};
+const renderBase485=render;
+render=function(){
+ if(s&&auto156!==null&&!live&&!saveFailed291&&!blocked271&&s.day>0&&s.day<143&&Date.now()-lastRender2920<650){
+  deferredRender2920=true;autoDraw485.skipped++;
+  const el=$('status');if(el)el.textContent=`${s.year}年 / ${s.day} / 143 試合日 · ${names[s.club]}`;
+  syncStop351();return;
+ }
+ autoDraw485.full++;return renderBase485();
+};
+const init485=init;
+init=function(){init485();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;
+ const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='オート描画診断';b.onclick=()=>{out.textContent=`全描画省略：${autoDraw485.skipped}回\n全描画要求：${autoDraw485.full}回`;};d.append(b,out);
+ const reset=[...d.querySelectorAll('button')].find(x=>x.textContent==='計測をリセット');reset?.addEventListener('click',()=>{autoDraw485.skipped=autoDraw485.full=0;out.textContent='';});
+};
 start3013();
