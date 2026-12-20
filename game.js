@@ -2818,7 +2818,7 @@ function trial4103(w,target=16,season=null,returnWorld=false){
  const restored=JSON.parse(JSON.stringify(copy));if(JSON.stringify(restored.history.at(-1))!==JSON.stringify(snapshot))throw Error('年度記録復元不一致');
  }finally{s=original;}
  if(JSON.stringify(w)!==before)throw Error('元データ変化');
- if(returnWorld)return copy;
+ if(returnWorld){copy.trialOff4115={retired,picks,renewed:renewed.size};return copy;}
  return `${target}球団・年度更新試験正常 / ${year}年→${copy.year}年\n引退 ${retired.length}人 / 新人指名 ${picks.length}人 / 契約処理 ${renewed.size}人\n選手ID・加齢・年度記録・元データ一致\n翌年度${copy.schedule.length}試合日・日程正常\n\n`+copy.teams.map((t,i)=>`${t.name}：引退${retired.filter(p=>p.team===i).length} / 指名${picks.filter(p=>p.team===i).length} / 所属${t.players.length}人`).join('\n')+'\n\n仮年度更新のみ。FA・現役ドラフト・経営・端末保存・通常オフ画面は対象外。';
 }
 const init4103=init;init=function(){init4103();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='16球団・年度更新試験';out.style.whiteSpace='pre-wrap';out.style.overflowWrap='anywhere';b.onclick=()=>{if(live||auto156!==null||saveBusy291||saveJob291){out.textContent='進行・保存終了後に実行してください。';return;}try{out.textContent=trial4103(s);}catch(e){out.textContent='試験失敗：'+e.message;}};d.append(b,out);};
@@ -2950,4 +2950,13 @@ function drawRecords4114(){const w=play4113,out=$('trialTables4114');if(!w||!out
  for(const l of [0,1]){add('h3',(l?'西':'東')+'リーグ '+(w.day===w.schedule.length?'シーズンタイトル':'タイトル争い（暫定）'));const result=[];for(const [b,key,label] of titles225){const a=rows(l,b,key,true);if(!a.length)continue;const v=metricValue(a[0],key);for(const p of a.filter(p=>metricValue(p,key)===v))result.push({own:p.ti===w.club,cells:[label,p.name,p.team,fmtMetric(v,key)]});}table(['部門','選手','球団','成績'],result);if(!result.length)add('p','該当選手なし');}
  add('p','試験世界の当年度一軍成績のみ。通常セーブ・歴代記録には反映しません。');}
 const drawBase4114=drawTrial4113;drawTrial4113=function(){drawBase4114();if($('trialRecords4114')?.open)drawRecords4114();};
+// 4.11.5: connected isolated offseason, using existing rehearsal helpers.
+function offseason4115(){const out=$('offResult4115');try{stopTrial4113();const w=play4113;if(!w||!idle4113()||w.day!==w.schedule.length||w.teams.length===12)throw Error('16・20・24球団の試験シーズンを完走してください');const original=s,before=JSON.stringify(s),n=w.teams.length,year=w.year;
+const post=trial4104(w,true,n,w),champ=post.teams[post.expansionPost4105.japan.winner].name;
+const next=trial4103(w,n,post,true),report=next.trialOff4115;delete next.trialOff4115;
+const fa=[],active=[];withTrial4113(next,()=>{ensureMarket();const moved=new Set();for(const [i,t] of next.teams.entries()){for(const p of t.players.slice()){if(moved.has(p.id)||p.service<7||p.contract>1||Math.random()>=.13)continue;const choices=next.teams.flatMap((u,j)=>j===i?[]:u.players.filter(q=>q.pos===p.pos&&!moved.has(q.id)&&q.service<7&&q.farm).map(q=>({u,j,q})));if(!choices.length)continue;const {u,j,q}=choices[rand(choices.length)];t.players[t.players.indexOf(p)]=q;u.players[u.players.indexOf(q)]=p;p.salary=Math.ceil(p.salary*1.25);moved.add(p.id);moved.add(q.id);fa.push(`${p.name} → ${u.name}（補償 ${q.name}）`);}}
+const picks=next.teams.map(t=>t.players.filter(p=>activeEligible(t,p)&&!moved.has(p.id)).sort((a,b)=>b.age-a.age)[0]);if(picks.every(Boolean)){for(let i=0;i<n;i++){const t=next.teams[i],p=picks[(i+1)%n];t.players[t.players.indexOf(picks[i])]=p;active.push(`${p.name} → ${t.name}`);}}});
+next.trialPostHistory4115=[...(w.trialPostHistory4115||[]),{year,post:post.expansionPost4105}];delete next.expansionPost4105;next.trialMarketHistory4115=[...(w.trialMarketHistory4115||[]),{year,fa,active}];
+if(!validExpansion4111(next)||!validExpansion4111(JSON.parse(JSON.stringify(next)))||s!==original||JSON.stringify(s)!==before||next.year!==year+1)throw Error('年度更新・復元異常');
+play4113=next;drawTrial4113();out.textContent=[`${year}年 → ${next.year}年 オフシーズン試験正常`,`日本一：${champ}`,`引退 ${report.retired.length}人 / 契約処理 ${report.renewed}人 / 新人指名 ${report.picks.length}人`,`FA移籍 ${fa.length}件 / 現役ドラフト ${active.length}件`,...next.teams.map((t,i)=>`${t.name}：引退${report.retired.filter(p=>p.team===i).length} / 指名${report.picks.filter(p=>p.team===i).length} / 所属${t.players.length}人`),...fa,...active,'翌年度日程・選手ID・JSON形式・元データ一致','自動処理の独立試験。FA・現役ドラフトは暫定方式。通常オフ画面・端末保存なし。'].join('\n');}catch(e){out.textContent='試験失敗：'+e.message;}}
 start3013();

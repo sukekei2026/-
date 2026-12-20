@@ -34,3 +34,5 @@ body{font:15px system-ui,sans-serif;background:#eef3f0;color:#172e27;margin:0}ma
 .staffGrid443{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px}.staffGrid443>div{border:1px solid #aab8ca;border-radius:6px;padding:8px;line-height:1.5}.staffGrid443 button{margin-top:4px}
 
 #previewResult4110 th:first-child{background:#294975;color:white}
+
+#trialTables4114 th:first-child,#previewResult4110 th:first-child{background:#234c78;color:white;}
