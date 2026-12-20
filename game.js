@@ -2912,4 +2912,19 @@ async function expansionSaveTrial4111(w){
  if(s!==w||JSON.stringify(w)!==before||!valid(JSON.parse(before)))throw Error('元データ変化');return '拡張セーブ互換性試験正常\n'+lines.join('\n\n')+'\n既存12球団形式・元データ一致。メモリ内試験のみ。通常保存・起動は未解禁。';
 }
 async function showSaveTrial4111(){const b=$('saveTrial4111'),out=$('saveResult4111');if(live||auto156!==null||saveBusy291||saveJob291)return;b.disabled=true;try{out.textContent=await expansionSaveTrial4111(s);}catch(e){out.textContent='試験失敗：'+e.message;}finally{b.disabled=false;}}
+// 4.11.2: new-world selection and isolated opening setup; no live save writes.
+function freshWorld4112(n,club=0){
+ if(![12,16,20,24].includes(n)||!Number.isInteger(club)||club<0||club>=n)throw Error('球団選択異常');
+ const w=create();w.year=2027;w.history=[];w.retired=[];w.offNews=[];
+ const templates=expansionPlan492(w,24);let id=1;
+ w.teams=w.teams.map((t,i)=>({...t,league:leagueOf(i),players:templates[i].players.map(p=>({...p,id:id++})),farmReady:true}));
+ for(const t of templates.slice(0,n-12)){t.players.forEach(p=>p.id=id++);t.econ.year=w.year;w.teams.push(t);}
+ delete w.newRoster245;w.nextId=id;w.club=club;w.clubLocked=false;
+ if(n!==12){const cfg=expansionConfig490(n/2),rounds=schedule491(cfg);auditSchedule490(cfg,rounds);const order=[0,1].flatMap(l=>w.teams.map((t,i)=>i).filter(i=>tLeague4112(w.teams[i])===l));w.schedule=rounds.map(r=>r.map(([h,a])=>[order[h],order[a]]));w.expansionSave4111={format:1,teamCount:n};}
+ if(!(n===12?valid(w):validExpansion4111(w)))throw Error('新規形式異常');
+ return w;
+}
+function tLeague4112(t){return t.league;}
+function selectFresh4112(){const n=Number($('freshSize4112').value),el=$('freshClub4112');el.replaceChildren();[...names,...expansionCandidates492.slice(0,n-12).map(t=>t[0])].forEach((name,i)=>{const o=document.createElement('option');o.value=i;o.textContent=name;el.append(o);});$('freshResult4112').textContent='';}
+function showFresh4112(){const out=$('freshResult4112');try{if(live||auto156!==null||saveBusy291||saveJob291)throw Error('進行・保存終了後に実行してください');const before=JSON.stringify(s),n=Number($('freshSize4112').value),w=freshWorld4112(n,Number($('freshClub4112').value));const restored=JSON.parse(JSON.stringify(w));if(!(n===12?valid(restored):validExpansion4111(restored))||JSON.stringify(s)!==before)throw Error('復元・元データ異常');out.textContent=`新規開始準備試験正常：${n}球団\n${w.year}年 / 担当：${w.teams[w.club].name}\n選手${w.teams.reduce((a,t)=>a+t.players.length,0)}人 / 年間${w.schedule.length}試合日\n東西各${n/2}球団 / JSON復元・元データ一致\n仮生成のみ。通常起動・保存は未解禁。`;}catch(e){out.textContent='試験失敗：'+e.message;}}
 start3013();
