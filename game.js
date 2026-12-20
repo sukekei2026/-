@@ -2975,4 +2975,21 @@ function migrate4116(w,n){
  if(added.some(t=>t.players.some(p=>reserved.includes(p.id))))throw Error('過去選手ID重複');return copy;
 }
 function showMigration4116(){const out=$('migrationResult4116');try{if(!idle4113()||timer4113!==null)throw Error('進行・保存終了後に実行してください');const w=s,before=JSON.stringify(w),n=Number($('previewSize4110').value),copy=migrate4116(w,n);if(!validExpansion4111(JSON.parse(JSON.stringify(copy)))||s!==w||JSON.stringify(w)!==before)throw Error('復元・元データ異常');stopTrial4113();play4113=copy;$('play4113').hidden=false;drawTrial4113();out.textContent=`既存ペナント拡張試験正常：${w.teams.length}→${n}球団\n${copy.year}年 / 担当：${copy.teams[copy.club].name}\n既存選手${w.teams.reduce((a,t)=>a+t.players.length,0)}人・過去${(w.history||[]).length}年度保持\n新規${n-w.teams.length}球団・${(n-w.teams.length)*60}人 / 年間${copy.schedule.length}試合日\n既存球団・選手ID・歴史・JSON・元データ一致\n独立試験プレイに移行。通常保存なし。`; }catch(e){out.textContent='拡張試験停止：'+e.message;}}
+// 4.11.7: isolated persistent checkpoint, never uses the live save database.
+let checkpointBusy4117=false;
+async function checkpoint4117(load){
+ const out=$('checkpointResult4117');if(checkpointBusy4117)return;checkpointBusy4117=true;let db;
+ try{if(!idle4113()||timer4113!==null)throw Error('進行を停止してください');
+ const original=s,before=JSON.stringify(s),world=play4113;
+ if(!load&&(!world||!validExpansion4111(world)))throw Error('16・20・24球団の試験を開始してください');
+ db=await new Promise((resolve,reject)=>{const r=indexedDB.open('baseball-expansion-rehearsal-4117',1);r.onupgradeneeded=()=>r.result.createObjectStore('checkpoint');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('DB blocked'));});
+ const read=()=>new Promise((resolve,reject)=>{const r=db.transaction('checkpoint','readonly').objectStore('checkpoint').get('trial');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
+ if(!load){const parts=splitArchive308(world),payload=await encode298(JSON.stringify(parts));await new Promise((resolve,reject)=>{const tx=db.transaction('checkpoint','readwrite');tx.objectStore('checkpoint').put(payload,'trial');tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error||Error('保存失敗'));});}
+ const raw=await read();if(raw==null)throw Error('試験保存がありません');const restored=joinArchive308(JSON.parse(await decode298(raw)));
+ if(!validExpansion4111(restored)||restored.teams.some(t=>t.w+t.l+t.d!==restored.day)||(!load&&!equalArchive3010(world,restored)))throw Error('復元整合性異常');
+ if(s!==original||JSON.stringify(s)!==before||play4113!==world||!idle4113()||timer4113!==null)throw Error('処理中に進行状態が変化しました');
+ if(load){play4113=restored;$('play4113').hidden=false;drawTrial4113();}
+ out.textContent=`試験データ${load?'復元':'保存・読戻し'}正常\n${restored.year}年 / ${restored.teams.length}球団 / ${restored.day} / ${restored.schedule.length}試合日\n過去${(restored.history||[]).length}年度 / 選手${restored.teams.reduce((a,t)=>a+t.players.length,0)}人\n日程・選手ID・試合数・元データ一致\n独立DB使用。通常セーブ変更なし。`;
+ }catch(e){out.textContent='試験停止：'+e.message;}finally{if(db)db.close();checkpointBusy4117=false;}
+}
 start3013();
