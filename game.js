@@ -1827,8 +1827,8 @@ const render320=render;render=function(){render320();if(!s)return;const {out,rem
 // v3.3.0: postseason state is independent of regular-season records.
 function csInit330(world){
  if(world.cs330?.[world.year])return world.cs330[world.year];
- const leagues=[...new Set(world.teams.map((t,i)=>leagueOf(i)))];
- const series=leagues.map(l=>{const seeds=world.teams.map((t,i)=>({t,i})).filter(x=>leagueOf(x.i)===l).sort((a,b)=>pct(b.t)-pct(a.t)||b.t.w-a.t.w||a.i-b.i).slice(0,3).map(x=>x.i);return {league:l,seeds,stage:1,w:[0,0],games:[],winner:null};});
+ const leagues=[...new Set(world.teams.map((t,i)=>teamLeague493(t,i)))].sort((a,b)=>a-b);
+ const series=leagues.map(l=>{const seeds=world.teams.map((t,i)=>({t,i})).filter(x=>teamLeague493(x.t,x.i)===l).sort((a,b)=>pct(b.t)-pct(a.t)||b.t.w-a.t.w||a.i-b.i).slice(0,3).map(x=>x.i);return {league:l,seeds,stage:1,w:[0,0],games:[],winner:null};});
  return (world.cs330??={})[world.year]={year:world.year,names:world.teams.map(t=>t.name),series,players:{},done:false};
 }
 function csApply330(c,q,r){
@@ -3117,7 +3117,7 @@ async function auditPost41115(){
  scoped(()=>{farm245();ensureExtra();ensureGrowth();sync221();w.clubLocked=true;});
  while(w.day<w.schedule.length){scoped(()=>{for(let i=0;i<7&&w.day<w.schedule.length;i++)if(!regularDay41110())throw Error('準備進行異常');});out.textContent='準備進行：'+w.day+'/'+w.schedule.length;await new Promise(r=>setTimeout(r,0));}
  const stats=JSON.stringify(w.teams.map(t=>[t.w,t.l,t.d,t.rf,t.ra,t.players.map(p=>[p.id,...statKeys.map(k=>p[k])])]));
- scoped(()=>{const c=csInit330(w);for(const l of [0,1]){const expected=w.teams.map((t,i)=>({t,i})).filter(x=>teamLeague493(x.t,x.i)===l).sort((a,b)=>pct(b.t)-pct(a.t)||b.t.w-a.t.w||a.i-b.i).slice(0,3).map(x=>x.i);if(JSON.stringify(c.series.find(q=>q.league===l)?.seeds)!==JSON.stringify(expected))throw Error('CS出場球団不一致');}
+ scoped(()=>{const c=csInit330(w);for(const l of [0,1]){const expected=w.teams.map((t,i)=>({t,i})).filter(x=>teamLeague493(x.t,x.i)===l).sort((a,b)=>pct(b.t)-pct(a.t)||b.t.w-a.t.w||a.i-b.i).slice(0,3).map(x=>x.i);if(JSON.stringify(c.series.find(q=>q.league===l)?.seeds)!==JSON.stringify(expected))throw Error('CS出場球団不一致：リーグ'+l+' / 期待 '+expected.join(',')+' / 実際 '+(c.series.find(q=>q.league===l)?.seeds||[]).join(','));}
  for(let i=0;i<5&&!postDone340(w);i++)csAdvance330(true);if(!postDone340(w))throw Error('日本シリーズ未完了');const j=c.japan340;if(j.ids.some((id,i)=>id!==c.series[i].winner)||!j.ids.includes(j.winner)||Math.max(...j.w)!==4)throw Error('日本シリーズ集計異常');
  if(stats!==JSON.stringify(w.teams.map(t=>[t.w,t.l,t.d,t.rf,t.ra,t.players.map(p=>[p.id,...statKeys.map(k=>p[k])])])))throw Error('通常成績変化');
  campApply421('autumn');offStart();if(w.offStage!==1||!w.draft||!w.marketSnapshot||!campDone421('autumn'))throw Error('オフ開始異常');
