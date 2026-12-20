@@ -2936,4 +2936,18 @@ function stepTrial4113(n){if(!play4113)return false;try{if(!idle4113())throw Err
 function stopTrial4113(){if(timer4113!==null)clearTimeout(timer4113);timer4113=null;}
 function autoTrial4113(){stopTrial4113();const tick=()=>{timer4113=null;if(stepTrial4113(1))timer4113=setTimeout(tick,60);};tick();}
 function closeTrial4113(){stopTrial4113();play4113=null;$('play4113').hidden=true;}
+// 4.11.4: read-only standings and records from the active isolated world.
+function trialMetrics4114(){const el=$('trialMetric4114');el.replaceChildren();for(const [k,n] of metrics[$('trialKind4114').value]){const o=document.createElement('option');o.value=k;o.textContent=n;el.append(o);}}
+function drawRecords4114(){const w=play4113,out=$('trialTables4114');if(!w||!out)return;out.replaceChildren();if(!$('trialMetric4114').options.length)trialMetrics4114();const add=(tag,text,parent=out)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e;};
+ const table=(headers,rows)=>{const wrap=add('div','');wrap.className='scroll';const t=add('table','',wrap),head=add('tr','',t);headers.forEach(v=>add('th',v,head));for(const r of rows){const tr=add('tr','',t);if(r.own)tr.style.background='#e1efff';r.cells.forEach(v=>add('td',String(v),tr));}};
+ const teams=w.teams.map((t,i)=>({...t,i})),rank=(a,b)=>pct(b)-pct(a)||b.w-a.w||a.i-b.i;
+ for(const l of [0,1]){const a=teams.filter(t=>teamLeague493(t,t.i)===l).sort(rank),top=a[0];add('h3',l?'西リーグ':'東リーグ');table(['順位','球団','勝','敗','分','勝率','差','得点','失点'],a.map((t,i)=>({own:t.i===w.club,cells:[i+1,t.name,t.w,t.l,t.d,pct(t).toFixed(3),i?((top.w-t.w+t.l-top.l)/2).toFixed(1):'—',t.rf,t.ra]})));}
+ const players=teams.flatMap(t=>t.players.map(p=>({...p,team:t.name,ti:t.i,days:w.day,league:teamLeague493(t,t.i)})));
+ const league=$('trialLeague4114').value,kind=$('trialKind4114').value,k=$('trialMetric4114').value;
+ const pool=(l,b)=>players.filter(p=>(l==='all'||p.league===Number(l))&&((p.pos==='投')===(b==='p')));
+ const rows=(l,b,key,q)=>sortedRows(pool(l,b),key,q).filter(p=>Number.isFinite(metricValue(p,key)));
+ add('h3','個人成績（上位30人）');const a=rows(league,kind,k,$('trialQual4114').checked).slice(0,30);table(['順位','選手','球団','成績'],a.map((p,i)=>({own:p.ti===w.club,cells:[i+1,p.name,p.team,fmtMetric(metricValue(p,k),k)]})));if(!a.length)add('p','該当選手なし');
+ for(const l of [0,1]){add('h3',(l?'西':'東')+'リーグ '+(w.day===w.schedule.length?'シーズンタイトル':'タイトル争い（暫定）'));const result=[];for(const [b,key,label] of titles225){const a=rows(l,b,key,true);if(!a.length)continue;const v=metricValue(a[0],key);for(const p of a.filter(p=>metricValue(p,key)===v))result.push({own:p.ti===w.club,cells:[label,p.name,p.team,fmtMetric(v,key)]});}table(['部門','選手','球団','成績'],result);if(!result.length)add('p','該当選手なし');}
+ add('p','試験世界の当年度一軍成績のみ。通常セーブ・歴代記録には反映しません。');}
+const drawBase4114=drawTrial4113;drawTrial4113=function(){drawBase4114();if($('trialRecords4114')?.open)drawRecords4114();};
 start3013();
