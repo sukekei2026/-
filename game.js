@@ -3546,4 +3546,17 @@ function scoutViewPreserve4122(id){
  const next=find(after);if(next&&offset!==null)after.scrollTop+=next.getBoundingClientRect().top-after.getBoundingClientRect().top-offset;
  window.scrollTo(x,y);if(outerTop!=null)window.scrollBy(0,after.getBoundingClientRect().top-outerTop);
 }
+// 4.12.4: explicit navigation starts at the selected panel, not the previous page offset.
+// Internal/automatic tab changes retain their existing behavior.
+function userTab4124(i){
+ tab(i);
+ if(currentTab!==i)return;
+ const nav=$('tabs'),panel=document.querySelectorAll('main>section')[i+1];
+ if(!nav||!panel||panel.hidden)return;
+ // A repeated tap on the active tab also returns to its heading.
+ const navStyle=getComputedStyle(nav),sticky=navStyle.position==='sticky'||navStyle.position==='fixed';
+ const inset=sticky?(parseFloat(navStyle.top)||0)+nav.getBoundingClientRect().height+8:nav.getBoundingClientRect().height+8;
+ const target=Math.max(0,window.scrollY+panel.getBoundingClientRect().top-inset);
+ window.scrollTo({top:target,left:0,behavior:'instant'});
+}
 start3013();
