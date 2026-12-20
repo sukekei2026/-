@@ -27,3 +27,16 @@ function districtSchedule(cfg){
  for(let a=0;a<=V;a++){const stack=[a];while(stack.length){const x=stack[stack.length-1];let id;while(adj[x].length){const candidate=adj[x].pop();if(!edges[candidate].used){id=candidate;break;}}if(id===undefined){stack.pop();continue;}const e=edges[id];e.used=true;const y=e.a===x?e.b:e.a;if(e.game){e.game[0]=x;e.game[1]=y;}stack.push(y);}}
  return local;
 }
+
+// Expansion-only orientation: Euler traversal balances total home/away games.
+function schedule491(cfg){
+ const rounds=schedule(cfg);if(cfg.leagueCount===2&&cfg.teamsPerLeague===6&&!cfg.districtsPerLeague)return rounds;
+ const n=cfg.leagueCount*cfg.teamsPerLeague,adj=Array.from({length:n+1},()=>[]),edges=[];
+ function add(a,b,g){const i=edges.length;edges.push({a,b,g,used:false});adj[a].push(i);adj[b].push(i);}
+ for(const round of rounds)for(const g of round)add(g[0],g[1],g);
+ for(let i=0;i<n;i++)if(adj[i].length%2)add(i,n,null);
+ for(let i=0;i<=n;i++){const stack=[i];while(stack.length){const a=stack.at(-1);let id;while(adj[a].length){const j=adj[a].pop();if(!edges[j].used){id=j;break;}}if(id===undefined){stack.pop();continue;}const e=edges[id];e.used=true;const b=e.a===a?e.b:e.a;if(e.g){e.g[0]=a;e.g[1]=b;}stack.push(b);}}
+ return rounds;
+}
+function interSchedule491(rounds,cfg){const r=rounds||schedule(cfg);let days=0,games=0;for(const round of r){const n=round.filter(([a,b])=>Math.floor(a/cfg.teamsPerLeague)!==Math.floor(b/cfg.teamsPerLeague)).length;if(n)days++;games+=n;}return {days,games};}
+function homeAudit491(rounds,n){const h=Array(n).fill(0),a=Array(n).fill(0);for(const round of rounds)for(const [x,y] of round){h[x]++;a[y]++;}return {min:Math.min(...h),max:Math.max(...h),gap:Math.max(...h.map((v,i)=>Math.abs(v-a[i])))};}

@@ -1639,7 +1639,7 @@ function interView310(){
  const el=$('interleague310');if(!el||!s)return;
  const all=s.interleague310||{}, years=[...new Set([s.year,...Object.keys(all).map(Number)])].sort((a,b)=>b-a);
  const old=Number(el.querySelector('select')?.value)||s.year,year=years.includes(old)?old:s.year,y=all[year];
- const expected=year===s.year?interExpected310(s):leagueConfig.interleagueGamesPerOpponent*leagueConfig.teamsPerLeague*(leagueConfig.leagueCount-1)*s.teams.length/2;
+ const expected=year===s.year?interExpected310(s):interSchedule491(null,leagueConfig).games;
  const rows=(y?.teams||s.teams.map(()=>({w:0,l:0,d:0}))).map((t,i)=>({...t,i})).sort((a,b)=>pct(b)-pct(a)||b.w-a.w||a.i-b.i);
  const count=y?.days.length||0;
  el.innerHTML=`<label>年度 <select onchange="interView310()">${years.map(v=>`<option ${v===year?'selected':''}>${v}</option>`).join('')}</select></label><p><small>${count<expected?'途中導入のため一部記録なし。':count===0?'交流戦開始前。':'導入後の交流戦記録。'} 集計 ${count} / ${expected} 試合（全球団）</small></p><div class="scroll"><table><tr><th>順位</th><th>球団</th><th>試合</th><th>勝</th><th>敗</th><th>分</th><th>勝率</th></tr>${rows.map((t,i)=>`<tr class="${t.i===s.club?'own':''}"><td>${count?i+1:'—'}</td><td>${escape252(s.teams[t.i].name)}</td><td>${t.w+t.l+t.d}</td><td>${t.w}</td><td>${t.l}</td><td>${t.d}</td><td>${t.w+t.l?rate(t.w,t.w+t.l):'—'}</td></tr>`).join('')}</table></div>`;
@@ -1679,7 +1679,7 @@ const view311=interView310;interView310=function(){view311();interPlayersView311
 // v3.1.2: finalize only complete interleague records, never award partial seasons.
 function interFinalize312(world,year){
  const standings=world.interleague310?.[year],players=world.interPlayers311?.[year];
- const expected=leagueConfig.interleagueGamesPerOpponent*leagueConfig.teamsPerLeague*(leagueConfig.leagueCount-1)*world.teams.length/2;
+ const expected=interSchedule491(world.schedule,leagueConfig).games;
  if(!standings||standings.days.length!==expected||standings.teams.length!==world.teams.length||!standings.teams.every(t=>t.w+t.l+t.d===expected*2/world.teams.length))return;
  const awards=world.interAwards312??={};if(awards[year])return awards[year];
  const ranked=standings.teams.map((t,i)=>({...t,i})).sort((a,b)=>pct(b)-pct(a)||b.w-a.w||a.i-b.i);
@@ -2637,4 +2637,6 @@ init=function(){init487();const d=[...($('settings276')?.querySelectorAll('detai
 // 4.9.0: non-mutating expansion schedule audit.
 const init490=init;
 init=function(){init490();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='球団拡張基盤診断';out.style.whiteSpace='pre-wrap';b.onclick=()=>{try{out.textContent=[6,8,10,12].map(n=>{const a=auditSchedule490(expansionConfig490(n));return `${a.clubs}球団：${a.days}試合日 / 全${a.games}試合 / 日程正常`;}).join('\n')+'\n現在の球団・セーブは変更しません。';}catch(e){out.textContent='診断失敗：'+e.message;}};d.append(b,out);};
+const init491=init;
+init=function(){init491();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='可変日程・交流戦診断';out.style.whiteSpace='pre-wrap';b.onclick=()=>{try{out.textContent=[6,8,10,12].map(n=>{const c=expansionConfig490(n),r=schedule491(c),a=auditSchedule490(c,r),v=interSchedule491(r,c),h=homeAudit491(r,a.clubs);return `${a.clubs}球団：年間${a.days} / リーグ内${a.days-v.days} / 交流戦${v.days}試合日（全${v.games}試合）\nホーム${h.min}～${h.max}試合 / 最大ホーム・ビジター差${h.gap}`;}).join('\n')+'\n拡張用の暫定日程。現在のセーブは変更しません。';}catch(e){out.textContent='診断失敗：'+e.message;}};d.append(b,out);};
 start3013();
