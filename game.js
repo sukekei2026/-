@@ -2241,7 +2241,7 @@ function scoutPool430(){
  if(s.scout430?.year===s.year)return s.scout430;
  ensureEconomy();const pool=[],generation=rand(3)-1,skill=scoutSkill430();
  for(const pos of ['捕','一','二','三','遊','左','中','右','外','投'])for(let j=0;j<(pos==='投'?72:18);j++){
-  const q=prospect(pos);q.source=q.age===18?'高校':q.age===22?'大学':rand(2)?'社会人':'独立リーグ';q.a=q.a.map(v=>clamp(v+generation*3,1,100));pool.push(q);
+  const q=prospect(pos);const shift=q.age===18?-3:q.age===22?1:4;q.a=q.a.map(v=>clamp(v+shift,1,100));q.source=q.age===18?'高校':q.age===22?'大学':rand(2)?'社会人':'独立リーグ';q.a=q.a.map(v=>clamp(v+generation*3,1,100));pool.push(q);
  }
  for(const old of s.draftCarry||[]){const q=JSON.parse(JSON.stringify(old));if(q.advanced432!==s.year){if(q.age>=29)continue;advanceProspect432(q,s.year);}if((q.eligible432||0)>s.year)continue;delete q.investigated;pool.push(q);}
  for(const q of pool){if(!q.mark&&!q.markReady430){const r=Math.random();q.mark=r<.015?'★':r<.07?'●':'';if(q.mark){const delta=(Math.random()<.5?1:-1)*(q.mark==='★'?22:12);q.a=q.a.map(v=>clamp(v+delta,1,100));q.reveal=[...q.a.keys()].sort(()=>Math.random()-.5).slice(0,2+rand(2));}}q.markReady430=true;q.est=q.a.map(v=>clamp(v+Math.round(normal()*(24-skill*.18)),1,100));}
@@ -2492,5 +2492,12 @@ function balanceView470(){const el=$('balance470');if(!el||!s)return;
  const hist=years.map(z=>{const t=lg==='all'?z.teams:z.teams.filter((_,i)=>Math.floor(i/leagueConfig.teamsPerLeague)===+lg),x=balanceAggregate470(t);return `<tr><td>${z.year}${(z.days??143)<143?'途中':''}</td><td>${f(n(x.b.h),n(x.b.ab),3)}</td><td>${f(n(x.p.er)*27,n(x.p.outs))}</td><td>${f(x.runs,x.games)}</td><td>${f(n(x.b.hr),x.games)}</td></tr>`;}).join('');
  el.innerHTML=`<p>一軍レギュラーシーズンの保存成績を集計。試合計算・セーブは変更しません。</p><select id="balanceYear470" onchange="balanceView470()">${years.map(z=>`<option value="${z.year}" ${z===y?'selected':''}>${z.year}年</option>`).join('')}</select> <select id="balanceLeague470" onchange="balanceView470()"><option value="all">全球団</option>${leagueIndices().map(i=>`<option value="${i}" ${lg===String(i)?'selected':''}>リーグ${i+1}</option>`).join('')}</select><button onclick="balanceView470()">再集計</button><p>${days}/143日・${teams.length}球団</p>${table(stats)}<h3>規定打席到達者の打率分布（${qualifiedBat.length}人・所属別）</h3>${table(dist(qualifiedBat,'avg',[['.250未満',0,.25],['.250〜.299',.25,.3],['.300〜.349',.3,.35],['.350以上',.35,Infinity]]))}<h3>規定投球回到達者の防御率分布（${qualifiedPit.length}人・所属別）</h3>${table(dist(qualifiedPit,'era',[['2.00未満',0,2],['2点台',2,3],['3点台',3,4],['4.00以上',4,Infinity]]))}<h3>年度別推移</h3><div class="scroll"><table><tr><th>年度</th><th>打率</th><th>防御率</th><th>平均得点</th><th>平均HR</th></tr>${hist}</table></div><small>移籍選手の分布は所属別記録。古い保存データにない項目は0として集計される場合があります。</small>`;
 }
+
+// 4.7.5: CPU recruitment prioritizes roster depth and age without artificial standings bonuses.
+function rebuild475(t){return t.w+t.l>=45&&pct(t)<.46;}
+function depth475(t,p){const peers=t.players.filter(q=>q!==p&&cpuGroup385(q)===cpuGroup385(p));const target=p.pos==='投'?28:cpuGroup385(p)==='外'?9:5;const ready=peers.filter(q=>!q.farm&&!q.injury).length;const first=p.pos==='投'?12:cpuGroup385(p)==='外'?4:2;return Math.min(12,Math.max(0,target-peers.length)*2)+Math.min(8,Math.max(0,first-ready)*2);}
+const ageBase475=cpuAge385;cpuAge385=function(t,p){return ageBase475(t,p)+(rebuild475(t)?Math.max(0,25-p.age)*.65-Math.max(0,p.age-32)*.5:0);};
+const draftBase475=draftScore;draftScore=function(t,p){if(!s||t===s.teams[s.club]||s.offStage!==3||!s.draft?.pool.includes(p))return draftBase475(t,p);const vals=indices221(p).filter(i=>Number.isFinite(p.est?.[i])&&(!p.mark||p.reveal?.includes(i))).map(i=>p.est[i]);const estimate=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:50;const youth=rebuild475(t)?Math.max(0,24-p.age)*.8:0;return estimate+cpuNeed385(t,p)*.65+depth475(t,p)+cpuAge385(t,p)+youth;};
+const needBase475=need2953;need2953=function(t,p,estimated=false){const v=needBase475(t,p,estimated);if(t===s.teams[s.club])return v;return v+depth475(t,p)*.45-(p.injury?8:0);};
 
 start3013();
