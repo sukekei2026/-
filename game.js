@@ -2725,4 +2725,24 @@ function expansionMigration496(w,target){
 }
 const init496=init;
 init=function(){init496();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='球団拡張・既存セーブ移行診断';out.style.whiteSpace='pre-wrap';b.onclick=()=>{try{out.textContent=[16,20,24].map(n=>{const r=expansionMigration496(s,n);return `${r.year}年 / ${n}球団案：新規${r.added}球団・${r.players}人 / 年間${r.days}試合日\n既存球団・選手・過去${r.history}年度・操作球団 一致 / 日程対応正常`;}).join('\n\n')+'\n仮移行・JSON往復のみ。実際の保存・年度更新・球団追加は行いません。';}catch(e){out.textContent='診断失敗：'+e.message;}};d.append(b,out);};
+// 4.9.7: combined read-only expansion audit, with independent failure reporting.
+function expansionAudit497(w){
+ const before=JSON.stringify(w), lines=[];let passed=0,total=0;
+ function check(label,fn){total++;try{const detail=fn();passed++;lines.push('正常：'+label+(detail?' / '+detail:''));}catch(e){lines.push('要確認：'+label+' / '+e.message);}}
+ for(const n of [12,16,20,24]){
+  lines.push('\n'+n+'球団');
+  check('日程・ホーム配分',()=>{const cfg=expansionConfig490(n/2),r=schedule491(cfg);auditSchedule490(cfg,r);const h=homeAudit491(r,n);if(n!==12&&h.gap>1)throw Error('ホーム差');return r.length+'試合日・最大差'+h.gap;});
+  if(n!==12){
+   check('選手編成',()=>expansionPlan492(w,n).length*60+'人追加');
+   check('順位・歴代記録',()=>{recordAudit493(w,n);return '一致';});
+   check('補強市場・指名順',()=>{marketAudit494(w,n);return '重複なし';});
+   check('仮移行・JSON復元',()=>{const r=expansionMigration496(w,n);return '過去'+r.history+'年度一致';});
+  }
+ }
+ check('ポストシーズン12～36球団',()=>{postseasonAudit495(w);return '出場枠正常（36は架空順位）';});
+ check('元データ保持',()=>{if(JSON.stringify(w)!==before)throw Error('元データ変化');return '一致';});
+ return '総合診断 '+passed+'/'+total+'項目正常\n'+lines.join('\n')+'\n\n仮編成・仮移行のみ。実試合・年度更新・端末保存は未検証。36球団は地区制診断のみ。';
+}
+const init497=init;
+init=function(){init497();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='拡張リーグ総合診断';out.style.whiteSpace='pre-wrap';b.onclick=()=>{try{out.textContent=expansionAudit497(s);}catch(e){out.textContent='診断失敗：'+e.message;}};d.append(b,out);};
 start3013();
