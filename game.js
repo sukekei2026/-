@@ -2614,4 +2614,24 @@ const nextBase486=nextYear;
 nextYear=function(){const year=s?.year,start=performance.now();try{return nextBase486();}finally{if(s&&s.year!==year){memory486.transitions++;memory486.released+=release486();const ms=performance.now()-start;memory486.total+=ms;memory486.max=Math.max(memory486.max,ms);}}};
 const init486=init;
 init=function(){init486();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='年度更新・一時データ診断';b.onclick=()=>{out.textContent=`年度更新：${memory486.transitions}回 / 平均 ${memory486.transitions?(memory486.total/memory486.transitions).toFixed(1):'—'}ms / 最大 ${memory486.max.toFixed(1)}ms\n解放した一時キャッシュ項目：${memory486.released}件\n通算集計保持：${careerCache3027?.groups.size||0} / 4種類\n実メモリ使用量ではありません。`;};d.append(b,out);const reset=[...d.querySelectorAll('button')].find(x=>x.textContent==='計測をリセット');reset?.addEventListener('click',()=>{for(const k of Object.keys(memory486))memory486[k]=0;out.textContent='';});};
+// 4.8.7: read-only long-run report and backup round-trip check.
+function report487(w){
+ const r=archiveReport308(w), rows=[`${w.year}年 / ${w.day}試合日`, `球団 ${w.teams.length} / 現役選手 ${w.teams.reduce((n,t)=>n+t.players.length,0)}人`, `保存済み年度 ${(w.history||[]).length}件`, `現役等 ${(r.currentBytes/1024).toFixed(1)} KB / 過去年度 ${(r.archiveBytes/1024).toFixed(1)} KB`, `保存失敗 ${perf480.failed}回 / 保存待ち ${saveBusy291||saveJob291?'あり':'なし'}`, '年度別進行時間（1回の進行呼出し単位）'];
+ for(const [y,v] of annualPerf2963)if(v.n)rows.push(`${y}年：${v.n}回 / 平均 ${(v.total/v.n).toFixed(1)}ms / 最大 ${v.max.toFixed(1)}ms`);
+ return rows.join('\n');
+}
+async function roundTrip487(w){
+ const raw=JSON.stringify(w), encoded=await encode298(raw), decoded=await decode298(encoded);
+ if(decoded!==raw)throw Error('圧縮復元内容が不一致');
+ const copy=JSON.parse(decoded);if(!valid(copy))throw Error('復元形式が不正');
+ const joined=joinArchive308(splitArchive308(copy));
+ if(Object.keys(copy).length!==Object.keys(joined).length||Object.keys(copy).some(k=>JSON.stringify(copy[k])!==JSON.stringify(joined[k])))throw Error('年度分離復元内容が不一致');
+ return `JSON・圧縮・年度分離復元：一致 / ${(new Blob([raw]).size/1024).toFixed(1)} KB\n端末保存からの再起動復元は別途確認してください。`;
+}
+const init487=init;
+init=function(){init487();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;
+ const b=document.createElement('button'),test=document.createElement('button'),out=document.createElement('pre');b.type=test.type='button';b.textContent='長期進行総合診断';test.textContent='バックアップ形式の復元検証';out.style.whiteSpace='pre-wrap';out.style.overflowWrap='anywhere';
+ b.onclick=()=>{if(live||auto156!==null){out.textContent='進行を停止してから計測してください。';return;}try{out.textContent=report487(s);}catch(e){out.textContent='診断失敗：'+e.message;}};
+ test.onclick=async()=>{if(live||auto156!==null||saveBusy291||saveJob291){out.textContent='進行・保存完了後に実行してください。';return;}test.disabled=true;out.textContent='検証中…';try{out.textContent=await roundTrip487(s);}catch(e){out.textContent='検証失敗：'+e.message;}finally{test.disabled=false;}};d.append(b,test,out);
+};
 start3013();
