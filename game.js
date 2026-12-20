@@ -2745,4 +2745,17 @@ function expansionAudit497(w){
 }
 const init497=init;
 init=function(){init497();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='拡張リーグ総合診断';out.style.whiteSpace='pre-wrap';b.onclick=()=>{try{out.textContent=expansionAudit497(s);}catch(e){out.textContent='診断失敗：'+e.message;}};d.append(b,out);};
+// 4.10.0: isolated real match-engine trial, never persisted.
+function trial4100(w){
+ const original=s, before=JSON.stringify(w), copy=JSON.parse(before);
+ const added=expansionPlan492(copy,16);copy.teams.push(...added);copy.nextId=Math.max(copy.nextId||0,...copy.teams.flatMap(t=>t.players.map(p=>p.id+1)));copy.day=0;copy.club=-1;copy.retirement450=null;
+ const order=[0,1].flatMap(l=>copy.teams.map((t,i)=>i).filter(i=>teamLeague493(copy.teams[i],i)===l));
+ const cfg=expansionConfig490(8), rounds=schedule491(cfg);auditSchedule490(cfg,rounds);copy.schedule=rounds.map(r=>r.map(([a,b])=>[order[a],order[b]]));
+ const lines=[];let count=0;try{s=copy;delete copy.newRoster245;farm245();ensureExtra();ensureGrowth();sync221();for(const t of copy.teams){t.w=t.l=t.d=t.rf=t.ra=0;for(const p of t.players){p.injury=0;p.fatigue=0;}}
+ for(let day=0;day<3;day++){copy.day=day;for(const [h,a] of copy.schedule[day]){const it=steps265(h,a);let r=it.next();while(!r.done)r=it.next();const g=r.value;if(!Number.isFinite(g.hr)||!Number.isFinite(g.ar))throw Error('得点異常');count++;lines.push(copy.teams[h].name+' '+g.hr+'－'+g.ar+' '+copy.teams[a].name);}}
+ if(copy.teams.some(t=>t.w+t.l+t.d!==3)||copy.teams.reduce((n,t)=>n+t.rf-t.ra,0)!==0)throw Error('勝敗・得失点不一致');
+ }finally{s=original;}
+ if(JSON.stringify(w)!==before)throw Error('元データ変化');return '16球団・3試合日 / '+count+'試合正常\n全16球団3試合・得失点一致・元データ一致\n\n'+lines.join('\n')+'\n\n試合エンジン単体の試験。保存・育成・年度更新は行いません。';
+}
+const init4100=init;init=function(){init4100();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='16球団・実試合試験';out.style.whiteSpace='pre-wrap';out.style.overflowWrap='anywhere';b.onclick=()=>{if(live||auto156!==null||saveBusy291||saveJob291){out.textContent='進行・保存完了後に実行してください。';return;}try{out.textContent=trial4100(s);}catch(e){out.textContent='試験失敗：'+e.message;}};d.append(b,out);};
 start3013();
