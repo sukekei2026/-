@@ -3332,3 +3332,27 @@ async function auditStorage41121(){
  out.textContent=`通常年度別保存互換試験正常\n${w.year}年 / 全${w.teams.length}球団 / 過去${(w.history||[]).length}年度\n年度別DB実書込・読戻し一致 / 再保存一致\n前回保存保持 / JSONバックアップ形式一致\n独立DB使用・元データ変更なし。通常起動・実ファイル復元・通常自動保存は未解禁。`;
  }catch(e){out.textContent='互換試験停止：'+e.message;}finally{if(db)db.close();recoveredPrimary3014=recovered;deltaStatus3015=status;main.inert=inert;busy41113=false;checkpointBusy4117=false;}
 }
+
+// 4.11.22: exercise the real autosave queue against an isolated annual DB.
+async function auditAutoSave41122(){
+ const out=$('autoSaveAudit41122');if(busy41113||checkpointBusy4117)return;
+ if(!idle4113()||timer4113!==null||!play4113||!validExpansion4111(play4113)||blocked271||saveFailed291){out.textContent='試験データを復元し進行を停止してください';return;}
+ const original=s,raw=JSON.stringify(s),trial=play4113,traw=JSON.stringify(trial),w=JSON.parse(traw),main=document.querySelector('main'),inert=main.inert;
+ if(w.offStage||w.schedule.length-w.day<3){out.textContent='残り3試合日以上の試験データが必要です';return;}
+ const old={write:write271,stamp:stamp271,failed:saveFailed291,recovered:recoveredPrimary3014,delta:deltaStatus3015,status:status271,fail:fail291,db:db271,archive:archive2964};let db,err=null,writes=0,requests=0;
+ const open=()=>new Promise((resolve,reject)=>{const r=indexedDB.open('baseball-normal-autosave-audit-41122',1);r.onupgradeneeded=()=>r.result.createObjectStore('world');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('DB blocked'));});
+ const wait=async()=>{while(saveBusy291||saveJob291)await new Promise(r=>setTimeout(r,25));if(err||saveFailed291)throw Error(err||'自動保存失敗');};
+ function request(){withTrial4113(w,()=>{const previous=db271;db271=db;try{persistStorage307();requests++;}finally{db271=previous;}});}
+ function step(){withTrial4113(w,()=>{if(!regularDay41110())throw Error('試合進行異常');});}
+ busy41113=true;checkpointBusy4117=true;
+ try{main.inert=true;out.textContent='自動保存試験中…';db=await open();await new Promise((resolve,reject)=>{const tx=db.transaction('world','readwrite');tx.objectStore('world').clear();tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error||Error('DB初期化失敗'));});
+ recoveredPrimary3014=false;status271=()=>{};fail291=m=>{saveFailed291=true;err=m;};write271=async raw=>{await saveAnnual3016(raw,db,validExpansion4111);writes++;};
+ withTrial4113(w,()=>{farm245();ensureExtra();ensureGrowth();sync221();});const start=w.day;
+ step();request();await wait();const first=await readAnnual3016(db,validExpansion4111);if(!equalArchive3010(w,first))throw Error('初回自動保存不一致');
+ step();request();step();request();await wait();const expected=JSON.parse(JSON.stringify(w));if(writes!==3||requests!==3)throw Error('保存キュー処理回数異常');
+ db.close();db=null;db=await open();const restored=await readAnnual3016(db,validExpansion4111);if(!equalArchive3010(expected,restored)||restored.day!==start+3)throw Error('DB再接続復元不一致');
+ const prev=await unpackAnnual3016(await getArchiveRecord3015(db,'standalone3014-previous'),db,validExpansion4111);if(prev.day!==start+2||prev.savedAt271>=restored.savedAt271)throw Error('前回保存異常');
+ if(s!==original||JSON.stringify(s)!==raw||play4113!==trial||JSON.stringify(trial)!==traw)throw Error('元データ変化');
+ out.textContent=`通常自動保存・復元互換試験正常\n${w.year}年 / 全${w.teams.length}球団 / ${start}→${w.day}試合日\n自動保存要求 ${requests}回 / 実書込 ${writes}回 / キュー完了\nDB再接続・最新データ完全一致 / 前回保存保持\n過去${(w.history||[]).length}年度・選手ID・成績保持\n独立DB使用・元データ変更なし。通常起動・Safari終了後復元・実ファイル復元は未検証。`;
+ }catch(e){out.textContent='互換試験停止：'+e.message;}finally{while(saveBusy291)await new Promise(r=>setTimeout(r,25));if(db)db.close();write271=old.write;stamp271=old.stamp;saveFailed291=old.failed;recoveredPrimary3014=old.recovered;deltaStatus3015=old.delta;status271=old.status;fail291=old.fail;db271=old.db;archive2964=old.archive;main.inert=inert;busy41113=false;checkpointBusy4117=false;}
+}
