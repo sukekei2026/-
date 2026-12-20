@@ -2507,4 +2507,22 @@ const financeBase476=annualFinance405;annualFinance405=function(){financeBase476
 function sample477(){const teams=s.teams,ps=teams.flatMap(t=>t.players),mean=(a)=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;const ability=p=>mean(indices221(p).map(i=>p.a[i]).filter(Number.isFinite));const rates=teams.map(t=>pct(t));return {year:s.year,day:s.day,age:mean(ps.map(p=>p.age)),bat:mean(ps.filter(p=>p.pos!=='投').map(ability).filter(Number.isFinite)),pit:mean(ps.filter(p=>p.pos==='投').map(ability).filter(Number.isFinite)),young:ps.filter(p=>p.age<=23).length,old:ps.filter(p=>p.age>=35).length,high:ps.filter(p=>ability(p)>=80).length,spread:Math.max(...rates)-Math.min(...rates),cash:mean(teams.map(t=>t.econ?.cash).filter(Number.isFinite)),pay:mean(teams.map(t=>t.players.reduce((n,p)=>n+(+p.salary||0),0))),injured:ps.filter(p=>p.injury).length};}
 const snap477=snapshotMarket;snapshotMarket=function(){if(s.day===143&&!s.marketSnapshot){s.balanceAnnual477??={};s.balanceAnnual477[s.year]??=sample477();}return snap477();};
 function longView477(){const el=$('long477');if(!el||!s)return;const rows={...(s.balanceAnnual477||{})};if(!rows[s.year]&&!s.marketSnapshot)rows[s.year]=sample477();const fmt=(v,d=1)=>Number.isFinite(v)?v.toFixed(d):'—';const money=v=>Number.isFinite(v)?(v/10000).toFixed(2):'—';el.innerHTML='<p>年度末・補強前の全保有選手と球団資金を集計。導入以前の能力・資金は復元しません。途中年度は参考値です。</p><div class="scroll"><table><tr><th>年度</th><th>平均年齢</th><th>野手能力</th><th>投手能力</th><th>23歳以下</th><th>35歳以上</th><th>平均能力80以上</th><th>勝率差</th><th>平均資金(億円)</th><th>平均総年俸(億円)</th><th>故障中</th></tr>'+Object.values(rows).sort((a,b)=>b.year-a.year).map(r=>`<tr><td>${r.year}${r.day<143?'途中':''}</td><td>${fmt(r.age)}</td><td>${fmt(r.bat)}</td><td>${fmt(r.pit)}</td><td>${r.young}</td><td>${r.old}</td><td>${r.high}</td><td>${fmt(r.spread,3)}</td><td>${money(r.cash)}</td><td>${money(r.pay)}</td><td>${r.injured}</td></tr>`).join('')+'</table></div><small>能力は表示対象能力の選手別平均。故障中は集計時点の人数で年間発生数ではありません。</small>';}
+// 4.8.0: reuse identical magic calculations and measure actual asynchronous save latency.
+let magicCache480=null;
+const magicBase480=magic320;
+magic320=function(world){
+ const key=JSON.stringify([world.year,world.day,world.teams.map(t=>[t.w,t.l])]);
+ const c=magicCache480;
+ if(c&&c.world===world&&c.schedule===world.schedule&&c.key===key){perf480.magicHits++;return c.result;}
+ const result=magicBase480(world);perf480.magicMisses++;magicCache480={world,schedule:world.schedule,key,result};return result;
+};
+const perf480={magicHits:0,magicMisses:0,writes:0,failed:0,total:0,max:0,bytes:0};
+const writeBase480=write271;
+write271=async function(raw){const start=performance.now();try{return await writeBase480(raw);}catch(e){perf480.failed++;throw e;}finally{const ms=performance.now()-start;perf480.writes++;perf480.total+=ms;perf480.max=Math.max(perf480.max,ms);perf480.bytes=raw.length;}};
+const init480=init;
+init=function(){init480();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;
+ const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='保存実時間・重複計算診断';out.style.whiteSpace='pre-wrap';
+ b.onclick=()=>{const p=perf480;out.textContent=[`${s.year}年 / ${s.day}試合日`,`保存実時間：${p.writes}回 / 平均 ${p.writes?(p.total/p.writes).toFixed(1):'—'}ms / 最大 ${p.max.toFixed(1)}ms`,`保存失敗：${p.failed}回（退避成功は含まない）`,`直近JSON文字数：${p.bytes.toLocaleString()}`,`マジック計算：実行 ${p.magicMisses}回 / 再利用 ${p.magicHits}回`,`保存待ち：${saveBusy291||saveJob291?'あり':'なし'}`].join('\n');};d.append(b,out);
+ const reset=[...d.querySelectorAll('button')].find(x=>x.textContent==='計測をリセット');reset?.addEventListener('click',()=>{for(const k of Object.keys(perf480))perf480[k]=0;magicCache480=null;out.textContent='';});
+};
 start3013();
