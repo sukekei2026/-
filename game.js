@@ -3108,4 +3108,21 @@ async function auditBoundary41114(){
  out.textContent=`通常シーズン境界・自動停止互換試験正常\n通常タイマー：${start}→${w.day} / 最終2試合日・自然停止\n全${w.teams.length}球団・勝敗・得失点一致\n停止後750ms進行なし / 保存呼出${saves}回（書込なし）\n元データ変更なし。通常保存・音声・ポストシーズン進行は未検証。`;
  }catch(e){out.textContent='互換試験停止：'+e.message;}finally{if(auto156!==null)stop156();autoScope41113=null;mode222=oldMode;autoError156=oldError;lastError2959=oldLastError;main.inert=oldInert;document.body.className=oldClass;$('stopDock351').hidden=oldDock;busy41113=false;}
 }
+async function auditPost41115(){
+ const out=$('postAudit41115');if(busy41113)return;
+ if(!idle4113()||timer4113!==null||checkpointBusy4117||auditBusy41111||!play4113||replay||saveFailed291||blocked271){out.textContent='試験データを復元し進行を停止してください';return;}
+ busy41113=true;const original=s,raw=JSON.stringify(s),trial=play4113,traw=JSON.stringify(trial),w=JSON.parse(traw),main=document.querySelector('main'),inert=main.inert,oldRender=render,oldSave=save,oldPersist=persist271;let saves=0;
+ function scoped(fn){return withTrial4113(w,()=>{render=()=>{};save=()=>{saves++;};persist271=()=>{throw Error('試験中の保存書込を遮断');};try{return fn();}finally{render=oldRender;save=oldSave;persist271=oldPersist;}});}
+ try{main.inert=true;if(w.offStage)throw Error('レギュラーシーズンの試験データが必要');
+ scoped(()=>{farm245();ensureExtra();ensureGrowth();sync221();w.clubLocked=true;});
+ while(w.day<w.schedule.length){scoped(()=>{for(let i=0;i<7&&w.day<w.schedule.length;i++)if(!regularDay41110())throw Error('準備進行異常');});out.textContent='準備進行：'+w.day+'/'+w.schedule.length;await new Promise(r=>setTimeout(r,0));}
+ const stats=JSON.stringify(w.teams.map(t=>[t.w,t.l,t.d,t.rf,t.ra,t.players.map(p=>[p.id,...statKeys.map(k=>p[k])])]));
+ scoped(()=>{const c=csInit330(w);for(const l of [0,1]){const expected=w.teams.map((t,i)=>({t,i})).filter(x=>teamLeague493(x.t,x.i)===l).sort((a,b)=>pct(b.t)-pct(a.t)||b.t.w-a.t.w||a.i-b.i).slice(0,3).map(x=>x.i);if(JSON.stringify(c.series.find(q=>q.league===l)?.seeds)!==JSON.stringify(expected))throw Error('CS出場球団不一致');}
+ for(let i=0;i<5&&!postDone340(w);i++)csAdvance330(true);if(!postDone340(w))throw Error('日本シリーズ未完了');const j=c.japan340;if(j.ids.some((id,i)=>id!==c.series[i].winner)||!j.ids.includes(j.winner)||Math.max(...j.w)!==4)throw Error('日本シリーズ集計異常');
+ if(stats!==JSON.stringify(w.teams.map(t=>[t.w,t.l,t.d,t.rf,t.ra,t.players.map(p=>[p.id,...statKeys.map(k=>p[k])])])))throw Error('通常成績変化');
+ campApply421('autumn');offStart();if(w.offStage!==1||!w.draft||!w.marketSnapshot||!campDone421('autumn'))throw Error('オフ開始異常');
+ if(!validExpansion4111(w))throw Error('形式異常');out.textContent='通常ポストシーズン・オフ開始互換試験正常\nCS：東西上位3球団一致・突破確定\n日本一：'+w.teams[j.winner].name+' / '+j.w.join('－')+'\n通常成績保持 / 秋季キャンプ・引退段階開始\n新人候補 '+w.draft.pool.length+'人 / 保存呼出 '+saves+'回（書込なし）';});
+ if(s!==original||JSON.stringify(s)!==raw||play4113!==trial||JSON.stringify(trial)!==traw)throw Error('元データ変化');out.textContent+='\n元データ変更なし。契約・指名・翌年度更新・通常保存は未検証。';
+ }catch(e){out.textContent='互換試験停止：'+e.message;}finally{main.inert=inert;busy41113=false;}
+}
 start3013();
