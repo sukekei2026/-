@@ -2959,4 +2959,20 @@ const picks=next.teams.map(t=>t.players.filter(p=>activeEligible(t,p)&&!moved.ha
 next.trialPostHistory4115=[...(w.trialPostHistory4115||[]),{year,post:post.expansionPost4105}];delete next.expansionPost4105;next.trialMarketHistory4115=[...(w.trialMarketHistory4115||[]),{year,fa,active}];
 if(!validExpansion4111(next)||!validExpansion4111(JSON.parse(JSON.stringify(next)))||s!==original||JSON.stringify(s)!==before||next.year!==year+1)throw Error('年度更新・復元異常');
 play4113=next;drawTrial4113();out.textContent=[`${year}年 → ${next.year}年 オフシーズン試験正常`,`日本一：${champ}`,`引退 ${report.retired.length}人 / 契約処理 ${report.renewed}人 / 新人指名 ${report.picks.length}人`,`FA移籍 ${fa.length}件 / 現役ドラフト ${active.length}件`,...next.teams.map((t,i)=>`${t.name}：引退${report.retired.filter(p=>p.team===i).length} / 指名${report.picks.filter(p=>p.team===i).length} / 所属${t.players.length}人`),...fa,...active,'翌年度日程・選手ID・JSON形式・元データ一致','自動処理の独立試験。FA・現役ドラフトは暫定方式。通常オフ画面・端末保存なし。'].join('\n');}catch(e){out.textContent='試験失敗：'+e.message;}}
+// 4.11.6: migrate an isolated copy at the opening boundary; never write live saves.
+function migrate4116(w,n){
+ if(w.day!==0||w.teams.some(t=>t.w+t.l+t.d!==0))throw Error('開幕前（0試合日）のデータが必要です');
+ const before=JSON.stringify(w),copy=JSON.parse(before),oldCount=copy.teams.length;
+ if(![12,16,20].includes(oldCount)||![16,20,24].includes(n)||n<=oldCount)throw Error('拡張先は現在より多い球団数を選択してください');
+ const reserved=[...copy.teams.flatMap(t=>t.players),...(copy.retired||[]),...(copy.freeAgents||[]),...(copy.draftCarry||[]),...(copy.history||[]).flatMap(y=>(y.teams||[]).flatMap(t=>t.players||[]))].map(p=>p.id).filter(Number.isSafeInteger);
+ const base={...copy,teams:copy.teams.slice(0,12),nextId:Math.max(copy.nextId||0,...reserved.map(i=>i+1))};
+ const added=expansionPlan492(base,n).slice(oldCount-12);for(const t of added)t.econ.year=copy.year;
+ copy.teams.forEach((t,i)=>t.league=teamLeague493(t,i));copy.teams.push(...added);
+ copy.nextId=Math.max(base.nextId,...added.flatMap(t=>t.players.map(p=>p.id+1)));
+ const cfg=expansionConfig490(n/2),rounds=schedule491(cfg);auditSchedule490(cfg,rounds);const order=[0,1].flatMap(l=>copy.teams.map((t,i)=>i).filter(i=>t.league===l));copy.schedule=rounds.map(r=>r.map(([a,b])=>[order[a],order[b]]));copy.expansionSave4111={format:1,teamCount:n};copy.last=[];
+ if(!validExpansion4111(copy)||JSON.stringify(copy.history)!==JSON.stringify(w.history)||copy.club!==w.club||copy.year!==w.year||JSON.stringify(w)!==before)throw Error('拡張整合性異常');
+ for(let i=0;i<oldCount;i++){const expected={...w.teams[i],league:teamLeague493(w.teams[i],i)};if(!equalArchive3010(expected,copy.teams[i]))throw Error('既存球団変化');}
+ if(added.some(t=>t.players.some(p=>reserved.includes(p.id))))throw Error('過去選手ID重複');return copy;
+}
+function showMigration4116(){const out=$('migrationResult4116');try{if(!idle4113()||timer4113!==null)throw Error('進行・保存終了後に実行してください');const w=s,before=JSON.stringify(w),n=Number($('previewSize4110').value),copy=migrate4116(w,n);if(!validExpansion4111(JSON.parse(JSON.stringify(copy)))||s!==w||JSON.stringify(w)!==before)throw Error('復元・元データ異常');stopTrial4113();play4113=copy;$('play4113').hidden=false;drawTrial4113();out.textContent=`既存ペナント拡張試験正常：${w.teams.length}→${n}球団\n${copy.year}年 / 担当：${copy.teams[copy.club].name}\n既存選手${w.teams.reduce((a,t)=>a+t.players.length,0)}人・過去${(w.history||[]).length}年度保持\n新規${n-w.teams.length}球団・${(n-w.teams.length)*60}人 / 年間${copy.schedule.length}試合日\n既存球団・選手ID・歴史・JSON・元データ一致\n独立試験プレイに移行。通常保存なし。`; }catch(e){out.textContent='拡張試験停止：'+e.message;}}
 start3013();
