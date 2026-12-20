@@ -2525,4 +2525,36 @@ init=function(){init480();const d=[...($('settings276')?.querySelectorAll('detai
  b.onclick=()=>{const p=perf480;out.textContent=[`${s.year}年 / ${s.day}試合日`,`保存実時間：${p.writes}回 / 平均 ${p.writes?(p.total/p.writes).toFixed(1):'—'}ms / 最大 ${p.max.toFixed(1)}ms`,`保存失敗：${p.failed}回（退避成功は含まない）`,`直近JSON文字数：${p.bytes.toLocaleString()}`,`マジック計算：実行 ${p.magicMisses}回 / 再利用 ${p.magicHits}回`,`年度データハッシュ：計算 ${annualPerf481.misses}回 / 再利用 ${annualPerf481.hits}回`,`年度読込：${annualIO482.reads}件 / ${annualIO482.batches}取引 / 再利用 ${annualIO482.reused}件`,`保存待ち：${saveBusy291||saveJob291?'あり':'なし'}`].join('\n');};d.append(b,out);
  const reset=[...d.querySelectorAll('button')].find(x=>x.textContent==='計測をリセット');reset?.addEventListener('click',()=>{for(const k of Object.keys(perf480))perf480[k]=0;magicCache480=null;for(const k of Object.keys(annualIO482))annualIO482[k]=0;annualHash481.clear();annualPerf481.hits=annualPerf481.misses=annualPerf481.chars=0;out.textContent='';});
 };
+// 4.8.3: cache completed-season aggregates; live statistics are always rebuilt.
+let recordsCache483=null;
+const recordPerf483={hits:0,misses:0};
+const recordBase483=recordData350,clubBase483=clubData354;
+function cachedRecords483(w,club,kind,period){
+ const h=w.history||[],base=club===null?recordBase483:clubBase483;
+ const run=x=>club===null?base(x,kind,period):base(x,club,kind,period);
+ // An archived current season takes precedence in the original implementation.
+ if(h.some(y=>y.year===w.year))return run(w);
+ let c=recordsCache483;
+ if(!c||c.world!==w||c.history!==h||c.length!==h.length||c.last!==h.at(-1)||c.year!==w.year){c=recordsCache483={world:w,history:h,length:h.length,last:h.at(-1),year:w.year,entries:new Map()};}
+ const key=JSON.stringify([club,kind,period]);let past=c.entries.get(key);
+ if(past){recordPerf483.hits++;}else{
+  recordPerf483.misses++;past=run({...w,history:h,teams:[],marketSnapshot:null});
+  // Bound the number of retained aggregate sets, not the saved history.
+  if(c.entries.size>=8)c.entries.delete(c.entries.keys().next().value);
+  c.entries.set(key,past);
+ }
+ const now=run({...w,history:[]});
+ if(period==='year')return [...past.map(r=>({...r})),...now];
+ const map=new Map(past.map(r=>[r.id,{...r}]));
+ for(const r of now){const a=map.get(r.id);if(!a){map.set(r.id,r);continue;}
+  for(const k of statKeys)a[k]+=r[k];a.days+=r.days;
+  if(club===null){a.team=r.team;a.teamId=r.teamId;a.year=r.year;}
+  else{a.year=Math.max(a.year,r.year);a.first=Math.min(a.first,r.first);}
+ }
+ return [...map.values()];
+}
+recordData350=function(w,kind,period){return cachedRecords483(w,null,kind,period);};
+clubData354=function(w,club,kind,period){return cachedRecords483(w,club,kind,period);};
+const init483=init;
+init=function(){init483();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='歴代記録集計診断';b.onclick=()=>{out.textContent=`過去集計：計算 ${recordPerf483.misses}回 / 再利用 ${recordPerf483.hits}回 / 保持 ${recordsCache483?.entries.size||0}件`;};d.append(b,out);};
 start3013();
