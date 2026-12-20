@@ -2522,7 +2522,7 @@ write271=async function(raw){const start=performance.now();try{return await writ
 const init480=init;
 init=function(){init480();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;
  const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='保存実時間・重複計算診断';out.style.whiteSpace='pre-wrap';
- b.onclick=()=>{const p=perf480;out.textContent=[`${s.year}年 / ${s.day}試合日`,`保存実時間：${p.writes}回 / 平均 ${p.writes?(p.total/p.writes).toFixed(1):'—'}ms / 最大 ${p.max.toFixed(1)}ms`,`保存失敗：${p.failed}回（退避成功は含まない）`,`直近JSON文字数：${p.bytes.toLocaleString()}`,`マジック計算：実行 ${p.magicMisses}回 / 再利用 ${p.magicHits}回`,`保存待ち：${saveBusy291||saveJob291?'あり':'なし'}`].join('\n');};d.append(b,out);
- const reset=[...d.querySelectorAll('button')].find(x=>x.textContent==='計測をリセット');reset?.addEventListener('click',()=>{for(const k of Object.keys(perf480))perf480[k]=0;magicCache480=null;out.textContent='';});
+ b.onclick=()=>{const p=perf480;out.textContent=[`${s.year}年 / ${s.day}試合日`,`保存実時間：${p.writes}回 / 平均 ${p.writes?(p.total/p.writes).toFixed(1):'—'}ms / 最大 ${p.max.toFixed(1)}ms`,`保存失敗：${p.failed}回（退避成功は含まない）`,`直近JSON文字数：${p.bytes.toLocaleString()}`,`マジック計算：実行 ${p.magicMisses}回 / 再利用 ${p.magicHits}回`,`年度データハッシュ：計算 ${annualPerf481.misses}回 / 再利用 ${annualPerf481.hits}回`,`保存待ち：${saveBusy291||saveJob291?'あり':'なし'}`].join('\n');};d.append(b,out);
+ const reset=[...d.querySelectorAll('button')].find(x=>x.textContent==='計測をリセット');reset?.addEventListener('click',()=>{for(const k of Object.keys(perf480))perf480[k]=0;magicCache480=null;annualHash481.clear();annualPerf481.hits=annualPerf481.misses=annualPerf481.chars=0;out.textContent='';});
 };
 start3013();

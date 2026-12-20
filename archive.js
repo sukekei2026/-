@@ -145,13 +145,26 @@ async function readDelta3015(db,validate){
 }
 
 // v3016: content-addressed annual rows; manifest preserves field and row order.
+// v481: exact-content hash reuse, bounded to 16 MiB of UTF-16 text.
+const annualHash481=new Map();
+const annualPerf481={hits:0,misses:0,chars:0};
+async function hashAnnual481(raw){
+ if(annualHash481.has(raw)){annualPerf481.hits++;return annualHash481.get(raw);}
+ annualPerf481.misses++;
+ const hash=await digest3013(raw);
+ if(raw.length<=8388608&&!annualHash481.has(raw)){
+  while(annualPerf481.chars+raw.length>8388608||annualHash481.size>=512){const k=annualHash481.keys().next().value;annualHash481.delete(k);annualPerf481.chars-=k.length;}
+  annualHash481.set(raw,hash);annualPerf481.chars+=raw.length;
+ }
+ return hash;
+}
 async function annualPack3016(archives){
  const fields={}, blobs=new Map();
  // v3028: bounded parallel hashing, preserving manifest order.
  for(const [field,rows] of Object.entries(archives)){
   fields[field]=[];
   for(let i=0;i<rows.length;i+=8){
-   const batch=await Promise.all(rows.slice(i,i+8).map(async row=>{const raw=JSON.stringify(row);return {raw,hash:await digest3013(raw),year:Number.isSafeInteger(row?.year)?row.year:null};}));
+   const batch=await Promise.all(rows.slice(i,i+8).map(async row=>{const raw=JSON.stringify(row);return {raw,hash:await hashAnnual481(raw),year:Number.isSafeInteger(row?.year)?row.year:null};}));
    for(const {raw,hash,year} of batch){fields[field].push({year,hash});blobs.set(hash,raw);}
   }
  }
