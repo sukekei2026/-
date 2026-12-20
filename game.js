@@ -1533,7 +1533,7 @@ async function start3013(){
  }catch(e){uncertain=true;}
  if(!db271){local=parse(raw);legacy=parse(other);}
  raw=null;other=null;
- const choices=[{world:standalone,source:'独立単体保存から自動復元成功'},{world:shadow,source:'独立保存から自動復元成功（従来セーブ一致）'},{world:local.world,source:'従来の端末セーブから復元'},{world:legacy.world,source:'従来のIndexedDBセーブから復元'}].filter(x=>x.world).sort((a,b)=>(b.world.savedAt271||0)-(a.world.savedAt271||0));
+ const choices=bootChoices41125(standalone,shadow,local.world,legacy.world,valid);
  loaded271=choices[0]?.world||null;bootSource3012=choices[0]?.source||((had||uncertain)?'復元不可（上書き停止）':'新規開始');stamp271=loaded271?.savedAt271||0;blocked271=(had||uncertain)&&!loaded271;
  if(blocked271)alert('旧セーブを読み込めませんでした。元データを上書きせず、バックアップ復元または新規開始を選択してください。');
  if(loaded271?.offStage===5)loaded271.offStage=6;init();loaded271=null;tab(0);
@@ -3383,4 +3383,27 @@ async function auditIntegrated41124(){
  if(s!==original||JSON.stringify(s)!==raw||play4113!==trial||JSON.stringify(trial)!==traw)throw Error('元データ変化');
  out.textContent=`通常保存関連総合試験正常\n${last.year}年 / 全${last.teams.length}球団 / ${start}→${last.day}試合日\n初回保存・DB再接続・JSONバックアップ・復元一致\n復元後試合進行・再保存・前回保存一致\n過去${last.history.length}年度保持 / 元データ変更なし\n初回保存・復元専用の独立DB使用。通常起動・Safari終了後復元・通常保存は未解禁。`;
  }catch(e){out.textContent='互換試験停止：'+stage+' / '+(e.name||'Error')+' / '+e.message;}finally{if(db)db.close();recoveredPrimary3014=recovered;deltaStatus3015=status;main.inert=inert;busy41113=false;checkpointBusy4117=false;}
+}
+
+// 4.11.25: share boot candidate selection, without unlocking expanded live saves.
+function bootChoices41125(primary,shadow,local,legacy,validator){
+ return [{world:primary,source:'独立単体保存から自動復元成功'},{world:shadow,source:'独立保存から自動復元成功（従来セーブ一致）'},{world:local,source:'従来の端末セーブから復元'},{world:legacy,source:'従来のIndexedDBセーブから復元'}].filter(x=>x.world&&validator(x.world)).sort((a,b)=>(b.world.savedAt271||0)-(a.world.savedAt271||0));
+}
+async function auditBoot41125(){
+ const out=$('bootAudit41125');if(busy41113||checkpointBusy4117)return;
+ if(!idle4113()||timer4113!==null||!play4113||!validExpansion4111(play4113)){out.textContent='試験データを復元し進行を停止してください';return;}
+ const original=s,raw=JSON.stringify(s),trial=play4113,traw=JSON.stringify(trial),main=document.querySelector('main'),inert=main.inert,rec=recoveredPrimary3014,status=deltaStatus3015;let db;
+ const open=()=>new Promise((resolve,reject)=>{const r=indexedDB.open('baseball-boot-audit-41125',1);r.onupgradeneeded=()=>r.result.createObjectStore('world');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('DB blocked'));});
+ busy41113=true;checkpointBusy4117=true;
+ try{main.inert=true;out.textContent='通常起動準備試験中…';db=await open();await new Promise((resolve,reject)=>{const tx=db.transaction('world','readwrite');tx.objectStore('world').clear();tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error);});
+ const w=JSON.parse(traw);w.savedAt271=Date.now();recoveredPrimary3014=false;await saveAnnual3016(JSON.stringify(w),db,validExpansion4111);db.close();db=null;db=await open();
+ const primary=await readStandalone3013(db,validExpansion4111);if(!equalArchive3010(primary,w))throw Error('起動読戻し不一致');
+ const older=JSON.parse(JSON.stringify(w));older.savedAt271--;const bad=JSON.parse(JSON.stringify(w));bad.schedule[0][0][0]=w.teams.length;bad.savedAt271++;
+ const choose=(...a)=>bootChoices41125(...a,validExpansion4111)[0]?.world;
+ if(choose(primary,null,older,bad)!==primary||choose(null,null,older,bad)!==older||choose(bad,null,null,null)!==undefined)throw Error('起動候補選択異常');
+ if(valid(primary)||bootChoices41125(primary,null,null,null,valid).length)throw Error('通常起動制限異常');
+ if(valid(original)&&bootChoices41125(null,null,original,null,valid)[0]?.world!==original)throw Error('既存形式選択異常');
+ if(s!==original||JSON.stringify(s)!==raw||play4113!==trial||JSON.stringify(trial)!==traw)throw Error('元データ変化');
+ out.textContent=`通常起動準備互換試験正常\n${w.year}年 / 全${w.teams.length}球団 / ${w.day}試合日\n独立DB再接続・起動読込関数一致\n最新候補優先・旧候補退避・不正候補拒否正常\n過去${(w.history||[]).length}年度保持 / 通常起動制限維持\n元データ変更なし。実際の通常起動・Safari終了後復元・通常保存は未解禁。`;
+ }catch(e){out.textContent='互換試験停止：'+(e.name||'Error')+' / '+e.message;}finally{if(db)db.close();recoveredPrimary3014=rec;deltaStatus3015=status;main.inert=inert;busy41113=false;checkpointBusy4117=false;}
 }
