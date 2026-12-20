@@ -3559,4 +3559,17 @@ function userTab4124(i){
  const target=Math.max(0,window.scrollY+panel.getBoundingClientRect().top-inset);
  window.scrollTo({top:target,left:0,behavior:'instant'});
 }
+// 4.12.5: read-only checks; never simulate games or rebuild scout data.
+function auditUX4125(){
+ const out=$('uxAudit4125');if(!devMode41135||!s||!idle4113()||busy41113||checkpointBusy4117){out.textContent='開発版で進行・保存終了後に実行してください';return;}
+ const lines=[],raw=JSON.stringify(s);let failed=0;const check=(label,fn)=>{try{if(!fn())throw Error('不一致');lines.push(label+'：正常');}catch(e){failed++;lines.push(label+'：要確認 '+e.message);}};
+ check('年間試合数・日程',()=>s.schedule.length===seasonLength493(s.teams));
+ check('次回先発予定の表示先・対戦相手',()=>{const t=s.teams[s.club],pair=s.schedule[s.day]?.find(g=>g.includes(s.club));return !!$('nextStarter4120')&&!!t&&(!pair||!!s.teams[pair.find(i=>i!==s.club)]);});
+ check('投手登板順（記録・旧ログの試験）',()=>{const box=[{id:3,pos:'投'},{id:1,pos:'投'},{id:2,pos:'投'},{id:4,pos:'捕'}];const expected='1,2,3';return pitchRows4121(box,{pitchOrder4121:[[1,2,3]]},0).map(p=>p.id).join(',')===expected&&pitchRows4121(box,{logs:[{side:0,pid:1},{side:0,pid:2},{side:0,pid:1},{side:0,pid:3}]},0).map(p=>p.id).join(',')===expected;});
+ check('調査状況フィルター（試験データ）',()=>{const old=scoutStatus4123;try{const cases=[[{},null],[{},{done:false}],[{},{done:true}],[{mark:'★'},null]];return ['all','unstarted','active','done','unavailable'].every((k,i)=>{scoutStatus4123=k;return cases.every(([q,j],n)=>!!scoutStatusMatch4123(q,j)===(i===0||i===n+1));});}finally{scoutStatus4123=old;}});
+ check('調査一覧・スクロール維持処理',()=>!!$('scout430')&&typeof scoutViewPreserve4122==='function');
+ check('メインタブ6項目・操作先',()=>{const bs=[...document.querySelectorAll('#tabs button')],ps=document.querySelectorAll('main>section');return bs.length===6&&bs.every((b,i)=>b.getAttribute('onclick')==='userTab4124('+i+')'&&!!ps[i+1]);});
+ check('元データ変更なし',()=>JSON.stringify(s)===raw);
+ out.textContent=[failed?'操作性総合確認：要確認 '+failed+'項目':'操作性総合確認：内部検査正常',s.year+'年 / '+s.teams.length+'球団 / '+s.day+'試合日',...lines,'読取のみ・保存処理なし。実際のスクロール、先発一致、実保存・再起動は手動または既存診断で確認。'].join('\n');
+}
 start3013();
