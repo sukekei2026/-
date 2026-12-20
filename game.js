@@ -2474,4 +2474,23 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopWatch()
 window.addEventListener('pagehide',()=>{stopWatch();audioStop460();});
 const set465=audioSet460;audioSet460=function(k,v){set465(k,v);if(k.endsWith('Volume')&&Number(v)===0)audioStop460();};
 const view465=audioView460;audioView460=function(){view465();const el=$('audio460');if(el)el.insertAdjacentHTML('beforeend',`<p><label>実況速度 <input type="range" min="0.75" max="1.5" step="0.05" value="${audioRate465}" oninput="rateSet465(this.value)"> <span id="rateValue465">${audioRate465.toFixed(2)}倍</span></label></p><small>画面移動・バックグラウンド移行で観戦自動再生を停止します。</small>`);};
+// 4.7.0: read-only regular season balance diagnostics, calculated on demand.
+function balanceAggregate470(teams){
+ const b={},p={};let games=0,runs=0;const bat=[],pit=[];
+ for(const t of teams){games+=(+t.w||0)+(+t.l||0)+(+t.d||0);runs+=+t.rf||0;for(const q of t.players||[]){const a=q.pos==='投'?p:b;(q.pos==='投'?pit:bat).push(q);for(const k of statKeys)a[k]=(a[k]||0)+(+q[k]||0);}}
+ return {b,p,games,runs,bat,pit};
+}
+function balanceView470(){const el=$('balance470');if(!el||!s)return;
+ const years=[...s.history.filter(y=>y.year!==s.year),{year:s.year,teams:s.marketSnapshot||s.teams,days:s.day}].sort((a,b)=>b.year-a.year);
+ const yr=+$('balanceYear470')?.value||s.year,lg=$('balanceLeague470')?.value||'all',y=years.find(q=>q.year===yr)||years[0];
+ const teams=lg==='all'?y.teams:y.teams.filter((t,i)=>Math.floor(i/leagueConfig.teamsPerLeague)===+lg),a=balanceAggregate470(teams),{b,p,games}=a;
+ const f=(n,d,k=2)=>d?(n/d).toFixed(k):'—',n=v=>Number(v)||0;
+ const row=(name,val)=>`<tr><td>${name}</td><td>${val}</td></tr>`,table=rows=>'<div class="scroll"><table><tr><th>項目</th><th>実測値</th></tr>'+rows.map(r=>row(...r)).join('')+'</table></div>';
+ const stats=[['球団試合数（両球団を別計上）',games],['平均打率',f(n(b.h),n(b.ab),3)],['出塁率',f(n(b.h)+n(b.bb)+n(b.hbp),n(b.ab)+n(b.bb)+n(b.hbp)+n(b.sf),3)],['長打率',f(n(b.tb),n(b.ab),3)],['防御率',f(n(p.er)*27,n(p.outs))],['1球団1試合平均得点',f(a.runs,games)],['平均安打',f(n(b.h),games)],['平均本塁打',f(n(b.hr),games)],['平均四死球',f(n(b.bb)+n(b.hbp),games)],['平均三振',f(n(b.k),games)],['平均盗塁',f(n(b.sb),games)],['盗塁成功率',f(n(b.sb)*100,n(b.sb)+n(b.cs),1)+'%'],['平均失策',f(n(b.e)+n(p.e),games)],['完投数',n(p.cg275)],['完封数',n(p.sho275)],['1球団1試合平均登板人数',f(n(p.g),games)]];
+ const days=y.days??143,qualifiedBat=a.bat.filter(q=>q.pa>=Math.ceil(days*3.1)&&q.pa>0),qualifiedPit=a.pit.filter(q=>q.outs>=days*3&&q.outs>0);
+ const dist=(arr,key,bounds)=>bounds.map(([label,lo,hi])=>[label,arr.filter(q=>{const v=metricValue(q,key);return v!==null&&v>=lo&&v<hi;}).length]);
+ const hist=years.map(z=>{const t=lg==='all'?z.teams:z.teams.filter((_,i)=>Math.floor(i/leagueConfig.teamsPerLeague)===+lg),x=balanceAggregate470(t);return `<tr><td>${z.year}${(z.days??143)<143?'途中':''}</td><td>${f(n(x.b.h),n(x.b.ab),3)}</td><td>${f(n(x.p.er)*27,n(x.p.outs))}</td><td>${f(x.runs,x.games)}</td><td>${f(n(x.b.hr),x.games)}</td></tr>`;}).join('');
+ el.innerHTML=`<p>一軍レギュラーシーズンの保存成績を集計。試合計算・セーブは変更しません。</p><select id="balanceYear470" onchange="balanceView470()">${years.map(z=>`<option value="${z.year}" ${z===y?'selected':''}>${z.year}年</option>`).join('')}</select> <select id="balanceLeague470" onchange="balanceView470()"><option value="all">全球団</option>${leagueIndices().map(i=>`<option value="${i}" ${lg===String(i)?'selected':''}>リーグ${i+1}</option>`).join('')}</select><button onclick="balanceView470()">再集計</button><p>${days}/143日・${teams.length}球団</p>${table(stats)}<h3>規定打席到達者の打率分布（${qualifiedBat.length}人・所属別）</h3>${table(dist(qualifiedBat,'avg',[['.250未満',0,.25],['.250〜.299',.25,.3],['.300〜.349',.3,.35],['.350以上',.35,Infinity]]))}<h3>規定投球回到達者の防御率分布（${qualifiedPit.length}人・所属別）</h3>${table(dist(qualifiedPit,'era',[['2.00未満',0,2],['2点台',2,3],['3点台',3,4],['4.00以上',4,Infinity]]))}<h3>年度別推移</h3><div class="scroll"><table><tr><th>年度</th><th>打率</th><th>防御率</th><th>平均得点</th><th>平均HR</th></tr>${hist}</table></div><small>移籍選手の分布は所属別記録。古い保存データにない項目は0として集計される場合があります。</small>`;
+}
+
 start3013();
