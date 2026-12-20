@@ -3034,4 +3034,28 @@ async function auditAuto41111(){const out=$('autoAudit41111');if(auditBusy41111)
  let fired=false;const token=setTimeout(()=>{fired=true;},30);clearTimeout(token);await new Promise(resolve=>setTimeout(resolve,60));if(fired)throw Error('停止異常');lines.push('タイマー取消正常');check();if(!validExpansion4111(w))throw Error('進行後形式異常');
  out.textContent='通常観戦・非同期進行互換試験正常\n'+lines.join('\n')+'\n元データ変更なし。通常オート制御・観戦画面操作・通常保存は未検証。';
  }catch(e){out.textContent='互換試験停止：'+e.message;}finally{auditBusy41111=false;}}
+// 4.11.12: exercise actual watch controls and auto start/stop on a detached world.
+function auditControls41112(){const out=$('controlsAudit41112');try{
+ if(!idle4113()||timer4113!==null||checkpointBusy4117||auditBusy41111||!play4113||replay||saveFailed291||deferredRender2920)throw Error('試験データを復元し進行を停止してください');
+ const original=s,raw=JSON.stringify(s),trial=play4113,trialRaw=JSON.stringify(trial),w=JSON.parse(trialRaw),lines=[];
+ if(w.schedule.length-w.day<3)throw Error('残り3試合日以上必要');
+ const oldRender=render,oldSave=save,oldTab=currentTab,oldResults=$('results').innerHTML,oldClass=document.body.className,oldPrefs={...audioPrefs460},oldMode=voiceMode461,oldVisual=lastVisual247,oldError=autoError156,oldAutoMode=mode222;
+ const controls=[...document.querySelectorAll('main>section:first-of-type button, #club,#restore,#tabs button')].map(e=>[e,e.disabled]);
+ let saves=0;
+ try{render=()=>{};save=()=>{saves++;};Object.assign(audioPrefs460,{voice:false,effects:false,crowd:false});
+ withTrial4113(w,()=>{farm245();ensureExtra();ensureGrowth();sync221();w.clubLocked=true;
+ if(w.day===0)regularDay41110();const day=w.day;
+ watchStart();if(!live||currentTab!==1||!$('results').querySelector('.score'))throw Error('観戦画面開始異常');
+ const button=(label)=>{const b=[...$('results').querySelectorAll('button')].find(x=>x.textContent.trim()===label);if(!b)throw Error('観戦ボタンなし：'+label);return b;};
+ button('次のプレー').click();if(!live)throw Error('観戦送り異常');
+ button('高速').click();if(timer===null)throw Error('観戦タイマー開始異常');button('一時停止').click();if(timer!==null)throw Error('観戦タイマー停止異常');
+ button('結果へ').click();if(live||w.day!==day+1||w.last.length!==w.teams.length/2||w.teams.some(t=>t.w+t.l+t.d!==w.day))throw Error('観戦終了集計異常');
+ lines.push('通常観戦：開始・次のプレー・高速・一時停止・結果へ正常');
+ mode222='season';start156();if(auto156===null||$('stopDock351').hidden)throw Error('通常オート開始異常');$('stopButton351').click();if(auto156!==null||!$('stopDock351').hidden)throw Error('通常オート停止異常');
+ lines.push('通常オート：開始・停止ボタン正常（即時停止）');
+ if(!validExpansion4111(w)||saves<1)throw Error('保存呼出または形式異常');});
+ }finally{stopWatch();if(auto156!==null)stop156();live=null;replay=null;render=oldRender;save=oldSave;Object.assign(audioPrefs460,oldPrefs);voiceMode461=oldMode;lastVisual247=oldVisual;autoError156=oldError;mode222=oldAutoMode;tab(oldTab);$('results').innerHTML=oldResults;document.body.className=oldClass;for(const [e,d] of controls)e.disabled=d;}
+ if(s!==original||JSON.stringify(s)!==raw||play4113!==trial||JSON.stringify(trial)!==trialRaw)throw Error('元データ変化');
+ out.textContent='通常オート・観戦操作互換試験正常\n'+lines.join('\n')+'\n保存呼出確認（書込なし）。元データ変更なし。\n通常オートの実時間連続進行・通常保存・音声は未検証。';
+ }catch(e){out.textContent='互換試験停止：'+e.message;}}
 start3013();
