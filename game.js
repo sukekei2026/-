@@ -2705,4 +2705,24 @@ function postseasonAudit495(w){
 }
 const init495=init;
 init=function(){init495();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='ポストシーズン・地区制診断';out.style.whiteSpace='pre-wrap';b.onclick=()=>{try{out.textContent=postseasonAudit495(s);}catch(e){out.textContent='診断失敗：'+e.message;}};d.append(b,out);};
+// 4.9.6: non-committing expansion migration rehearsal; stable existing indices.
+function expansionMigration496(w,target){
+ const before=JSON.stringify(w), copy=JSON.parse(before), year=copy.year+1;
+ const oldCount=copy.teams.length, historical=JSON.stringify(copy.history||[]);
+ const reserved=new Set([...copy.teams.flatMap(t=>t.players||[]),...(copy.retired||[]),...(copy.history||[]).flatMap(y=>(y.teams||[]).flatMap(t=>t?.players||[]))].map(p=>p.id));
+ let next=Math.max(0,Number(copy.nextId)||0);for(const id of reserved)if(Number.isFinite(id))next=Math.max(next,id+1);
+ const added=expansionPlan492({...copy,nextId:next},target);
+ for(const t of added){t.foundedYear=year;for(const p of t.players){if(reserved.has(p.id))throw Error('過去選手ID重複');reserved.add(p.id);next=Math.max(next,p.id+1);}}
+ const teams=[...copy.teams,...added], cfg=expansionConfig490(target/2), rounds=schedule491(cfg);auditSchedule490(cfg,rounds);
+ const order=[0,1].flatMap(l=>teams.map((t,i)=>i).filter(i=>teamLeague493(teams[i],i)===l));
+ if(order.length!==target||new Set(order).size!==target)throw Error('球団対応不一致');
+ const mapped=rounds.map(r=>r.map(([a,b])=>[order[a],order[b]]));
+ for(const r of mapped)if(new Set(r.flat()).size!==target)throw Error('日程対応不一致');
+ const plan={year,target,teams,nextId:next,schedule:mapped,history:copy.history,club:copy.club};
+ const restored=JSON.parse(JSON.stringify(plan));
+ if(JSON.stringify(restored.teams.slice(0,oldCount))!==JSON.stringify(w.teams)||JSON.stringify(restored.history||[])!==historical||restored.club!==w.club||JSON.stringify(w)!==before)throw Error('既存データ不一致');
+ return {year,target,added:added.length,players:added.length*60,days:mapped.length,history:(copy.history||[]).length};
+}
+const init496=init;
+init=function(){init496();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='球団拡張・既存セーブ移行診断';out.style.whiteSpace='pre-wrap';b.onclick=()=>{try{out.textContent=[16,20,24].map(n=>{const r=expansionMigration496(s,n);return `${r.year}年 / ${n}球団案：新規${r.added}球団・${r.players}人 / 年間${r.days}試合日\n既存球団・選手・過去${r.history}年度・操作球団 一致 / 日程対応正常`;}).join('\n\n')+'\n仮移行・JSON往復のみ。実際の保存・年度更新・球団追加は行いません。';}catch(e){out.textContent='診断失敗：'+e.message;}};d.append(b,out);};
 start3013();
