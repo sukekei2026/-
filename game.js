@@ -2877,4 +2877,16 @@ async function trial4107(w,n){
  }if(s!==w||JSON.stringify(w)!==before)throw Error('元データ変化');return `${n}球団・2年連続仮試験正常\n`+lines.join('\n')+'\n元データ一致。新球団能力補正は暫定。通常オフ・端末保存は対象外。';
 }
 const init4107=init;init=function(){init4107();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;for(const n of [16,20,24]){const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent=n+'球団・2年連続仮試験';out.style.whiteSpace='pre-wrap';out.style.overflowWrap='anywhere';b.onclick=async()=>{if(live||auto156!==null||saveBusy291||saveJob291)return;b.disabled=true;out.textContent='試験中…';try{out.textContent=await trial4107(s,n);}catch(e){out.textContent='試験失敗：'+e.message;}finally{b.disabled=false;}};d.append(b,out);}};
+
+// 4.11.0: read-only expansion preview in the regular settings, not a live migration.
+function preview4110(w,target){
+ const before=JSON.stringify(w), added=expansionPlan492(w,target), teams=[...w.teams,...added], cfg=expansionConfig490(target/2), rounds=schedule491(cfg);
+ auditSchedule490(cfg,rounds);const order=[0,1].flatMap(l=>teams.map((t,i)=>i).filter(i=>teamLeague493(teams[i],i)===l));
+ if(order.length!==target||new Set(order).size!==target)throw Error('球団対応異常');
+ const mapped=rounds.map(r=>r.map(([a,b])=>[order[a],order[b]]));
+ const counts=teams.map(()=>[0,0,0]);for(const r of mapped){if(new Set(r.flat()).size!==target)throw Error('日程重複');for(const [a,b] of r){counts[a][0]++;counts[b][1]++;if(teamLeague493(teams[a],a)!==teamLeague493(teams[b],b)){counts[a][2]++;counts[b][2]++;}}}
+ if(counts.some(c=>c[0]+c[1]!==cfg.seasonGames||c[2]!==cfg.interleagueGamesPerOpponent*target/2)||JSON.stringify(w)!==before)throw Error('日程・元データ不一致');
+ return {teams,counts,cfg,order,mapped,year:w.year+1,club:w.club};
+}
+function showPreview4110(){const out=$('previewResult4110');if(!out)return;try{if(live||auto156!==null||saveBusy291||saveJob291)throw Error('進行・保存終了後に実行してください');const n=Number($('previewSize4110').value),r=preview4110(s,n);out.replaceChildren();const add=(tag,text,parent=out)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;};add('h3',`${r.year}年 拡張プレビュー：${n}球団`);add('p',`年間${r.cfg.seasonGames}試合 / 全${r.mapped.length*n/2}試合 / 新規${n-12}球団・${(n-12)*60}人`);for(const l of [0,1]){add('h4',l?'西リーグ':'東リーグ');const wrap=add('div','');wrap.className='scroll';const table=add('table','',wrap);const head=add('tr','',table);for(const h of ['球団','区分','所属','主催','遠征','交流戦'])add('th',h,head);for(const i of r.order.filter(i=>teamLeague493(r.teams[i],i)===l)){const t=r.teams[i],tr=add('tr','',table);for(const v of [t.name,i===r.club?'操作球団':i>=12?'新規':'既存',t.players.length,...r.counts[i]])add('td',String(v),tr);}}add('h4','開幕試合日（仮）');for(const [h,a] of r.mapped[0])add('div',`${r.teams[h].name} vs ${r.teams[a].name}`);add('p','日程・元データ一致。閲覧専用：球団追加・保存・試合進行は行いません。');}catch(e){out.textContent='プレビュー失敗：'+e.message;}}
 start3013();
