@@ -1,5 +1,5 @@
 // Storage primitives: legacy database keys and compression format preserved.
-function open271(){return openNamed41126(expandedBoot41126?'baseball-pennant-expanded41126':'baseball-pennant-save');}
+function open271(){return openNamed41126(expandedBoot41126?expandedDB41128():'baseball-pennant-save');}
 function openNamed41126(name){return new Promise((resolve,reject)=>{let r=indexedDB.open(name,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('world'))r.result.createObjectStore('world');};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('blocked'));});}
 function read271(){return new Promise((resolve,reject)=>{let r=db271.transaction('world','readonly').objectStore('world').get('current');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
 function write271(raw){return new Promise((resolve,reject)=>{let t=db271.transaction('world','readwrite');t.objectStore('world').put(raw,'current');t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);});}
