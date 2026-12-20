@@ -2639,4 +2639,20 @@ const init490=init;
 init=function(){init490();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='球団拡張基盤診断';out.style.whiteSpace='pre-wrap';b.onclick=()=>{try{out.textContent=[6,8,10,12].map(n=>{const a=auditSchedule490(expansionConfig490(n));return `${a.clubs}球団：${a.days}試合日 / 全${a.games}試合 / 日程正常`;}).join('\n')+'\n現在の球団・セーブは変更しません。';}catch(e){out.textContent='診断失敗：'+e.message;}};d.append(b,out);};
 const init491=init;
 init=function(){init491();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='可変日程・交流戦診断';out.style.whiteSpace='pre-wrap';b.onclick=()=>{try{out.textContent=[6,8,10,12].map(n=>{const c=expansionConfig490(n),r=schedule491(c),a=auditSchedule490(c,r),v=interSchedule491(r,c),h=homeAudit491(r,a.clubs);return `${a.clubs}球団：年間${a.days} / リーグ内${a.days-v.days} / 交流戦${v.days}試合日（全${v.games}試合）\nホーム${h.min}～${h.max}試合 / 最大ホーム・ビジター差${h.gap}`;}).join('\n')+'\n拡張用の暫定日程。現在のセーブは変更しません。';}catch(e){out.textContent='診断失敗：'+e.message;}};d.append(b,out);};
+// 4.9.2: isolated expansion roster planning; never modifies the active world.
+const expansionCandidates492=[['北雪ブレイズ','旭川',0],['仙央イーグルス','仙台',0],['瀬戸内マリナーズ','高松',1],['南島サンズ','那覇',1],['越後スノーズ','新潟',0],['信州アルプス','長野',0],['肥後バイソンズ','熊本',1],['長崎ウェーブス','長崎',1],['常陸スパークス','水戸',0],['上州サンダーズ','前橋',0],['紀州パイレーツ','和歌山',1],['薩摩ボルツ','鹿児島',1]];
+function expansionPlan492(w,target){
+ if(![16,20,24].includes(target)||w.teams.length!==12)throw Error('12球団からの拡張診断専用');
+ const used=new Set(w.teams.flatMap(t=>t.players.map(p=>p.id)));let next=Math.max(w.nextId||0,...used)+1;
+ const positions=['捕','一','二','三','遊','左','中','右','外'];
+ const teams=expansionCandidates492.slice(0,target-12).map(([name,city,league],j)=>{
+  const players=Array.from({length:60},(_,i)=>{const pos=i<36?positions[i%9]:'投',a=Array.from({length:pos==='投'?7:8},()=>ability(-5));return {id:next++,name:surn[rand(surn.length)]+' '+given[rand(given.length)],age:18+rand(17),pos,a,est:a.slice(),farm:i<36?i>=18:i>=49,salary:Math.max(500,Math.round((500+rand(1200))/50)*50),contract:1,service:0,...Object.fromEntries(statKeys.map(k=>[k,0]))};});
+  const t={name,city,league,players,w:0,l:0,d:0,rf:0,ra:0,farmReady:true,econ:{cash:250000,pop:40,coach:50,scout:50,facility:1,auto:true,year:w.year+1,income:0,cost:0,attendance:0,home:0,history:[],startDay:0},stadium440:{name:city+'球場',wing:98,center:122,fence:4,capacity:30000}};
+  t.staff16={auto:true,history:[],manager:staff16(t,'監督',50),coach:staff16(t,'コーチ',50),scout:staff16(t,'スカウト',50)};return t;
+ });
+ for(const t of teams){if(t.players.length!==60||t.players.filter(p=>!p.farm).length!==31||positions.some(pos=>!t.players.some(p=>p.pos===pos&&!p.farm))||t.players.filter(p=>p.pos==='投'&&!p.farm).length!==13)throw Error('編成不一致');for(const p of t.players){if(used.has(p.id))throw Error('選手ID重複');used.add(p.id);}}
+ if(teams.filter(t=>t.league===0).length!==teams.filter(t=>t.league===1).length)throw Error('リーグ球団数不一致');return teams;
+}
+const init492=init;
+init=function(){init492();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='新規球団・選手編成診断';out.style.whiteSpace='pre-wrap';b.onclick=()=>{try{out.textContent=[16,20,24].map(n=>{const ts=expansionPlan492(s,n);return `${n}球団案：新規${ts.length}球団 / 選手${ts.length*60}人 / ID・編成正常\n`+ts.map(t=>`${t.league===0?'東':'西'} ${t.name}（${t.city}） 一軍31 / 二軍29`).join('\n');}).join('\n\n')+'\n仮編成のみ。現在のセーブは変更しません。';}catch(e){out.textContent='診断失敗：'+e.message;}};d.append(b,out);};
 start3013();
