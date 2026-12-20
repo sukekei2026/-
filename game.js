@@ -1996,8 +1996,8 @@ const records354=renderRecords;renderRecords=function(){records354();if($('clubP
 // v360: historical club records, calculated only when requested.
 function clubHistory360(world){
  const years=new Map((world.history||[]).map(y=>[Number(y.year),y]));
- if(world.day>=143&&!years.has(world.year))years.set(world.year,{year:world.year,teams:world.marketSnapshot||world.teams});
- const rows=[];for(const [year,y] of [...years].sort((a,b)=>a[0]-b[0])){if((y.days??143)<143)continue;const groups=new Map();for(const [id,t] of (y.teams||[]).entries()){if(!t||!(t.w+t.l+t.d>=143))continue;const r={id,year,name:t.name,w:t.w,l:t.l,d:t.d||0,rf:t.rf,ra:t.ra,hr:Array.isArray(t.players)?t.players.reduce((a,p)=>a+(Number(p.hr)||0),0):null,pct:pct(t)};const l=leagueOf(id);if(!groups.has(l))groups.set(l,[]);groups.get(l).push(r);}for(const g of groups.values()){g.sort((a,b)=>b.pct-a.pct||b.w-a.w||a.id-b.id);g.forEach((r,i)=>{r.rank=i+1;r.last=i===g.length-1&&g.length===leagueConfig.teamsPerLeague;r.complete=g.length===leagueConfig.teamsPerLeague;rows.push(r);});}}
+ if(world.day>=seasonLength493(world.teams)&&!years.has(world.year))years.set(world.year,{year:world.year,teams:world.marketSnapshot||world.teams});
+ const rows=[];for(const [year,y] of [...years].sort((a,b)=>a[0]-b[0])){const limit=seasonLength493(y.teams);if((y.days??limit)<limit)continue;const groups=new Map();for(const [id,t] of (y.teams||[]).entries()){if(!t||!(t.w+t.l+(t.d||0)>=limit))continue;const r={id,year,name:t.name,w:t.w,l:t.l,d:t.d||0,rf:t.rf,ra:t.ra,hr:Array.isArray(t.players)?t.players.reduce((a,p)=>a+(Number(p.hr)||0),0):null,pct:pct(t)};const l=teamLeague493(t,id);if(!groups.has(l))groups.set(l,[]);groups.get(l).push(r);}for(const g of groups.values()){g.sort((a,b)=>b.pct-a.pct||b.w-a.w||a.id-b.id);g.forEach((r,i)=>{r.rank=i+1;r.last=i===g.length-1&&g.length===y.teams.filter((t,i)=>teamLeague493(t,i)===teamLeague493(y.teams[r.id],r.id)).length;r.complete=g.length===y.teams.filter((t,i)=>teamLeague493(t,i)===teamLeague493(y.teams[r.id],r.id)).length;rows.push(r);});}}
  const teams=world.teams.map((t,id)=>({id,name:t.name,w:0,l:0,d:0,years:0,titles:0,best:0,worst:0,streak:0,lastStreak:0,pct:0}));for(const t of teams){let prev=null,a=0,b=0;for(const r of rows.filter(r=>r.id===t.id)){t.w+=r.w;t.l+=r.l;t.d+=r.d;t.years++;if(r.complete){t.best=t.best?Math.min(t.best,r.rank):r.rank;t.worst=Math.max(t.worst,r.rank);if(r.rank===1)t.titles++;}a=r.complete&&r.rank===1?(prev===r.year-1?a+1:1):0;b=r.last?(prev===r.year-1?b+1:1):0;t.streak=Math.max(t.streak,a);t.lastStreak=Math.max(t.lastStreak,b);prev=r.year;}t.pct=pct(t);}return {rows,teams};}
 let clubChoice360=null,clubMetric360='w';
 function clubView360(){const host=$('clubHistory360');if(!host||!s)return;const {rows,teams}=clubHistory360(s),id=clubChoice360??s.club,e=escape252,fmt=v=>v==null?'—':v,rate360=r=>r.w+r.l?r.pct.toFixed(3):'—',table=(heads,rs)=>'<div class="scroll"><table><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rs.map(r=>'<tr class="'+(r.id===s.club?'own':'')+'">'+r.cells.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table></div>',metrics=[['w','最多勝'],['pct','最高勝率'],['rf','最多得点'],['hr','最多本塁打'],['ra','最少失点']];const ranked=rows.filter(r=>Number.isFinite(r[clubMetric360])).sort((a,b)=>clubMetric360==='ra'?a.ra-b.ra:b[clubMetric360]-a[clubMetric360]);host.innerHTML='<p><small>終了済みレギュラーシーズンのみ。順位は保存済み勝率・勝数順で再計算。同率同勝数は球団ID順。旧年度の欠損は対象外。</small></p><h3>球団通算成績</h3>'+table(['球団','年度数','勝','敗','分','勝率','優勝','最多連覇','連続最下位','最高順位','最低順位'],teams.slice().sort((a,b)=>b.w-a.w).map(t=>({id:t.id,cells:[e(t.name),t.years,t.w,t.l,t.d,rate360(t),t.titles,t.streak,t.lastStreak,t.best||'—',t.worst||'—']})))+'<h3>単年歴代記録</h3><select onchange="clubMetric360=this.value;clubView360()">'+metrics.map(([k,n])=>`<option value="${k}" ${k===clubMetric360?'selected':''}>${n}</option>`).join('')+'</select>'+table(['順位','年度','球団','記録'],ranked.slice(0,30).map((r,i)=>({id:r.id,cells:[i===0?'<span style="color:#d4af37;font-weight:bold">1</span>':i+1,r.year,e(r.name),clubMetric360==='pct'?rate360(r):fmt(r[clubMetric360])]})))+'<h3>球団別年度成績</h3><select onchange="clubChoice360=Number(this.value);clubView360()">'+teams.map(t=>`<option value="${t.id}" ${t.id===id?'selected':''}>${e(t.name)}</option>`).join('')+'</select>'+table(['年度','順位','勝','敗','分','勝率','得点','失点','HR'],rows.filter(r=>r.id===id).reverse().map(r=>({id:r.id,cells:[r.year,r.complete?(r.rank===1?'<span style="color:#d4af37;font-weight:bold">優勝</span>':r.rank):'—',r.w,r.l,r.d,rate360(r),fmt(r.rf),fmt(r.ra),fmt(r.hr)]})));}
@@ -2655,4 +2655,25 @@ function expansionPlan492(w,target){
 }
 const init492=init;
 init=function(){init492();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='新規球団・選手編成診断';out.style.whiteSpace='pre-wrap';b.onclick=()=>{try{out.textContent=[16,20,24].map(n=>{const ts=expansionPlan492(s,n);return `${n}球団案：新規${ts.length}球団 / 選手${ts.length*60}人 / ID・編成正常\n`+ts.map(t=>`${t.league===0?'東':'西'} ${t.name}（${t.city}） 一軍31 / 二軍29`).join('\n');}).join('\n\n')+'\n仮編成のみ。現在のセーブは変更しません。';}catch(e){out.textContent='診断失敗：'+e.message;}};d.append(b,out);};
+// 4.9.3: season-specific league membership and read-only record audit.
+function teamLeague493(t,i){return Number.isInteger(t?.league)?t.league:leagueOf(i);}
+function seasonLength493(teams){return [12,16,20,24].includes(teams?.length)?expansionConfig490(teams.length/2).seasonGames:143;}
+function recordAudit493(w,target){
+ const added=expansionPlan492(w,target),teams=[...w.teams,...added];
+ const groups=leagueIndices().map(l=>teams.map((t,id)=>({t,id})).filter(x=>teamLeague493(x.t,x.id)===l));
+ if(groups.some(g=>g.length!==target/2))throw Error('順位表球団数不一致');
+ const cfg=expansionConfig490(target/2), rounds=schedule491(cfg), ordered=groups.flat();
+ const matrix=Array.from({length:target},()=>Array(target).fill(0));
+ for(const round of rounds)for(const [a,b] of round){matrix[a][b]++;matrix[b][a]++;}
+ if(matrix.some(row=>row.reduce((a,b)=>a+b,0)!==cfg.seasonGames))throw Error('対戦表不一致');
+ const ids=new Set(ordered.flatMap(x=>x.t.players.map(p=>p.id)));
+ if(ids.size!==teams.reduce((n,t)=>n+t.players.length,0))throw Error('選手ID重複');
+ const old=clubHistory360(w), after=clubHistory360({...w,teams,day:0});
+ const historical=clubHistory360({...w,day:0});
+ if(JSON.stringify(historical.rows)!==JSON.stringify(after.rows))throw Error('過去順位不一致');
+ const titles=groups.map(g=>g.flatMap(x=>x.t.players).filter(p=>p.pos!=='投').length);
+ return `${target}球団：順位表 東${groups[0].length} / 西${groups[1].length}、対戦表 ${target}×${target} 正常\n野手集計対象 東${titles[0]} / 西${titles[1]}人、過去年度順位 ${historical.rows.length}件 一致`;
+}
+const init493=init;
+init=function(){init493();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='拡張順位・歴代記録診断';out.style.whiteSpace='pre-wrap';b.onclick=()=>{try{out.textContent=[16,20,24].map(n=>recordAudit493(s,n)).join('\n\n')+'\n仮編成診断のみ。現在のセーブは変更しません。';}catch(e){out.textContent='診断失敗：'+e.message;}};d.append(b,out);};
 start3013();
