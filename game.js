@@ -2199,7 +2199,7 @@ function refreshContract411(){if(!s||s.day!==143||s.offStage!==2)return;const el
 function pitchList412(p){const entries=Object.entries(p.extra?.pitches||{}).filter(([k,v])=>v>0);return `<div class="pitch412">${entries.length?entries.map(([k,v])=>escape252(k===original237?(p.originalName237||k):k)+' '+rankBadge(v)).join(' / '):'所持球種なし'}</div>`;}
 let rosterSort412='default',rosterPos412='all',rosterSearch412='',lastKind412=null;
 const rosterBase412=renderPlayers;
-renderPlayers=function(){const kind=$('kind').value;if(lastKind412!==null&&lastKind412!==kind){rosterPos412='all';const sel=document.querySelector('.roster412 select[aria-label=守備位置]');if(sel)sel.value='all';}lastKind412=kind;rosterBase412();const el=$('players'),table=el?.querySelector('table'),t=s.teams[+$('viewClub').value];if(!table||!t)return;const byId=new Map(t.players.map(p=>[p.id,p]));const rows=[...table.rows].slice(1).map(r=>({r,p:byId.get(+r.querySelector('button')?.getAttribute('onclick')?.match(/\d+/)?.[0])})).filter(x=>x.p);const cmp={young:(a,b)=>a.age-b.age,old:(a,b)=>b.age-a.age,pos:(a,b)=>a.pos.localeCompare(b.pos,'ja'),salary:(a,b)=>b.salary-a.salary,games:(a,b)=>(b.g||0)-(a.g||0)}[rosterSort412];if(cmp)rows.sort((a,b)=>cmp(a.p,b.p));for(const {r,p} of rows){r.hidden=(rosterPos412!=='all'&&p.pos!==rosterPos412)||!p.name.includes(rosterSearch412);r.parentNode.append(r);const n=r.querySelector('button');if(n)paint273(n,p);if(t===s.teams[s.club]&&p.pos==='投'&&playerView231==='ability'){const c=r.cells[9];if(c)c.insertAdjacentHTML('beforeend',pitchList412(p));}}const count=$('rosterCount412');if(count)count.textContent=rows.filter(x=>!x.r.hidden).length+' / '+rows.length+'人';};
+renderPlayers=function(){const kind=$('kind').value;if(lastKind412!==null&&lastKind412!==kind){rosterPos412='all';const sel=document.querySelector('.roster412 select[aria-label=守備位置]');if(sel)sel.value='all';}lastKind412=kind;rosterBase412();const el=$('players'),table=el?.querySelector('table'),t=s.teams[+$('viewClub').value];if(!table||!t)return;const byId=new Map(t.players.map(p=>[p.id,p]));const rows=[...table.rows].slice(1).map(r=>({r,p:byId.get(+r.querySelector('button')?.getAttribute('onclick')?.match(/\d+/)?.[0])})).filter(x=>x.p);const cmp={young:(a,b)=>a.age-b.age,old:(a,b)=>b.age-a.age,pos:(a,b)=>a.pos.localeCompare(b.pos,'ja'),salary:(a,b)=>b.salary-a.salary,games:(a,b)=>(b.g||0)-(a.g||0)}[rosterSort412];if(cmp)rows.sort((a,b)=>cmp(a.p,b.p));for(const {r,p} of rows){r.hidden=(rosterPos412!=='all'&&p.pos!==rosterPos412)||!p.name.includes(rosterSearch412);if(cmp)r.parentNode.append(r);const n=r.querySelector('button');if(n)paint273(n,p);if(t===s.teams[s.club]&&p.pos==='投'&&playerView231==='ability'){const c=r.cells[9];if(c)c.insertAdjacentHTML('beforeend',pitchList412(p));}}const count=$('rosterCount412');if(count)count.textContent=rows.filter(x=>!x.r.hidden).length+' / '+rows.length+'人';};
 
 
 // 4.2.0: seasonal camp planning, independent of existing training calculations.
@@ -2557,4 +2557,29 @@ recordData350=function(w,kind,period){return cachedRecords483(w,null,kind,period
 clubData354=function(w,club,kind,period){return cachedRecords483(w,club,kind,period);};
 const init483=init;
 init=function(){init483();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='歴代記録集計診断';b.onclick=()=>{out.textContent=`過去集計：計算 ${recordPerf483.misses}回 / 再利用 ${recordPerf483.hits}回 / 保持 ${recordsCache483?.entries.size||0}件`;};d.append(b,out);};
+// 4.8.4: defer view-only rendering until its section is visible.
+const drawPerf484={skipped:0,drawn:0,opened:0};
+let drawing484=0;
+const pendingViews484=new Set();
+function hiddenView484(id){const el=$(id),section=el?.closest('main>section');return !!section?.hidden;}
+function deferView484(id,base){return function(...args){
+ if(drawing484&&hiddenView484(id)){pendingViews484.add(id);drawPerf484.skipped++;return;}
+ const result=base.apply(this,args);pendingViews484.delete(id);drawPerf484.drawn++;return result;
+};}
+renderPlayers=deferView484('players',renderPlayers);
+csView330=deferView484('cs330',csView330);
+const renderBase484=render;
+render=function(){drawing484++;try{return renderBase484();}finally{drawing484--;}};
+const tabBase484=tab;
+tab=function(i){const result=tabBase484(i);if(!s)return result;
+ for(const [id,draw] of [['players',renderPlayers],['cs330',csView330]]){
+  if(!pendingViews484.has(id)||hiddenView484(id))continue;
+  draw();const root=$(id);if(root){paintAll2931(root);colors2932(root);paintNames2934(root);}drawPerf484.opened++;
+ }return result;
+};
+const init484=init;
+init=function(){init484();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;
+ const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='画面描画診断';b.onclick=()=>{out.textContent=`非表示描画省略：${drawPerf484.skipped}回\n描画実行：${drawPerf484.drawn}回\n画面切替時の更新：${drawPerf484.opened}回`;};d.append(b,out);
+ const reset=[...d.querySelectorAll('button')].find(x=>x.textContent==='計測をリセット');reset?.addEventListener('click',()=>{for(const k of Object.keys(drawPerf484))drawPerf484[k]=0;out.textContent='';});
+};
 start3013();
