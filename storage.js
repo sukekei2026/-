@@ -24,12 +24,15 @@ async function writeStorage307(raw){let value=await encode298(raw);return new Pr
 async function readStorage307(){let found=false;for(let key of ['current','previous']){let value=await new Promise((resolve,reject)=>{let r=db271.transaction('world','readonly').objectStore('world').get(key);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});if(value==null)continue;found=true;try{let raw=await decode298(value);if(valid(JSON.parse(raw)))return raw;}catch(e){}}return found?'UNREADABLE_SAVE':null;}
 function exportStorage307(){
  if(live||auto156!==null){alert('試合観戦・オート進行を停止してからバックアップしてください。');return;}
- try{const blob=new Blob([JSON.stringify(s)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`baseball-${s.year}-${s.day}-${Date.now()}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}catch(e){alert('バックアップ作成に失敗しました。');}
+ try{const blob=backupBlob41123(s),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`baseball-${s.year}-${s.day}-${Date.now()}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}catch(e){alert('バックアップ作成に失敗しました。');}
 }
 async function restoreStorage307(input){
  const file=input.files?.[0];input.value='';if(!file)return;if(live||auto156!==null){alert('進行を停止してから復元してください。');return;}
- try{const x=JSON.parse(await file.text());if(!valid(x)||!Number.isInteger(x.year)||!Number.isInteger(x.club)||x.club<0||x.club>=x.teams.length||x.teams.some(t=>t.players.some(p=>!p||!Array.isArray(p.a)||!Number.isFinite(p.id))))throw Error('invalid');
+ try{const x=await parseBackup41123(file,valid);
  if(!confirm(`${x.year}年・${x.day}試合日のデータで上書きしますか？ 先に現在のバックアップを保存してください。`))return;
  if(live||auto156!==null)return;blocked271=false;s=x;s.clubLocked??=true;draftCache2955=null;$('viewClub').value=s.club;save();render();
  }catch(e){alert('復元できません。対応するJSONバックアップを選択してください。');}
  }
+
+async function parseBackup41123(file,validator){const x=JSON.parse(await file.text());if(!validator(x)||!Number.isInteger(x.year)||!Number.isInteger(x.club)||x.club<0||x.club>=x.teams.length||x.teams.some(t=>t.players.some(p=>!p||!Array.isArray(p.a)||!Number.isFinite(p.id))))throw Error('invalid');return x;}
+function backupBlob41123(w){return new Blob([JSON.stringify(w)],{type:'application/json'});}
