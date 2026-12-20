@@ -1,5 +1,6 @@
 // Storage primitives: legacy database keys and compression format preserved.
-function open271(){return new Promise((resolve,reject)=>{let r=indexedDB.open('baseball-pennant-save',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('world'))r.result.createObjectStore('world');};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('blocked'));});}
+function open271(){return openNamed41126(expandedBoot41126?'baseball-pennant-expanded41126':'baseball-pennant-save');}
+function openNamed41126(name){return new Promise((resolve,reject)=>{let r=indexedDB.open(name,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('world'))r.result.createObjectStore('world');};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('blocked'));});}
 function read271(){return new Promise((resolve,reject)=>{let r=db271.transaction('world','readonly').objectStore('world').get('current');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
 function write271(raw){return new Promise((resolve,reject)=>{let t=db271.transaction('world','readwrite');t.objectStore('world').put(raw,'current');t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);});}
 async function encode298(raw){
@@ -18,7 +19,7 @@ function persistStorage307(){
  if(blocked271){fail291('保存停止：旧データの復元または新規開始を選択してください');return;}
  let raw;try{s.savedAt271=stamp271=Math.max(Date.now(),stamp271+1);raw=serialize2961(s);}catch(e){fail291('保存失敗：データ変換エラー');return;}
  if(db271){saveJob291={raw,stamp:stamp271,local:false};status271('端末内に保存中…');drain291();return;}
- try{localStorage.setItem('baseball-v01',raw);saveFailed291=false;status271('端末内に自動保存済み');}catch(e){fail291('保存不可：バックアップしてください');}
+ try{localStorage.setItem(saveKey41126(),raw);saveFailed291=false;status271('端末内に自動保存済み');}catch(e){fail291('保存不可：バックアップしてください');}
 }
 async function writeStorage307(raw){let value=await encode298(raw);return new Promise((resolve,reject)=>{let tx=db271.transaction('world','readwrite'),store=tx.objectStore('world'),r=store.get('current');r.onsuccess=()=>{if(r.result!=null)store.put(r.result,'previous');store.put(value,'current');};tx.oncomplete=()=>resolve();tx.onabort=tx.onerror=()=>reject(tx.error||Error('保存失敗'));});}
 async function readStorage307(){let found=false;for(let key of ['current','previous']){let value=await new Promise((resolve,reject)=>{let r=db271.transaction('world','readonly').objectStore('world').get(key);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});if(value==null)continue;found=true;try{let raw=await decode298(value);if(valid(JSON.parse(raw)))return raw;}catch(e){}}return found?'UNREADABLE_SAVE':null;}

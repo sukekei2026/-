@@ -685,7 +685,7 @@ const market269=renderMarket;renderMarket=function(){market269();let cash=$('cas
 let loaded271=null, db271=null, stamp271=0, pending271=Promise.resolve(), blocked271=false;
 function status271(msg){let e=$('saveStatus');if(e)e.textContent=msg;}
 function persist271(){if(blocked271){status271('保存停止：旧データの復元または新規開始を選択してください');return;}let raw;try{s.savedAt271=stamp271=Math.max(Date.now(),stamp271+1);raw=JSON.stringify(s);}catch(e){status271('保存失敗：データ変換エラー');return;}let stamp=stamp271;try{localStorage.setItem('baseball-v01',raw);status271('端末内に自動保存済み');return;}catch(e){}if(!db271){status271('自動保存不可：バックアップを使用してください');return;}status271('端末内に保存中…');pending271=pending271.catch(()=>{}).then(()=>write271(raw)).then(()=>{if(stamp===stamp271)status271('端末内に自動保存済み（大容量保存）');},()=>{if(stamp===stamp271)status271('自動保存不可：バックアップを使用してください');});}
-async function start271(){let raw=null,other=null,had=false;try{raw=localStorage.getItem('baseball-v01');had=raw!==null;}catch(e){}try{db271=await open271();other=await read271();had=had||other!=null;}catch(e){}let choices=[raw,other].map(v=>{try{return JSON.parse(v);}catch(e){return null;}}).filter(valid).sort((a,b)=>(b.savedAt271||0)-(a.savedAt271||0));loaded271=choices[0]||null;stamp271=loaded271?.savedAt271||0;blocked271=had&&!loaded271;if(blocked271)alert('旧セーブを読み込めませんでした。元データを上書きせず、バックアップ復元または新規開始を選択してください。');if(loaded271?.offStage===5)loaded271.offStage=6;init();tab(0);}
+async function start271(){let raw=null,other=null,had=false;try{raw=localStorage.getItem(saveKey41126());had=raw!==null;}catch(e){}try{db271=await open271();other=await read271();had=had||other!=null;}catch(e){}let choices=[raw,other].map(v=>{try{return JSON.parse(v);}catch(e){return null;}}).filter(valid).sort((a,b)=>(b.savedAt271||0)-(a.savedAt271||0));loaded271=choices[0]||null;stamp271=loaded271?.savedAt271||0;blocked271=had&&!loaded271;if(blocked271)alert('旧セーブを読み込めませんでした。元データを上書きせず、バックアップ復元または新規開始を選択してください。');if(loaded271?.offStage===5)loaded271.offStage=6;init();tab(0);}
 
 // v272: transactional lineup editor; pointer drag works on touch and mouse.
 let edit272=null, drag272=null, tap272=null;
@@ -1501,7 +1501,7 @@ init=function(){init3011();const d=[...($('settings276')?.querySelectorAll('deta
 let bootSource3012='未確認';
 async function start3012(){
  let raw=null,other=null,shadow=null,had=false;
- try{raw=localStorage.getItem('baseball-v01');had=raw!==null;}catch(e){}
+ try{raw=localStorage.getItem(saveKey41126());had=raw!==null;}catch(e){}
  try{db271=await open271();other=await read271();had=had||other!=null;
   try{shadow=await readAutoArchive3012(db271,valid);}catch(e){}
  }catch(e){}
@@ -1522,7 +1522,7 @@ async function start3013(){
  let raw=null,other=null,shadow=null,standalone=null,had=false,uncertain=false;
  const parse=v=>{try{const x=JSON.parse(v);return {world:valid(x)?x:null,stamp:Number(x?.savedAt271)||0};}catch(e){return {world:null,stamp:0};}};
  let local={world:null,stamp:0},legacy={world:null,stamp:0};
- try{raw=localStorage.getItem('baseball-v01');had=raw!==null;}catch(e){uncertain=true;}
+ try{raw=localStorage.getItem(saveKey41126());had=raw!==null;}catch(e){uncertain=true;}
  try{db271=await open271();
  const results=await Promise.allSettled([readLegacyBoot3030(db271,valid),readStandalone3013(db271,valid)]);
  if(results[0].status==='fulfilled'){legacy=results[0].value;had=had||legacy.found;recovered2919=legacy.recovered;}else{uncertain=true;}
@@ -3311,7 +3311,7 @@ async function auditYear41120(){
  }catch(e){out.textContent='互換試験停止：'+e.message;}finally{main.inert=inert;busy41113=false;}
 }
 
-start3013();
+// startup deferred to end
 // 4.11.21: real annual storage roundtrip in a dedicated database, never the live DB.
 async function auditStorage41121(){
  const out=$('storageAudit41121');if(busy41113||checkpointBusy4117)return;
@@ -3407,3 +3407,15 @@ async function auditBoot41125(){
  out.textContent=`通常起動準備互換試験正常\n${w.year}年 / 全${w.teams.length}球団 / ${w.day}試合日\n独立DB再接続・起動読込関数一致\n最新候補優先・旧候補退避・不正候補拒否正常\n過去${(w.history||[]).length}年度保持 / 通常起動制限維持\n元データ変更なし。実際の通常起動・Safari終了後復元・通常保存は未解禁。`;
  }catch(e){out.textContent='互換試験停止：'+(e.name||'Error')+' / '+e.message;}finally{if(db)db.close();recoveredPrimary3014=rec;deltaStatus3015=status;main.inert=inert;busy41113=false;checkpointBusy4117=false;}
 }
+
+// 4.11.26: actual page startup in a separate opt-in save namespace.
+const expandedBoot41126=new URLSearchParams(location.search).get('expanded')==='1';
+function saveKey41126(){return expandedBoot41126?'baseball-v01-expanded41126':'baseball-v01';}
+const legacyValid41126=valid;
+valid=function(w){return expandedBoot41126?validExpansion4111(w):legacyValid41126(w);};
+function expandedURL41126(on){const u=new URL(location.href);u.searchParams.set('v','41126');if(on)u.searchParams.set('expanded','1');else u.searchParams.delete('expanded');return u.href;}
+async function enterExpanded41126(seed){const out=$('expandedStatus41126');if(!idle4113()||checkpointBusy4117||busy41113||timer4113!==null)return;let db;try{if(seed){if(!validExpansion4111(play4113))throw Error('試験データを復元してください');if(!confirm('独立通常プレイ用データを作成します。既存の通常セーブは変更しません。'))return;checkpointBusy4117=true;const w=JSON.parse(JSON.stringify(play4113));w.savedAt271=Date.now();db=await openNamed41126('baseball-pennant-expanded41126');const old=await readAnnualFast3018(db,validExpansion4111);if(old)throw Error('独立通常プレイ保存が既にあります。再開を選択してください');await saveAnnual3016(JSON.stringify(w),db,validExpansion4111);const read=await readAnnualFast3018(db,validExpansion4111);if(!equalArchive3010(w,read))throw Error('初回保存不一致');}location.href=expandedURL41126(true);}catch(e){out.textContent='起動準備停止：'+e.message;}finally{if(db)db.close();checkpointBusy4117=false;}}
+const oldInit41126=init;
+init=function(){if(expandedBoot41126&&!valid(loaded271)){document.querySelector('main').hidden=true;const b=document.createElement('button');b.textContent='独立保存を読み込めません。通常版へ戻る';b.onclick=()=>location.href=expandedURL41126(false);document.body.append(b);return;}oldInit41126();if(expandedBoot41126){$('expandedStatus41126').textContent=`独立通常起動成功：${s.year}年 / ${s.teams.length}球団 / ${s.day}試合日 / 過去${(s.history||[]).length}年度 / ${bootSource3012}`;const banner=document.createElement('p');banner.textContent='独立通常プレイ（既存セーブと分離）';$('status').before(banner);for(const id of ['club','viewClub']){const el=$(id);el.replaceChildren(...s.teams.map((t,i)=>new Option(t.name,i)));el.value=s.club;}const reset=[...$('settings276').querySelectorAll('button')].find(b=>b.textContent==='新規開始');if(reset)reset.disabled=true;}};
+const oldPersist41126=persist271;persist271=function(){if(expandedBoot41126&&(!db271||!validExpansion4111(s))){fail291('独立保存停止：DBまたは形式異常');return;}return oldPersist41126();};
+start3013();
