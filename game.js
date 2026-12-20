@@ -3125,4 +3125,27 @@ async function auditPost41115(){
  if(s!==original||JSON.stringify(s)!==raw||play4113!==trial||JSON.stringify(trial)!==traw)throw Error('元データ変化');out.textContent+='\n元データ変更なし。契約・指名・翌年度更新・通常保存は未検証。';
  }catch(e){out.textContent='互換試験停止：'+e.message;}finally{main.inert=inert;busy41113=false;}
 }
+async function auditContract41116(){
+ const out=$('contractAudit41116');if(busy41113)return;
+ if(!idle4113()||timer4113!==null||checkpointBusy4117||auditBusy41111||!play4113||replay||saveFailed291||blocked271){out.textContent='試験データを復元し進行を停止してください';return;}
+ busy41113=true;const original=s,raw=JSON.stringify(s),trial=play4113,traw=JSON.stringify(trial),w=JSON.parse(traw),main=document.querySelector('main'),inert=main.inert,oldRender=render,oldSave=save,oldPersist=persist271;let saves=0;
+ function scoped(fn){return withTrial4113(w,()=>{render=()=>{};save=()=>{saves++;};persist271=()=>{throw Error('試験中の保存書込を遮断');};try{return fn();}finally{render=oldRender;save=oldSave;persist271=oldPersist;}});}
+ try{main.inert=true;if(w.offStage)throw Error('レギュラーシーズンの試験データが必要');
+ scoped(()=>{farm245();ensureExtra();ensureGrowth();sync221();w.clubLocked=true;});
+ while(w.day<w.schedule.length){scoped(()=>{for(let i=0;i<7&&w.day<w.schedule.length;i++)if(!regularDay41110())throw Error('準備進行異常');});out.textContent='準備進行：'+w.day+'/'+w.schedule.length;await new Promise(r=>setTimeout(r,0));}
+ const stats=JSON.stringify(w.teams.map(t=>[t.w,t.l,t.d,t.rf,t.ra,t.players.map(p=>[p.id,...statKeys.map(k=>p[k])])]));
+ scoped(()=>{const c=csInit330(w);for(const l of [0,1]){const expected=w.teams.map((t,i)=>({t,i})).filter(x=>teamLeague493(x.t,x.i)===l).sort((a,b)=>pct(b.t)-pct(a.t)||b.t.w-a.t.w||a.i-b.i).slice(0,3).map(x=>x.i);if(JSON.stringify(c.series.find(q=>q.league===l)?.seeds)!==JSON.stringify(expected))throw Error('CS出場球団不一致：リーグ'+l+' / 期待 '+expected.join(',')+' / 実際 '+(c.series.find(q=>q.league===l)?.seeds||[]).join(','));}
+ for(let i=0;i<5&&!postDone340(w);i++)csAdvance330(true);if(!postDone340(w))throw Error('日本シリーズ未完了');const j=c.japan340;if(j.ids.some((id,i)=>id!==c.series[i].winner)||!j.ids.includes(j.winner)||Math.max(...j.w)!==4)throw Error('日本シリーズ集計異常');
+ if(stats!==JSON.stringify(w.teams.map(t=>[t.w,t.l,t.d,t.rf,t.ra,t.players.map(p=>[p.id,...statKeys.map(k=>p[k])])])))throw Error('通常成績変化');
+ campApply421('autumn');offStart();if(w.offStage!==1||!w.draft||!w.marketSnapshot||!campDone421('autumn'))throw Error('オフ開始異常');
+ const own=w.teams[w.club], slots=w.draft.slots.slice(), ownSlots=slots.filter(x=>x.team===w.club);let accepted=0;
+ for(const x of ownSlots){if(!w.retireDecisions[x.id])retireChoice(x.id,false);if(w.retireDecisions[x.id]==='引退了承')accepted++;}
+ const expected=slots.filter(x=>w.retireDecisions[x.id]!=='現役続行');offNext();if(w.offStage!==2||JSON.stringify(w.draft.slots)!==JSON.stringify(expected))throw Error('引退判定異常');
+ const eligible=own.players.filter(p=>!expected.some(x=>x.id===p.id)&&p.contract<=1&&p.renewed!==w.year);const p=eligible[0];if(!p)throw Error('更改対象なし');
+ const oldPrompt=window.prompt,oldAlert=window.alert;let alerts=[],answers=[];const before=JSON.stringify(p);try{window.prompt=()=>answers.shift()??null;window.alert=m=>alerts.push(m);answers=['1','2'];renew154(p.id);if(!alerts.length||JSON.stringify(p)!==before)throw Error('契約拒否異常');alerts=[];const offer=Math.ceil(salaryTarget(p)*2);answers=[String(offer),'2'];renew154(p.id);if(alerts.length||p.salary!==offer||p.contract!==2||p.renewed!==w.year||p.manualRenew254!==w.year)throw Error('契約成立異常');}finally{window.prompt=oldPrompt;window.alert=oldAlert;}
+ const protectedPlayers=own.players.filter(q=>q.contract>1).map(q=>[q.id,q.salary,q.contract]);offNext();if(w.offStage!==3)throw Error('ドラフト段階移行異常');if(protectedPlayers.some(([id,salary,contract])=>!own.players.some(q=>q.id===id&&q.salary===salary&&q.contract===contract)))throw Error('複数年契約変化');
+ if(!validExpansion4111(w))throw Error('形式異常');out.textContent=`通常引退・契約更改互換試験正常\n全球団引退予定 ${expected.length}人 / 自球団了承 ${accepted}人\n契約拒否・再交渉・2年契約成立\n複数年契約保持 ${protectedPlayers.length}人 / ドラフト段階移行\n保存呼出 ${saves}回（書込なし）`;});
+ if(s!==original||JSON.stringify(s)!==raw||play4113!==trial||JSON.stringify(trial)!==traw)throw Error('元データ変化');out.textContent+='\n元データ変更なし。引退選手の実際の除籍・CPU自動更改・指名・翌年度更新・通常保存は未検証。';
+ }catch(e){out.textContent='互換試験停止：'+e.message;}finally{main.inert=inert;busy41113=false;}
+}
 start3013();
