@@ -2778,6 +2778,7 @@ function trial4101(w, detailed=false){
  if(count!==1144||copy.day!==143||copy.teams.reduce((n,t)=>n+t.rf-t.ra,0)!==0||copy.teams.reduce((n,t)=>n+t.w-t.l,0)!==0)throw Error('年間集計不一致');
  }finally{s=original;baseline352=oldBaseline;}
  if(JSON.stringify(w)!==before)throw Error('元データ変化');
+ if(detailed==='world')return copy;
  if(detailed)return report4102(copy,matches);
  return '16球団・年間143試合日 / '+count+'試合正常\n全16球団143試合・勝敗・得失点一致\n能力変化 '+changed+'人 / 故障者延べ '+injuries+'人日\n元データ一致 / '+((performance.now()-started)/1000).toFixed(1)+'秒\n\n'+copy.teams.map(t=>t.name+' '+t.w+'勝 '+t.l+'敗 '+t.d+'分').join('\n')+'\n\n仮シーズンのみ。経営・交流戦集計・年度更新・保存は対象外。';
 }
@@ -2794,4 +2795,29 @@ function report4102(w,matches){
  lines.push('\n交流戦順位');inter.map((t,i)=>({...t,i})).sort(rank).forEach((t,i)=>lines.push(`${i+1} ${w.teams[t.i].name} ${t.w}勝${t.l}敗${t.d}分 ${format(t)}`));return lines.join('\n')+'\n\n元データ一致確認済み。仮シーズン集計のみ。';
 }
 const init4102=init;init=function(){init4102();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='16球団・年間成績集計試験';out.style.whiteSpace='pre-wrap';out.style.overflowWrap='anywhere';b.onclick=()=>{if(live||auto156!==null||saveBusy291||saveJob291){out.textContent='進行・保存完了後に実行してください。';return;}try{out.textContent=trial4101(s,true);}catch(e){out.textContent='試験失敗：'+e.message;}};d.append(b,out);};
+// 4.10.3: isolated offseason rehearsal; no UI or persistence calls.
+function trial4103(w){
+ const before=JSON.stringify(w),original=s,copy=trial4101(w,'world'),year=copy.year,oldHistory=JSON.stringify(copy.history||[]),club=copy.club;
+ const snapshot={year,teams:copy.teams.map((t,i)=>({name:t.name,league:teamLeague493(t,i),w:t.w,l:t.l,d:t.d,rf:t.rf,ra:t.ra,players:t.players.map(p=>({id:p.id,name:p.name,age:p.age,pos:p.pos,...Object.fromEntries(statKeys.map(k=>[k,p[k]||0]))}))}))};
+ const ages=new Map(copy.teams.flatMap(t=>t.players.map(p=>[p.id,p.age]))), retired=[], picks=[], renewed=new Set(),multi=new Map();
+ try{s=copy;ensureYear();ensureMarket();
+ const reserved=[...ages.keys(),...(copy.retired||[]).map(p=>p.id),...(copy.history||[]).flatMap(y=>(y.teams||[]).flatMap(t=>(t.players||[]).map(p=>p.id))),...(copy.draftCarry||[]).map(p=>p.id),...(copy.freeAgents||[]).map(p=>p.id)].filter(Number.isFinite);copy.nextId=Math.max(copy.nextId||0,...reserved.map(id=>id+1));
+ for(const [i,t] of copy.teams.entries()){
+  const leaving=[];for(const p of t.players.slice().sort((a,b)=>b.age-a.age)){if(p.age<32||leaving.length>=5)continue;const avg=indices221(p).reduce((n,j)=>n+p.a[j],0)/indices221(p).length;const chance=clamp((p.age-32)*.065+(45-avg)*.012,.01,.95);if(Math.random()<chance&&t.players.filter(q=>q.pos===p.pos&&!leaving.includes(q)).length>(p.pos==='投'?12:2))leaving.push(p);}
+  for(const p of leaving){const r={id:p.id,name:p.name,age:p.age,pos:p.pos,team:i,year,ability2917:p.a.slice()};retired.push(r);copy.retired.push(r);}t.players=t.players.filter(p=>!leaving.includes(p));
+  for(const p of t.players){if(p.contract>1)multi.set(p.id,p.contract-1);renewed.add(p.id);}
+ }
+ settleMarket();for(const t of copy.teams)for(const p of t.players){if(multi.has(p.id)&&p.renewed!==year&&p.contract!==multi.get(p.id))throw Error('複数年契約不一致');if(!Number.isFinite(p.salary)||p.salary<500)throw Error('年俸異常');}
+ delete copy.scout430;const pool=scoutPool430().pool.filter(p=>p.privateClub155==null&&!reserved.includes(p.id));const order=draftOrder2952();if(order.length!==16||new Set(order).size!==16)throw Error('指名順異常');const used=new Set();
+ for(let round=0;round<10;round++){for(const i of (round%2?order.slice().reverse():order)){const t=copy.teams[i];if(t.players.length>=67)continue;const q=pool.filter(p=>!used.has(p.id)).sort((a,b)=>draftScore(t,b)-draftScore(t,a))[0];if(!q)continue;used.add(q.id);q.farm=true;q.salary=500;q.contract=1;q.service=0;t.players.push(q);picks.push({team:i,id:q.id,name:q.name});}}
+ copy.history.push(snapshot);copy.year++;copy.day=0;copy.last=[];delete copy.draft;delete copy.scout430;delete copy.offStage;delete copy.marketSnapshot;delete copy.newRoster245;delete copy.farm17;
+ for(const t of copy.teams){for(const k of ['w','l','d','rf','ra'])t[k]=0;delete t.order;delete t.rotation;for(const p of t.players){if(ages.has(p.id))p.age++;for(const k of statKeys)p[k]=0;p.fatigue=p.form=p.injury=p.load=0;p.farmStat=null;if(p.dev){p.dev.lastG=0;p.dev.base=p.a.slice();}}}
+ const cfg=expansionConfig490(8),rounds=schedule491(cfg);auditSchedule490(cfg,rounds);const ids=[0,1].flatMap(l=>copy.teams.map((t,i)=>i).filter(i=>teamLeague493(copy.teams[i],i)===l));copy.schedule=rounds.map(r=>r.map(([a,b])=>[ids[a],ids[b]]));
+ const active=copy.teams.flatMap(t=>t.players),activeIds=new Set(active.map(p=>p.id));if(activeIds.size!==active.length||retired.some(p=>activeIds.has(p.id))||picks.some(p=>!activeIds.has(p.id))||active.some(p=>ages.has(p.id)&&p.age!==ages.get(p.id)+1)||copy.teams.some(t=>t.players.length>70)||copy.schedule.some(r=>new Set(r.flat()).size!==16)||JSON.stringify(copy.history.slice(0,-1))!==oldHistory||copy.club!==club)throw Error('年度更新不一致');
+ const restored=JSON.parse(JSON.stringify(copy));if(JSON.stringify(restored.history.at(-1))!==JSON.stringify(snapshot))throw Error('年度記録復元不一致');
+ }finally{s=original;}
+ if(JSON.stringify(w)!==before)throw Error('元データ変化');
+ return `16球団・年度更新試験正常 / ${year}年→${copy.year}年\n引退 ${retired.length}人 / 新人指名 ${picks.length}人 / 契約処理 ${renewed.size}人\n選手ID・加齢・年度記録・元データ一致\n翌年度143試合日・日程正常\n\n`+copy.teams.map((t,i)=>`${t.name}：引退${retired.filter(p=>p.team===i).length} / 指名${picks.filter(p=>p.team===i).length} / 所属${t.players.length}人`).join('\n')+'\n\n仮年度更新のみ。FA・現役ドラフト・経営・端末保存・通常オフ画面は対象外。';
+}
+const init4103=init;init=function(){init4103();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='16球団・年度更新試験';out.style.whiteSpace='pre-wrap';out.style.overflowWrap='anywhere';b.onclick=()=>{if(live||auto156!==null||saveBusy291||saveJob291){out.textContent='進行・保存終了後に実行してください。';return;}try{out.textContent=trial4103(s);}catch(e){out.textContent='試験失敗：'+e.message;}};d.append(b,out);};
 start3013();
