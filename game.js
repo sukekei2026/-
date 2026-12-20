@@ -2681,4 +2681,28 @@ function marketCounts494(n){return {position:Math.ceil(n*1.5),pitch:n*6,foreign:
 function marketAudit494(w,n){const teams=[...w.teams,...expansionPlan492(w,n)],c=marketCounts494(n),groups=leagueIndices().map(l=>teams.map((t,i)=>({t,i})).filter(x=>teamLeague493(x.t,x.i)===l).sort((a,b)=>pct(a.t)-pct(b.t)||a.i-b.i));const order=Array.from({length:n/2},(_,k)=>groups.map(g=>g[k]?.i)).flat();if(order.length!==n||new Set(order).size!==n||order.some(i=>!Number.isInteger(i)))throw Error('指名順不一致');return `${n}球団：新人基本候補 ${c.position*9+c.pitch}人（投手${c.pitch}人） / 外国人候補 ${c.foreign}人\n指名順 ${order.length}球団・重複なし`;}
 const init494=init;
 init=function(){init494();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='拡張ドラフト・補強市場診断';out.style.whiteSpace='pre-wrap';b.onclick=()=>{try{out.textContent=[16,20,24].map(n=>marketAudit494(s,n)).join('\n\n')+'\n候補数・仮指名順の診断のみ。現在のセーブは変更しません。';}catch(e){out.textContent='診断失敗：'+e.message;}};d.append(b,out);};
+// 4.9.5: isolated postseason seeding and district planning.
+function postseasonPlan495(teams,districtMode=false){
+ const groups=[0,1].map(l=>teams.map((t,i)=>({t,i})).filter(x=>teamLeague493(x.t,x.i)===l));
+ const rank=(a,b)=>pct(b.t)-pct(a.t)||b.t.w-a.t.w||a.i-b.i;
+ return groups.map(g=>{
+  if(!districtMode)return {districts:[],seeds:g.slice().sort(rank).slice(0,3).map(x=>x.i)};
+  if(g.length!==18)throw Error('地区制は18球団/リーグの仮案専用');
+  const districts=Array.from({length:3},(_,i)=>g.slice(i*6,i*6+6).sort(rank));
+  const champions=districts.map(d=>d[0]).sort(rank), winners=new Set(champions.map(x=>x.i));
+  const wild=g.filter(x=>!winners.has(x.i)).sort(rank).slice(0,3);
+  return {districts:districts.map(d=>d.map(x=>x.i)),seeds:[...champions,...wild].map(x=>x.i)};
+ });
+}
+function postseasonAudit495(w){
+ const rows=[12,16,20,24,36].map(n=>{
+  const teams=n===12?w.teams:n===36?Array.from({length:36},(_,i)=>({league:Math.floor(i/18),w:40+i%18,l:60-i%18,d:0})): [...w.teams,...expansionPlan492(w,n)];
+  const plans=postseasonPlan495(teams,n===36), ids=plans.flatMap(p=>p.seeds);
+  if(ids.length!==(n===36?12:6)||new Set(ids).size!==ids.length||plans.some((p,l)=>p.seeds.some(i=>teamLeague493(teams[i],i)!==l)))throw Error('出場枠不一致');
+  if(n===36&&plans.some(p=>p.districts.length!==3||p.districts.some(d=>d.length!==6)||new Set(p.districts.flat()).size!==18||p.districts.some(d=>!p.seeds.includes(d[0]))))throw Error('地区編成不一致');
+  return `${n}球団：${n===36?'各リーグ3地区×6球団 / 地区優勝3・WC3':'各リーグ上位3球団'} / 出場${ids.length}球団・重複なし`;
+ });return rows.join('\n\n')+'\n36球団は架空順位による仮案。現在のセーブは変更しません。';
+}
+const init495=init;
+init=function(){init495();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='ポストシーズン・地区制診断';out.style.whiteSpace='pre-wrap';b.onclick=()=>{try{out.textContent=postseasonAudit495(s);}catch(e){out.textContent='診断失敗：'+e.message;}};d.append(b,out);};
 start3013();
