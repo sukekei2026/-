@@ -2758,4 +2758,27 @@ function trial4100(w){
  if(JSON.stringify(w)!==before)throw Error('元データ変化');return '16球団・3試合日 / '+count+'試合正常\n全16球団3試合・得失点一致・元データ一致\n\n'+lines.join('\n')+'\n\n試合エンジン単体の試験。保存・育成・年度更新は行いません。';
 }
 const init4100=init;init=function(){init4100();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='16球団・実試合試験';out.style.whiteSpace='pre-wrap';out.style.overflowWrap='anywhere';b.onclick=()=>{if(live||auto156!==null||saveBusy291||saveJob291){out.textContent='進行・保存完了後に実行してください。';return;}try{out.textContent=trial4100(s);}catch(e){out.textContent='試験失敗：'+e.message;}};d.append(b,out);};
+// 4.10.1: full season rehearsal on an isolated copy, without persistence.
+function trial4101(w){
+ const original=s,before=JSON.stringify(w),copy=JSON.parse(before),oldBaseline=baseline352;
+ const added=expansionPlan492(copy,16);copy.teams.push(...added);copy.nextId=Math.max(copy.nextId||0,...copy.teams.flatMap(t=>t.players.map(p=>p.id+1)));copy.day=0;copy.retirement450=null;copy.last=[];delete copy.farm17;delete copy.newRoster245;
+ const order=[0,1].flatMap(l=>copy.teams.map((t,i)=>i).filter(i=>teamLeague493(copy.teams[i],i)===l));
+ const cfg=expansionConfig490(8),rounds=schedule491(cfg);auditSchedule490(cfg,rounds);copy.schedule=rounds.map(r=>r.map(([a,b])=>[order[a],order[b]]));
+ let count=0,injuries=0,changed=0;const started=performance.now();
+ try{s=copy;farm245();ensureExtra();ensureGrowth();sync221();
+ for(const t of copy.teams){t.w=t.l=t.d=t.rf=t.ra=0;for(const p of t.players){for(const k of statKeys)p[k]=0;p.injury=0;p.fatigue=0;p.form=0;p.load=0;p.dev.lastG=0;p.farmStat=Object.fromEntries(statKeys.map(k=>[k,0]));}}
+ const initial=new Map(copy.teams.flatMap(t=>t.players.map(p=>[p.id,p.a.join(',')])));
+ while(copy.day<copy.schedule.length){
+ for(const t of copy.teams)for(const p of t.players){p.fatigue=Math.max(0,(p.fatigue||0)-12);p.form=clamp((p.form||0)+rand(5)-2,-8,8);}
+ copy.last=copy.schedule[copy.day].map(([h,a])=>{const it=steps265(h,a);let r=it.next();while(!r.done)r=it.next();if(!Number.isFinite(r.value.hr)||!Number.isFinite(r.value.ar))throw Error('得点異常');count++;return r.value;});
+ copy.day++;farmDay();developDay();injuries+=copy.teams.reduce((n,t)=>n+t.players.filter(p=>p.injury>0).length,0);
+ if(copy.teams.some(t=>t.w+t.l+t.d!==copy.day))throw Error('試合数不一致：'+copy.day);
+ }
+ changed=copy.teams.reduce((n,t)=>n+t.players.filter(p=>initial.get(p.id)!==p.a.join(',')).length,0);
+ if(count!==1144||copy.day!==143||copy.teams.reduce((n,t)=>n+t.rf-t.ra,0)!==0||copy.teams.reduce((n,t)=>n+t.w-t.l,0)!==0)throw Error('年間集計不一致');
+ }finally{s=original;baseline352=oldBaseline;}
+ if(JSON.stringify(w)!==before)throw Error('元データ変化');
+ return '16球団・年間143試合日 / '+count+'試合正常\n全16球団143試合・勝敗・得失点一致\n能力変化 '+changed+'人 / 故障者延べ '+injuries+'人日\n元データ一致 / '+((performance.now()-started)/1000).toFixed(1)+'秒\n\n'+copy.teams.map(t=>t.name+' '+t.w+'勝 '+t.l+'敗 '+t.d+'分').join('\n')+'\n\n仮シーズンのみ。経営・交流戦集計・年度更新・保存は対象外。';
+}
+const init4101=init;init=function(){init4101();const d=[...($('settings276')?.querySelectorAll('details')||[])].find(x=>x.querySelector('summary')?.textContent==='処理速度診断');if(!d)return;const b=document.createElement('button'),out=document.createElement('pre');b.type='button';b.textContent='16球団・年間進行試験';out.style.whiteSpace='pre-wrap';out.style.overflowWrap='anywhere';b.onclick=()=>{if(live||auto156!==null||saveBusy291||saveJob291){out.textContent='進行・保存完了後に実行してください。';return;}b.disabled=true;out.textContent='年間試験中…';setTimeout(()=>{try{out.textContent=trial4101(s);}catch(e){out.textContent='試験失敗：'+e.message;}finally{b.disabled=false;}},30);};d.append(b,out);};
 start3013();
