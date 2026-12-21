@@ -3769,3 +3769,16 @@ const draw4155=drawWatch;drawWatch=function(){const result=draw4155();const f=li
 
 // 4.15.6: presentation only; preserve all watch actions and saved data.
 const draw4156=drawWatch;drawWatch=function(){const result=draw4156();const root=$('results'),panel=root?.querySelector('.watchSituation4156');if(!panel)return result;const field=panel.parentElement.querySelector('svg[aria-label^="走者"]')?.parentElement;if(field)field.classList.add('watchField4156');const notices=Array.from(root.querySelectorAll('.farewell4134'));if(notices.length){const group=document.createElement('div');group.className='watchNotices4156';panel.after(group);for(const notice of notices)group.append(notice);}return result;};
+
+// 4.16.0: highlight existing achievement events without changing simulation or saves.
+let celebrationKey4160=null;
+function celebrationTitle4160(e){return (e.period==='year'?'単年歴代記録更新':'通算記録達成');}
+const draw4160=drawWatch;
+drawWatch=function(){const result=draw4160();const root=$('results');const panel=root?.querySelector('.watchSituation4156');if(!panel)return result;
+ const events=live?achievementLive4145?.latest:replay?.g.logs?.[replay.i-1]?.achievement4145;
+ if(!events?.length){celebrationKey4160=null;return result;}
+ const key=live?live.frame:replay.g.logs[replay.i-1];
+ const card=document.createElement('div');card.className='celebration4160'+(key!==celebrationKey4160?' celebrationNew4160':'');card.setAttribute('role','status');
+ for(const e of events){const item=document.createElement('div');item.className='celebrationItem4160';for(const [cls,txt] of [['celebrationLabel4160',celebrationTitle4160(e)],['celebrationName4160',e.name],['celebrationRecord4160',(labels352[e.k]||e.k)+' '+Number(e.target).toLocaleString('ja-JP')],['celebrationLabel4160','達成おめでとう！']]){const el=document.createElement('div');el.className=cls;el.textContent=txt;item.append(el);}card.append(item);}
+ const group=root.querySelector('.watchNotices4156');(group||panel).after(card);celebrationKey4160=key;return result;
+};

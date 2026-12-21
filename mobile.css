@@ -17,3 +17,15 @@ main{padding:10px;min-width:0}section{min-width:0;overflow-wrap:anywhere}button,
 #results .watchControls4156{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:6px 0;}
 #results .watchControls4156 button{margin:0;min-height:40px;width:100%;white-space:normal;}
 @media(min-width:600px){#results .watchControls4156{grid-template-columns:repeat(3,minmax(0,1fr));}}
+
+/* 4.16.0: achievement card, in flow; no overlay or new saved data. */
+.celebration4160{margin:8px 0;padding:12px 8px;text-align:center;color:#fff1bc;background:linear-gradient(145deg,#20334a,#493819);border:2px solid #d7ad54;border-radius:12px;overflow-wrap:anywhere;}
+.celebrationItem4160+.celebrationItem4160{border-top:1px solid #b48b48;margin-top:8px;padding-top:8px;}
+.celebrationLabel4160{font-size:.85rem;letter-spacing:.04em;}
+.celebrationName4160{font-size:1.15rem;font-weight:700;margin:4px 0;}
+.celebrationRecord4160{font-size:clamp(1.4rem,7vw,2.2rem);font-weight:800;line-height:1.3;margin:4px 0;}
+.celebrationNew4160{animation:celebrationIn4160 .55s ease-out both;}
+@keyframes celebrationIn4160{from{opacity:.25;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.celebrationNew4160{animation:none}}
+/* Extra scroll room below the page on mobile Safari. */
+@media(max-width:600px){main{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px));}}
