@@ -3818,6 +3818,19 @@ function walkoffCard4162(g,x){
  const label=x.event==='本塁打'?'サヨナラ本塁打！':/安打|塁打/.test(x.event)?'サヨナラタイムリー！':'サヨナラ勝利！';
  for(const [cls,txt] of [['celebrationLabel4160',x.inn+'回裏・試合終了'],['celebrationRecord4160',label],['celebrationName4160',s.teams[g.h].name+' 勝利'],['celebrationLabel4160',x.b+' ／ '+x.event],['celebrationName4160',s.teams[g.a].name+' '+x.runs[0]+' − '+x.runs[1]+' '+s.teams[g.h].name]]){const el=document.createElement('div');el.className=cls;el.textContent=txt;card.append(el);}return card;
 }
-const finish4162=finishWatch;finishWatch=function(g){const x=walkoff4162(g.logs,g.logs?.length);const r=finish4162(g);if(x){const root=$('results');if(root)root.prepend(walkoffCard4162(g,x));}return r;};
+// Result rendering owns the walk-off card; do not prepend a second card on finish.
 const draw4162=drawWatch;drawWatch=function(){const r=draw4162();if(replay){const x=walkoff4162(replay.g.logs,replay.i);const root=$('results');if(x&&root){const anchor=root.querySelector('.watchSituation4156');if(anchor)anchor.after(walkoffCard4162(replay.g,x));else root.prepend(walkoffCard4162(replay.g,x));stopWatch();}}return r;};
 const result4162=result266;result266=function(){const r=result4162();const games=s.results266||[],g=games[resultIndex266]||games.at(-1)||s.last.find(x=>x.h===s.club||x.a===s.club);const x=walkoff4162(g?.logs,g?.logs?.length);if(x)$('result266')?.prepend(walkoffCard4162(g,x));return r;};
+
+// 4.16.3: use existing official clinch events, scoped to the selected game day.
+function leagueScenes4163(world,g){
+ if(!g||world.magic320?.year!==g.year)return [];
+ return (world.magic320.events||[]).filter(e=>e.day===g.day&&e.text==='リーグ優勝決定！').filter((e,i,a)=>a.findIndex(x=>x.team===e.team)===i);
+}
+function leagueCard4163(world,g,events){
+ const card=document.createElement('div');card.className='celebration4160 leagueScene4163';card.setAttribute('role','status');
+ for(const e of events){const i=world.teams.findIndex(t=>t.name===e.team);const item=document.createElement('div');item.className='celebrationItem4160';
+ for(const [cls,txt] of [['celebrationLabel4160',g.year+'年 第'+g.day+'試合日'],['celebrationRecord4160','リーグ優勝決定！'],['celebrationName4160',e.team],['celebrationLabel4160',i===world.club?'優勝おめでとう！':'リーグ制覇']]){const el=document.createElement('div');el.className=cls;el.textContent=txt;item.append(el);}card.append(item);}return card;
+}
+const result4163=result266;result266=function(){const r=result4163();const root=$('result266'),games=s.results266||[],g=games[resultIndex266]||games.at(-1);if(!root)return r;root.querySelectorAll('.leagueScene4163').forEach(x=>x.remove());const events=leagueScenes4163(s,g);if(events.length)root.prepend(leagueCard4163(s,g,events));return r;};
+const draw4163=drawWatch;drawWatch=function(){const r=draw4163();if(!live&&replay&&replay.i===replay.g.logs.length){const events=leagueScenes4163(s,replay.g),root=$('results');if(events.length&&root&&!root.querySelector('.leagueScene4163')){const anchor=root.querySelector('.walkoff4162')||root.querySelector('.watchSituation4156');const card=leagueCard4163(s,replay.g,events);if(anchor)anchor.after(card);else root.prepend(card);stopWatch();}}return r;};
