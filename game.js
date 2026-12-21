@@ -3937,3 +3937,19 @@ function auditDesign4175(){
  check('元データ変更なし',()=>before===JSON.stringify(s));
  out.textContent='デザイン内部検査：'+(rows.every(r=>r[1])?'正常':'要確認')+'\n'+rows.map(r=>r[0]+'：'+(r[1]?'正常':'要確認')).join('\n')+'\n実際の余白・ボタン位置・Safariの表示は実機および第三者テストで確認。\n読取のみ・保存変更なし';
 }
+
+// 4.18.0: read-only regular-season batting baseline, weighted by actual opportunities.
+function battingBaseline4180(teams){
+ const {b,games,runs,bat}=balanceAggregate470(teams),n=k=>Number(b[k])||0,ratio=(a,d)=>d>0?a/d:null;
+ const qualified=bat.filter(p=>{const t=teams.find(t=>t.players.includes(p));return p.pa>0&&p.pa>=Math.ceil(3.1*((+t.w||0)+(+t.l||0)+(+t.d||0)));});
+ const avg=ratio(n('h'),n('ab')),obp=ratio(n('h')+n('bb')+n('hbp'),n('ab')+n('bb')+n('hbp')+n('sf')),slg=ratio(n('tb'),n('ab'));
+ return {games,qualified,avg,obp,slg,ops:obp===null||slg===null?null:obp+slg,runs:ratio(runs,games),hits:ratio(n('h'),games),hr:ratio(n('hr'),games),walk:ratio(n('bb')+n('hbp'),games),k:ratio(n('k'),games),pa:n('pa'),bad:bat.filter(p=>p.h>p.ab||p.hr>p.h||p.tb<p.h||p.tb>4*p.h).length};
+}
+function auditBat4180(){
+ const out=$('batAudit4180');if(!out)return;
+ if(!milestoneTestAllowed4141()){out.textContent='進行・保存を停止し、シーズン中の検証専用セーブで実行してください。';return;}
+ const before=JSON.stringify(s),teams=s.teams,fmt=(v,d=3)=>Number.isFinite(v)?v.toFixed(d):'—';
+ const report=(label,ts)=>{const a=battingBaseline4180(ts),q=a.qualified;return [label+'：'+ts.length+'球団 / 延べ'+a.games+'球団試合 / '+a.pa+'打席',`打率 ${fmt(a.avg)} / 出塁率 ${fmt(a.obp)} / 長打率 ${fmt(a.slg)} / OPS ${fmt(a.ops)}`,`1球団1試合：得点 ${fmt(a.runs,2)} / 安打 ${fmt(a.hits,2)} / 本塁打 ${fmt(a.hr,2)} / 四死球 ${fmt(a.walk,2)} / 三振 ${fmt(a.k,2)}`,`規定打席到達 ${q.length}人 / 3割以上 ${q.filter(p=>p.ab>0&&p.h/p.ab>=.3).length}人 / 30本以上 ${q.filter(p=>p.hr>=30).length}人`, '基本成績の矛盾 '+a.bad+'件'];};
+ const leaders=(key,rate)=>{const a=battingBaseline4180(teams);return (rate?a.qualified:teams.flatMap(t=>t.players.filter(p=>p.pos!=='投'&&p.pa>0))).filter(p=>metricValue(p,key)!==null).sort((x,y)=>metricValue(y,key)-metricValue(x,key)).slice(0,5).map(p=>p.name+' '+fmt(metricValue(p,key),rate?3:0)).join(' / ')||'—';};
+ out.textContent=[`${s.year}年 第${s.day}試合日 / ${seasonLength493(teams)}試合予定`,...report('全球団',teams),...([...new Set(teams.map((t,i)=>teamLeague493(t,i)))].map(l=>report('リーグ '+(l+1),teams.filter((t,i)=>teamLeague493(t,i)===l))).flat()),'打率上位：'+leaders('avg',true),'本塁打上位：'+leaders('hr',false),'打点上位：'+leaders('rbi',false),s.day<100?'途中経過：100試合日以降の再検証を推奨。':'終盤の参考値：年度終了後の成績も確認。','元データ変更なし：'+(before===JSON.stringify(s)?'正常':'要確認'),'一軍の保存成績のみ。人工設定済みの検証枠は自然なバランス評価に使用しないでください。'].join('\n');
+}
