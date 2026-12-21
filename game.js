@@ -4044,3 +4044,21 @@ function auditFinance4185(){
  for(const [year,map] of [...years].sort((a,b)=>a[0]-b[0]).slice(-10)){const hs=[...map.values()];lines.push(`${year}年度（通年記録 ${hs.length}球団）：平均収支 ${fmt(mean(hs,h=>h.income-h.cost))} / 平均残高 ${fmt(mean(hs,h=>h.cash))} / 赤字 ${hs.filter(h=>h.income<h.cost).length} / 資金マイナス ${hs.filter(h=>h.cash<0).length}球団`);}
  lines.push('元データ変更なし：'+(before===JSON.stringify(s)?'正常':'要確認'),'今季収支は途中経過。年俸は現在の年間契約額であり、支出に再加算しません。過年度は保存済み通年記録のみ、直近10年。5億円未満は参考区分で破綻判定ではありません。読取のみ・保存変更なし。');out.textContent=lines.join('\n');
 }
+
+// 4.18.6: read-only historical comparison; never advance or persist the world.
+function longBaseline4186(world){
+ const fmt=(v,d=2)=>Number.isFinite(v)?v.toFixed(d):'—',avg=a=>a.length?a.reduce((n,v)=>n+v,0)/a.length:null;
+ const {years}=financeBaseline4185(world),hist=new Map();
+ for(const h of world.history||[])if(Number.isInteger(h.year)&&h.year<world.year&&Array.isArray(h.teams)&&h.teams.length&&h.teams.every(t=>Array.isArray(t.players)))hist.set(h.year,h);
+ const lines=[];for(const h of [...hist.values()].sort((a,b)=>a.year-b.year).slice(-10)){
+ const b=battingBaseline4180(h.teams),p=pitchingBaseline4181(h.teams),f=fieldBaseline4182(h.teams),ps=h.teams.flatMap(t=>t.players),ages=ps.map(x=>x.age).filter(Number.isFinite),cash=[...(years.get(h.year)?.values()||[])];
+ lines.push(`${h.year}年（保存済み年度 / ${h.teams.length}球団 / 延べ${b.games}球団試合）`,`打率 ${fmt(b.avg,3)} / OPS ${fmt(b.ops,3)} / 得点 ${fmt(b.runs)} / 本塁打 ${fmt(b.hr)} / 防御率 ${fmt(p.era)} / WHIP ${fmt(p.whip)}`,`盗塁/試合 ${fmt(f.sbGame)} / 失策/試合 ${fmt(f.errorGame)} / 選手記録 ${ps.length}人 / 平均年齢 ${fmt(avg(ages),1)}歳`,`経営通年記録 ${cash.length}球団 / 平均残高 ${fmt(avg(cash.map(x=>x.cash/10000)))}億円 / 赤字 ${cash.filter(x=>x.income<x.cost).length}球団`,`基本成績異常（打撃/投手/守備） ${b.bad}/${p.bad}/${f.bad}件`);
+ }
+ const teams=world.teams,b=battingBaseline4180(teams),p=pitchingBaseline4181(teams),f=fieldBaseline4182(teams),g=growthBaseline4183(teams,world.year),d=draftBaseline4184(world),e=financeBaseline4185(world),ps=g.rows.map(r=>r.p),ids=ps.map(x=>x.id),good=e.rows.filter(r=>r.ok),gs=g.summarize(g.rows);
+ lines.push(`${world.year}年 第${world.day}試合日（途中 / ${teams.length}球団）`,`打率 ${fmt(b.avg,3)} / OPS ${fmt(b.ops,3)} / 得点 ${fmt(b.runs)} / 本塁打 ${fmt(b.hr)} / 防御率 ${fmt(p.era)} / WHIP ${fmt(p.whip)}`,`盗塁/試合 ${fmt(f.sbGame)} / 失策/試合 ${fmt(f.errorGame)}`,`現役 ${ps.length}人 / 平均年齢 ${fmt(avg(ps.map(x=>x.age).filter(Number.isFinite)),1)}歳 / 平均能力 ${fmt(gs.mean)} / 前年末比 ${fmt(gs.delta)} / S能力 ${gs.elite}人`,`ドラフト履歴 ${d.cohorts.length}年 / 現役指名選手 ${ps.filter(x=>d.seen.has(x.id)).length}人`,`平均資金 ${fmt(avg(good.map(r=>r.e.cash/10000)))}億円 / 今季平均収支 ${fmt(avg(good.map(r=>r.net/10000)))}億円 / 赤字 ${good.filter(r=>r.net<0).length}球団`,`基本成績異常（打撃/投手/守備） ${b.bad}/${p.bad}/${f.bad}件 / 能力異常 ${gs.bad}人`,`現役ID重複 ${ids.length-new Set(ids).size}件 / 欠損 ${ids.filter(x=>x==null).length}件 / 指名ID重複 ${d.duplicates}件 / 欠損 ${d.missing}件`,`経営異常・欠損 ${e.rows.length-good.length}球団 / 年俸異常 ${e.rows.reduce((n,r)=>n+r.badSalary,0)}人`);
+ return [`保存済み年度 ${hist.size}年（直近10年表示）`,...lines];
+}
+function auditLong4186(){
+ const out=$('longAudit4186');if(!out)return;if(!milestoneTestAllowed4141()){out.textContent='進行・保存を停止し、シーズン中の検証専用セーブで実行してください。';return;}
+ const before=JSON.stringify(s),start=performance.now();try{const lines=longBaseline4186(s);const elapsed=performance.now()-start;out.textContent=[...lines,`集計処理 ${elapsed.toFixed(1)}ms（保存・試合進行時間ではありません）`,'元データ変更なし：'+(before===JSON.stringify(s)?'正常':'要確認'),'保存済み年度の選手成績のみ。過年度の能力推移は未保存の場合比較不可。年度途中と通年、球団数の違いに注意。人工設定済みデータは自然なバランス評価に使用しないでください。読取のみ・保存変更なし。'].join('\n');}catch(e){out.textContent='集計失敗：'+String(e.message||e);}
+}
