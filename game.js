@@ -3867,3 +3867,29 @@ const draw4165=drawWatch;drawWatch=function(){const r=draw4165();if(!live){focus
  select.value=focus4165.id;select.onchange=()=>{stopWatch();focus4165.id=select.value;drawWatch();};label.append(select);panel.append(label);
  const button=document.createElement('button');button.textContent=focusActive4165?'注目観戦中':'注目観戦を開始';button.disabled=!focus4165.id||focusActive4165;button.onclick=focusStart4165;panel.append(button);
  const info=document.createElement('small');info.textContent=focusActive4165?(focusDelay4165(live.frame,focus4165.id)===1500?'注目選手の出番：ゆっくり進行':'その他の選手：高速進行'):'対象の打席・登板は1.5秒、その他は0.15秒／プレー。';panel.append(info);controls.before(panel);return r;};
+
+// 4.16.6: read-only synthetic checks of special-scene predicates and cards.
+function auditScenes4166(){
+ const out=$('sceneAudit4166');if(!out)return;
+ if(!milestoneTestAllowed4141()){out.textContent='検証専用セーブで実行してください。';return;}
+ const rows=[];function check(name,fn){try{rows.push([name,!!fn()]);}catch(e){rows.push([name,false]);}}
+ const before=JSON.stringify(s);
+ const x={side:1,inn:10,runs:[6,7],sc:1,event:'犠牲フライ',b:'検証選手'};
+ check('延長サヨナラ判定',()=>walkoff4162([x],1)===x);
+ check('同点・序盤・表の誤判定防止',()=>[{...x,runs:[6,6]},{...x,inn:8},{...x,side:0},{...x,sc:0}].every(y=>!walkoff4162([y],1)));
+ check('サヨナラカード生成',()=>walkoffCard4162({a:0,h:1},x).querySelectorAll('.celebrationRecord4160').length===1);
+ const g={year:2027,day:140},e={day:140,text:'リーグ優勝決定！',team:'検証球団'},w={magic320:{year:2027,events:[e,e]},teams:[{name:e.team}],club:0};
+ check('リーグ優勝・同日重複防止',()=>leagueScenes4163(w,g).length===1);
+ check('リーグ優勝・別日別年除外',()=>!leagueScenes4163(w,{...g,day:139}).length&&!leagueScenes4163(w,{...g,year:2028}).length);
+ check('リーグ優勝カード生成',()=>leagueCard4163(w,g,[e]).textContent.includes('リーグ優勝決定！'));
+ const last={h:0,a:1,hr:3,ar:2,logs:[x]},c={year:2027,names:['検証A','検証B'],japan340:{done:true,ids:[0,1],w:[4,2],winner:0,games:[last]}};
+ check('日本一・4勝確定',()=>japanScene4164(c,last,1)?.wins===4);
+ check('日本一・試合途中と未確定の除外',()=>!japanScene4164(c,last,0)&&!japanScene4164({...c,japan340:{...c.japan340,done:false}}));
+ check('日本一カード重複防止',()=>{const host=document.createElement('div');const scene=japanScene4164(c);placeJapan4164(host,scene);placeJapan4164(host,scene);return host.querySelectorAll('.japanScene4164').length===1;});
+ const p={id:123,name:'検証選手',pos:'中'};
+ check('引退選手の打席演出',()=>farewellScenes4161({batterId:123},[],0,[p],false).length===1&&!farewellScenes4161({batterId:124},[],0,[p],false).length);
+ check('引退選手の登板演出',()=>farewellScenes4161({pitcherId:123},[],0,[{...p,pos:'投'}],false).length===1);
+ check('注目観戦・野手投手の速度差',()=>focusDelay4165({batterId:123},'123')===1500&&focusDelay4165({pitcherId:123},'123')===1500&&focusDelay4165({batterId:124,pitcherId:125},'123')===150);
+ check('元データ変更なし',()=>before===JSON.stringify(s));
+ out.textContent='特別演出内部検査：'+(rows.every(r=>r[1])?'正常':'要確認')+'\n'+rows.map(r=>r[0]+'：'+(r[1]?'正常':'要確認')).join('\n')+'\n大記録は下の専用検査で確認。\n実試合・再観戦・Safariの表示は別途確認。\n読取のみ・保存変更なし';
+}
