@@ -3985,3 +3985,28 @@ function auditField4182(){
  const rows=teams.flatMap(t=>t.players.map(p=>({p,team:t.name}))),leaders=k=>rows.filter(x=>x.p[k]>0).sort((a,b)=>b.p[k]-a.p[k]).slice(0,5).map(x=>`${x.p.name}（${x.team}） ${x.p[k]}`).join(' / ')||'—';
  out.textContent=[`${s.year}年 第${s.day}試合日 / ${seasonLength493(teams)}試合予定`,...report('全球団',teams),...[...new Set(teams.map((t,i)=>teamLeague493(t,i)))].flatMap(l=>report('リーグ '+(l+1),teams.filter((t,i)=>teamLeague493(t,i)===l))),'盗塁上位：'+leaders('sb'),'失策上位：'+leaders('e'),'元データ変更なし：'+(before===JSON.stringify(s)?'正常':'要確認'),'守備率・阻止率は詳細記録が完全な選手のみの集計。刺殺・補殺はゲーム内記録に基づく参考値。人工設定済みデータは自然なバランス評価に使用しないでください。'].join('\n');
 }
+
+// 4.18.3: read-only age cohorts and matched prior-year ability comparisons.
+function growthBaseline4183(teams,year){
+ const rows=teams.flatMap(t=>t.players.map(p=>{
+ const keys=indices221(p).filter(i=>!(p.pos==='投'&&i===0));
+ const valid=keys.every(i=>Number.isFinite(p.a?.[i])&&p.a[i]>=0&&p.a[i]<=100);
+ const prev=(p.extra?.history||[]).filter(h=>h.year===year-1&&Array.isArray(h.a)).at(-1);
+ const comparable=valid&&prev&&keys.every(i=>Number.isFinite(prev.a[i])&&prev.a[i]>=0&&prev.a[i]<=100);
+ const mean=valid?keys.reduce((a,i)=>a+p.a[i],0)/keys.length:null;
+ const delta=comparable?keys.reduce((a,i)=>a+p.a[i]-prev.a[i],0)/keys.length:null;
+ return {p,team:t.name,mean,delta,valid,keys};
+ }));
+ const summarize=rs=>{const v=rs.filter(r=>r.valid),c=rs.filter(r=>r.delta!==null),avg=(a,k)=>a.length?a.reduce((n,r)=>n+r[k],0)/a.length:null;return {count:rs.length,valid:v.length,comp:c.length,mean:avg(v,'mean'),delta:avg(c,'delta'),up:c.filter(r=>r.delta>0).length,down:c.filter(r=>r.delta<0).length,flat:c.filter(r=>r.delta===0).length,elite:v.filter(r=>r.keys.some(i=>r.p.a[i]>=90)).length,bad:rs.length-v.length};};
+ return {rows,summarize};
+}
+function auditGrowth4183(){
+ const out=$('growthAudit4183');if(!out)return;
+ if(!milestoneTestAllowed4141()){out.textContent='進行・保存を停止し、シーズン中の検証専用セーブで実行してください。';return;}
+ const before=JSON.stringify(s),{rows,summarize}=growthBaseline4183(s.teams,s.year),fmt=v=>Number.isFinite(v)?v.toFixed(2):'—';
+ const report=(label,rs)=>{const a=summarize(rs);return [`${label}：${a.count}人 / 平均能力 ${fmt(a.mean)} / S能力保有 ${a.elite}人`,`前年末比較 ${a.comp}人 / 平均変化 ${fmt(a.delta)} / 上昇 ${a.up} / 低下 ${a.down} / 不変 ${a.flat} / 比較不可 ${a.count-a.comp}`,`能力値異常 ${a.bad}人`];};
+ const groups=[['24歳以下',p=>p.age<=24],['25〜29歳',p=>p.age>=25&&p.age<=29],['30〜34歳',p=>p.age>=30&&p.age<=34],['35歳以上',p=>p.age>=35]];
+ const leaders=dir=>rows.filter(r=>r.delta!==null&&r.delta*dir>0).sort((a,b)=>dir*(b.delta-a.delta)).slice(0,5).map(r=>`${r.p.name}（${r.team}・${r.p.age}歳） ${fmt(r.delta)}`).join(' / ')||'—';
+ const types={};for(const r of rows){const k=r.p.dev?.profile423||'未記録';types[k]=(types[k]||0)+1;}
+ out.textContent=[`${s.year}年 第${s.day}試合日 / ${s.teams.length}球団`,...report('全球団',rows),...['野手','投手'].flatMap(k=>{const rs=rows.filter(r=>(r.p.pos==='投')===(k==='投手'));return [...report(k,rs),...groups.flatMap(([l,f])=>report(k+' '+l,rs.filter(r=>f(r.p))))];}),'成長タイプ分布：'+Object.entries(types).map(([k,n])=>k+' '+n+'人').join(' / '),'成長上位：'+leaders(1),'衰退上位：'+leaders(-1),'元データ変更なし：'+(before===JSON.stringify(s)?'正常':'要確認'),'前年末から現在までの同一選手比較。球速は平均から除外。比較不能者は変化集計から除外。現役選手のみのため引退者を含む長期推移は別途検証。読取のみ・保存変更なし。'].join('\n');
+}
