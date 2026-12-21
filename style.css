@@ -59,3 +59,15 @@ body{font:15px system-ui,sans-serif;background:#eef3f0;color:#172e27;margin:0}ma
 #retirement450 .farewellDate4173{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:8px 0 3px;}
 #retirement450 .farewellDate4173>span{white-space:nowrap;flex:none;}
 #retirement450 .farewellDate4173 select{min-width:0;max-width:100%;margin:0;flex:1 1 210px;}
+
+/* 4.17.4: consistent controls; preserve existing semantic colors and handlers. */
+button,select{box-sizing:border-box;min-height:40px;line-height:1.35;border-radius:8px;vertical-align:middle;}
+button{cursor:pointer;touch-action:manipulation;white-space:normal;overflow-wrap:anywhere;}
+button:disabled{cursor:default;opacity:1;color:#63758a;background:#eef2f6;border-color:#d3dde7;}
+button:focus-visible,select:focus-visible{outline:2px solid #b38b42;outline-offset:2px;}
+.controls,.offnav32{gap:6px;align-items:center;}
+.controls>button,.offnav32>button{margin:0;}
+#results .watchSituation4156 .watchBatter4151,#results .watchSituation4156 .watchNext4151,#results .watchPitcher4150{line-height:1.65;}
+#results .watchSituation4156 .name273{display:inline-block;white-space:nowrap;line-height:1.35;padding:2px 6px!important;margin:2px 1px;vertical-align:middle;}
+#results .watchSituation4156 .watchBatter4151{margin-bottom:6px;}
+#results .watchSituation4156 .watchNext4151{margin-top:6px;}

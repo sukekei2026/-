@@ -40,3 +40,12 @@ main{padding:10px;min-width:0}section{min-width:0;overflow-wrap:anywhere}button,
 
 /* 4.17.3: readable narrow-screen result rows and date controls. */
 @media(max-width:480px){#result266 .resultMeta4173{font-size:14px;}#retirement450 .farewellDate4173 select{width:100%;flex-basis:100%;}#result266 th,#result266 td{padding-block:7px;}}
+
+/* 4.17.4: touch targets on main controls, not compact table actions. */
+@media(max-width:600px){
+ #tabs button,#results .watchControls4156 button,.focus4165 button,.focus4165 select,#autoPanel156 button,#retirement450 button,#retirement450 select,#saveControls276 button{min-height:44px;}
+ #results .watchControls4156{gap:8px;}
+ #results .watchControls4156 button{padding:10px 6px;}
+ #retirement450 button{margin-block:4px;}
+ #retirement450 select{max-width:100%;}
+}
