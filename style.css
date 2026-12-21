@@ -41,3 +41,5 @@ body{font:15px system-ui,sans-serif;background:#eef3f0;color:#172e27;margin:0}ma
 .public41135 .dev41135{display:none!important;}
 
 .milestoneNear4140{color:#9a5700;font-weight:800;}
+
+.watchPitcher4150{color:#fff;background:rgba(255,255,255,.09);border-top:1px solid rgba(255,255,255,.3);padding:10px 6px;margin:8px 0 0;font-size:1rem;overflow-wrap:anywhere;}
