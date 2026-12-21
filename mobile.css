@@ -3,3 +3,17 @@ main{padding:10px;min-width:0}section{min-width:0;overflow-wrap:anywhere}button,
 
 .watchToday4155{font-size:.82rem;line-height:1.5;color:#e2edf6;margin:5px 0 8px;overflow-wrap:anywhere;text-align:center;}
 .watchPitcher4150 .watchToday4155{margin:5px 0 0;}
+
+/* 4.15.6: compact mobile watch layout, scoped to observation. */
+#results .watchSituation4156{position:static!important;overflow:visible;padding:10px 9px;margin-top:5px;}
+#results .watchSituation4156 h2{font-size:clamp(1rem,4.2vw,1.35rem);line-height:1.35;margin:8px 0;}
+#results .watchSituation4156 .watchBatter4151{margin:8px 0 3px;}
+#results .watchSituation4156 .watchNext4151{margin:3px 0 5px;}
+#results .watchSituation4156 .watchPitcher4150{margin:6px 0 0;padding:7px 5px;font-size:.92rem;}
+#results .watchSituation4156 .watchToday4155{font-size:.78rem;line-height:1.45;margin:4px 0;white-space:normal;}
+#results .watchNotices4156{display:grid;gap:4px;margin:6px 0;}
+#results .watchNotices4156 .farewell4134{margin:0;}
+#results .watchField4156{margin:6px auto!important;}
+#results .watchControls4156{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:6px 0;}
+#results .watchControls4156 button{margin:0;min-height:40px;width:100%;white-space:normal;}
+@media(min-width:600px){#results .watchControls4156{grid-template-columns:repeat(3,minmax(0,1fr));}}
