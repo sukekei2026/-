@@ -3917,3 +3917,23 @@ const draw4172=drawWatch;drawWatch=function(){const r=draw4172();if(!live&&!repl
  watchName4172(root.querySelector('.watchNext4151'),f.nextBatter4151,bat,null);
  watchName4172(root.querySelector('.watchPitcher4150'),live?f.pitcher:f.p,pit,live?f.pitcherId:f.pid);
  return r;};
+
+// 4.17.5: read-only design checks; synthetic DOM is detached after inspection.
+function auditDesign4175(){
+ const out=$('designAudit4175');if(!out)return;
+ if(!milestoneTestAllowed4141()){out.textContent='検証専用セーブで実行してください。';return;}
+ const before=JSON.stringify(s),rows=[];
+ const check=(name,fn)=>{try{rows.push([name,!!fn()]);}catch(e){rows.push([name,false]);}};
+ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ check('捕手・内野・外野の基本色',()=>same(['捕','遊','外'].map(pos=>palette273({pos})[0]),['#9ec8f2','#f5df91','#b9e2b0']));
+ check('複数守備位置・3色・同系色重複防止',()=>same(palette273({pos:'捕',extra:{apt:{一:1,二:1,外:1}}}),['#9ec8f2','#f5df91','#b9e2b0']));
+ check('適性ゼロの色を除外',()=>palette273({pos:'遊',extra:{apt:{捕:0,外:0}}}).length===1);
+ check('投手の先発・救援・兼任色',()=>same([palette273({pos:'投',roleApt248:{starter:1}}),palette273({pos:'投',roleApt248:{relief:1}}),palette273({pos:'投',roleApt248:{starter:1,closer:1}})],[['#e88c9a'],['#f7cbd2'],['#e88c9a','#f7cbd2']]));
+ check('選手名の色付き要素生成',()=>{const el=document.createElement('span');paint273(el,{pos:'捕'});return el.classList.contains('name273')&&!!el.style.background&&!!el.style.color;});
+ check('能力ランク S〜G',()=>same([90,80,70,60,50,40,20,0].map(rank),['S','A','B','C','D','E','F','G']));
+ check('球速・未判明能力の表示',()=>value221({pos:'投'},0,80).includes('160 km/h')&&rankBadge(NaN).includes('abilityUnknown4171'));
+ check('観戦時の同姓同名誤着色防止',()=>{const el=document.createElement('div');el.textContent='検証選手';const ps=[{id:1,name:'検証選手',pos:'捕'},{id:2,name:'検証選手',pos:'外'}];watchName4172(el,'検証選手',ps,null);if(el.querySelector('.name273'))return false;watchName4172(el,'検証選手',ps,2);return !!el.querySelector('.name273');});
+ check('主要ナビゲーションの操作要素',()=>document.querySelectorAll('#tabs button').length>=6);
+ check('元データ変更なし',()=>before===JSON.stringify(s));
+ out.textContent='デザイン内部検査：'+(rows.every(r=>r[1])?'正常':'要確認')+'\n'+rows.map(r=>r[0]+'：'+(r[1]?'正常':'要確認')).join('\n')+'\n実際の余白・ボタン位置・Safariの表示は実機および第三者テストで確認。\n読取のみ・保存変更なし';
+}
