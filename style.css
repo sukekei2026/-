@@ -39,3 +39,5 @@ body{font:15px system-ui,sans-serif;background:#eef3f0;color:#172e27;margin:0}ma
 
 /* 4.11.35: hide diagnostics without removing their DOM or handlers. */
 .public41135 .dev41135{display:none!important;}
+
+.milestoneNear4140{color:#9a5700;font-weight:800;}
