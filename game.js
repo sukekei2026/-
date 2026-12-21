@@ -3715,4 +3715,27 @@ const result4145=result266;result266=function(){result4145();const games=s.resul
 const skip4145=skipWatch;skipWatch=function(){if(live&&achievementLive4145)return batchWatch4144(false);return skip4145();};
 const inning4145=inningWatch;inningWatch=function(){if(live&&achievementLive4145)return batchWatch4144(true);return inning4145();};
 
+// 4.14.6: read-only milestone audit; synthetic boundary tests use detached objects.
+function auditMilestone4146(){
+ const out=$('milestoneAudit4146');if(!out)return;
+ if(!devMode41135||!testSize4133||!s||!idle4113()){out.textContent='検証専用枠で進行終了後に実行してください。';return;}
+ const raw=JSON.stringify(s),lines=[];let bad=0;
+ const check=(label,ok)=>{lines.push(label+'：'+(ok?'正常':'要確認'));if(!ok)bad++;};
+ try{
+ const rules=milestoneRules4142(),keys=rules.map(r=>[r.id,r.k,r.target,r.period,r.period==='year'?r.year:0].join(':'));
+ check('検証枠の分離',s.testWorld4133===testSize4133&&db271?.name===testDB4133(testSize4133));
+ check('停止条件の上限・重複',rules.length<=100&&new Set(keys).size===keys.length);
+ check('停止条件の形式',rules.every(r=>Object.hasOwn(labels352,r.k)&&['career','year'].includes(r.period)&&Number.isFinite(r.target)&&r.target>0&&[1,2,5,10,20,50,100].includes(r.left)&&typeof r.enabled==='boolean'));
+ const hits=milestoneHits4143(s);check('残り数の整合性',hits.every(x=>Number.isFinite(x.value)&&x.left===x.r.target-x.value));
+ const p={id:-1,name:'検査用',h:1999},ctx={rows:[{p,k:'h',period:'career',offset:0,prev:1999,targets:[2000]}],events:[]};
+ check('達成前は通知なし',achievementScan4145(ctx,{inn:1,side:0}).length===0);p.h=2000;
+ check('達成時に通知',achievementScan4145(ctx,{inn:1,side:0}).length===1&&ctx.events[0].target===2000);
+ check('同一達成の再通知なし',achievementScan4145(ctx,{inn:1,side:0}).length===0&&ctx.events.length===1);
+ let count=0,logs=0;for(const g of s.results266||[]){const es=g.achievement4145||[];count+=es.length;const valid=e=>e&&Object.hasOwn(labels352,e.k)&&['career','year'].includes(e.period)&&Number.isFinite(e.target)&&e.target>0;const key=e=>[e.id,e.k,e.period,e.target].join(':');if(es.length){check('第'+g.day+'試合日 達成履歴の形式・重複',es.every(valid)&&new Set(es.map(key)).size===es.length);const le=(g.logs||[]).flatMap(l=>l.achievement4145||[]);logs+=le.length;check('第'+g.day+'試合日 再観戦記録との対応',le.every(e=>valid(e)&&es.some(x=>key(x)===key(e))));}}
+ lines.push('登録 '+rules.length+'件 / 有効な現役対象 '+hits.length+'件','保存済み達成 '+count+'件 / 再観戦通知 '+logs+'件');if(!count)lines.push('保存済み達成なし：実試合で達成後、試合終了まで進めて再検査してください。');
+ }catch(e){bad++;lines.push('検査エラー：'+e.message);}
+ check('元データ変更なし',JSON.stringify(s)===raw);
+ out.textContent=[bad?'大記録内部検査：要確認 '+bad+'件':'大記録内部検査：正常',...lines,'実際の自動停止・再観戦表示・再起動後の復元は別途確認','読取のみ・保存変更なし'].join('\n');
+}
+
 start3013();
