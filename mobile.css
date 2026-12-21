@@ -29,3 +29,5 @@ main{padding:10px;min-width:0}section{min-width:0;overflow-wrap:anywhere}button,
 @media(prefers-reduced-motion:reduce){.celebrationNew4160{animation:none}}
 /* Extra scroll room below the page on mobile Safari. */
 @media(max-width:600px){main{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px));}}
+
+.farewellScene4161{background:linear-gradient(135deg,#203c50,#314a48);border-color:#d9c28a}.farewellScene4161 .celebrationRecord4160{font-size:1.25rem}
