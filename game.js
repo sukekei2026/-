@@ -4010,3 +4010,21 @@ function auditGrowth4183(){
  const types={};for(const r of rows){const k=r.p.dev?.profile423||'未記録';types[k]=(types[k]||0)+1;}
  out.textContent=[`${s.year}年 第${s.day}試合日 / ${s.teams.length}球団`,...report('全球団',rows),...['野手','投手'].flatMap(k=>{const rs=rows.filter(r=>(r.p.pos==='投')===(k==='投手'));return [...report(k,rs),...groups.flatMap(([l,f])=>report(k+' '+l,rs.filter(r=>f(r.p))))];}),'成長タイプ分布：'+Object.entries(types).map(([k,n])=>k+' '+n+'人').join(' / '),'成長上位：'+leaders(1),'衰退上位：'+leaders(-1),'元データ変更なし：'+(before===JSON.stringify(s)?'正常':'要確認'),'前年末から現在までの同一選手比較。球速は平均から除外。比較不能者は変化集計から除外。現役選手のみのため引退者を含む長期推移は別途検証。読取のみ・保存変更なし。'].join('\n');
 }
+
+// 4.18.4: read-only draft cohorts and current roster succession.
+function draftBaseline4184(world){
+ const rows=growthBaseline4183(world.teams,world.year).rows,active=new Map(rows.map(r=>[r.p.id,r])),seen=new Set(),cohorts=[];let duplicates=0,missing=0;
+ for(const h of world.draftHistory32||[]){const entries=h.entries||[],signed=entries.filter(e=>e.result==='指名'),unique=[];for(const e of signed){if(e.id==null){missing++;continue;}if(seen.has(e.id)){duplicates++;continue;}seen.add(e.id);unique.push(e);}
+ const survivors=unique.map(e=>active.get(e.id)).filter(Boolean);cohorts.push({year:h.year,signed:signed.length,declined:entries.filter(e=>e.result==='辞退').length,unique:unique.length,survivors,pitch:unique.filter(e=>e.pos==='投').length,first:unique.filter(e=>e.round===1).length});}
+ return {rows,cohorts,duplicates,missing,seen};
+}
+function auditDraft4184(){
+ const out=$('draftAudit4184');if(!out)return;
+ if(!milestoneTestAllowed4141()){out.textContent='進行・保存を停止し、シーズン中の検証専用セーブで実行してください。';return;}
+ const before=JSON.stringify(s),a=draftBaseline4184(s),fmt=v=>Number.isFinite(v)?v.toFixed(2):'—',mean=rs=>{const v=rs.filter(r=>r.mean!==null);return v.length?v.reduce((n,r)=>n+r.mean,0)/v.length:null;};
+ const report=(label,rs)=>`${label}：${rs.length}人 / 24歳以下 ${rs.filter(r=>r.p.age<=24).length} / 25〜29歳 ${rs.filter(r=>r.p.age>=25&&r.p.age<=29).length} / 30〜34歳 ${rs.filter(r=>r.p.age>=30&&r.p.age<=34).length} / 35歳以上 ${rs.filter(r=>r.p.age>=35).length} / 一軍 ${rs.filter(r=>!r.p.farm).length}`;
+ const lines=[`${s.year}年 第${s.day}試合日 / ${s.teams.length}球団`,report('全球団',a.rows),report('野手',a.rows.filter(r=>r.p.pos!=='投')),report('投手',a.rows.filter(r=>r.p.pos==='投'))];
+ const sizes=s.teams.map(t=>t.players.length);lines.push(`保有選手数：最少 ${Math.min(...sizes)} / 最大 ${Math.max(...sizes)} / 平均 ${fmt(sizes.reduce((n,x)=>n+x,0)/sizes.length)}`,`ドラフト履歴 ${a.cohorts.length}年 / 現役の履歴確認済み指名選手 ${a.rows.filter(r=>a.seen.has(r.p.id)).length}人`);
+ for(const c of a.cohorts.slice(-10)){const rs=c.survivors;lines.push(`${c.year}年ドラフト：指名 ${c.signed} / 辞退 ${c.declined} / 1巡目 ${c.first} / 投手 ${c.pitch}`,`現役在籍 ${rs.length}/${c.unique} / 一軍 ${rs.filter(r=>!r.p.farm).length} / 平均能力 ${fmt(mean(rs))} / 今季出場 ${rs.filter(r=>r.p.g>0).length}`);}
+ const recent=a.rows.filter(r=>a.seen.has(r.p.id)&&r.mean!==null).sort((x,y)=>y.mean-x.mean).slice(0,5);lines.push('現役ドラフト出身能力上位：'+(recent.map(r=>`${r.p.name}（${r.team}・${r.p.age}歳） ${fmt(r.mean)}`).join(' / ')||'—'),`指名履歴の重複ID ${a.duplicates}件 / ID欠損 ${a.missing}件`,`現役選手ID重複 ${a.rows.length-new Set(a.rows.map(r=>r.p.id)).size}件`,'元データ変更なし：'+(before===JSON.stringify(s)?'正常':'要確認'),'保存済み指名履歴のみ。現役在籍は現在の球団所属を示し、退団・引退の区別や入団時能力は判定しません。直近10年を表示。読取のみ・保存変更なし。');out.textContent=lines.join('\n');
+}
