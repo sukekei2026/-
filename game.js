@@ -3969,3 +3969,19 @@ function auditPitch4181(){
  const leaders=(k,rate=false)=>[...(rate?a.q:a.pit.filter(p=>p.g>0))].filter(p=>metricValue(p,k)!==null).sort((x,y)=>(rate?1:-1)*(metricValue(x,k)-metricValue(y,k))).slice(0,5).map(p=>p.name+'（'+names.get(p)+'） '+fmt(metricValue(p,k),rate?2:0)).join(' / ')||'—';
  out.textContent=[`${s.year}年 第${s.day}試合日 / ${seasonLength493(teams)}試合予定`,...report('全球団',teams),...[...new Set(teams.map((t,i)=>teamLeague493(t,i)))].flatMap(l=>report('リーグ '+(l+1),teams.filter((t,i)=>teamLeague493(t,i)===l))),'防御率上位：'+leaders('era',true),'勝利上位：'+leaders('w'),'奪三振上位：'+leaders('pk'),'セーブ上位：'+leaders('sv'),'ホールド上位：'+leaders('hd'),'元データ変更なし：'+(before===JSON.stringify(s)?'正常':'要確認'),'一軍保存成績のみ。人工設定済みデータは自然なバランス評価に使用しないでください。'].join('\n');
 }
+
+// 4.18.2: read-only running and fielding baseline; exclude incomplete fielding records from rates.
+function fieldBaseline4182(teams){
+ const {b,p,games,bat,pit}=balanceAggregate470(teams),all=[...bat,...pit],n=(o,k)=>Number(o[k])||0,ratio=(a,d)=>d>0?a/d:null;
+ const sb=n(b,'sb')+n(p,'sb'),cs=n(b,'cs')+n(p,'cs'),errors=n(b,'e')+n(p,'e');
+ const complete=all.filter(x=>x.statYear275!=null&&!x.partial275),sum=(arr,k)=>arr.reduce((a,x)=>a+n(x,k),0),po=sum(complete,'po275'),as=sum(complete,'as275'),e=sum(complete,'e'),ca=sum(complete,'ca275'),cc=sum(complete,'cc275');
+ return {games,sb,cs,errors,success:ratio(sb,sb+cs),sbGame:ratio(sb,games),attemptGame:ratio(sb+cs,games),errorGame:ratio(errors,games),fp:ratio(po+as,po+as+e),caught:ratio(cc,ca),ca,cc,po,as,complete:complete.length,total:all.length,partial:all.filter(x=>x.g>0&&(x.statYear275==null||x.partial275)).length,thirty:all.filter(x=>x.sb>=30).length,forty:all.filter(x=>x.sb>=40).length,bad:all.filter(x=>['sb','cs','e','po275','as275','ca275','cc275'].some(k=>x[k]!=null&&(!Number.isInteger(Number(x[k]))||Number(x[k])<0))||n(x,'cc275')>n(x,'ca275')).length};
+}
+function auditField4182(){
+ const out=$('fieldAudit4182');if(!out)return;
+ if(!milestoneTestAllowed4141()){out.textContent='進行・保存を停止し、シーズン中の検証専用セーブで実行してください。';return;}
+ const before=JSON.stringify(s),teams=s.teams,fmt=(v,d=2)=>Number.isFinite(v)?v.toFixed(d):'—',pct=v=>v==null?'—':fmt(v*100,1)+'%';
+ const report=(label,ts)=>{const a=fieldBaseline4182(ts);return [`${label}：${ts.length}球団 / 延べ${a.games}球団試合`,`盗塁 ${a.sb} / 盗塁死 ${a.cs} / 成功率 ${pct(a.success)}`,`1球団1試合：盗塁 ${fmt(a.sbGame)} / 企図 ${fmt(a.attemptGame)} / 失策 ${fmt(a.errorGame)}`,`30盗塁以上 ${a.thirty}人 / 40盗塁以上 ${a.forty}人`,`失策合計 ${a.errors} / 守備率 ${fmt(a.fp,3)} / 刺殺 ${a.po} / 補殺 ${a.as}`,`捕手盗塁阻止 ${a.cc}/${a.ca} / 阻止率 ${pct(a.caught)}`,`守備詳細の部分記録・未記録（出場者） ${a.partial}人 / 基本成績の異常 ${a.bad}件`];};
+ const rows=teams.flatMap(t=>t.players.map(p=>({p,team:t.name}))),leaders=k=>rows.filter(x=>x.p[k]>0).sort((a,b)=>b.p[k]-a.p[k]).slice(0,5).map(x=>`${x.p.name}（${x.team}） ${x.p[k]}`).join(' / ')||'—';
+ out.textContent=[`${s.year}年 第${s.day}試合日 / ${seasonLength493(teams)}試合予定`,...report('全球団',teams),...[...new Set(teams.map((t,i)=>teamLeague493(t,i)))].flatMap(l=>report('リーグ '+(l+1),teams.filter((t,i)=>teamLeague493(t,i)===l))),'盗塁上位：'+leaders('sb'),'失策上位：'+leaders('e'),'元データ変更なし：'+(before===JSON.stringify(s)?'正常':'要確認'),'守備率・阻止率は詳細記録が完全な選手のみの集計。刺殺・補殺はゲーム内記録に基づく参考値。人工設定済みデータは自然なバランス評価に使用しないでください。'].join('\n');
+}
