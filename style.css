@@ -48,3 +48,14 @@ body{font:15px system-ui,sans-serif;background:#eef3f0;color:#172e27;margin:0}ma
 
 /* 4.17.1 shared ability badges */
 .rank.speed4171{white-space:nowrap;font-variant-numeric:tabular-nums}.abilityUnknown4171{color:#64748b;white-space:nowrap}.rank{vertical-align:middle;line-height:1.35}
+
+/* 4.17.3: consistent result typography, preserve positional colors. */
+#result266 .resultMeta4173{line-height:1.65;padding:3px 0;overflow-wrap:anywhere;}
+#result266 .resultMeta4173 .name273{display:inline-block;white-space:nowrap;overflow-wrap:normal;max-width:100%;box-sizing:border-box;line-height:1.4;vertical-align:baseline;padding:2px 6px!important;margin:1px 2px;}
+#result266 table,#players table,#recordTable table,#standings table{font-variant-numeric:tabular-nums;}
+#result266 th,#players th,#recordTable th{background-color:#294975;color:#fff;}
+#result266 td,#players td,#recordTable td{border-bottom-color:#dce3e8;}
+#result266 h4{line-height:1.45;margin:14px 0 8px;}
+#retirement450 .farewellDate4173{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:8px 0 3px;}
+#retirement450 .farewellDate4173>span{white-space:nowrap;flex:none;}
+#retirement450 .farewellDate4173 select{min-width:0;max-width:100%;margin:0;flex:1 1 210px;}
