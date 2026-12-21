@@ -3807,3 +3807,17 @@ drawWatch=function(){const result=draw4161();const root=$('results'),panel=root?
  for(const scene of scenes){const item=document.createElement('div');item.className='celebrationItem4160';for(const [cls,txt] of [['celebrationLabel4160',scene.label],['celebrationName4160',scene.name+' 選手'],['celebrationRecord4160',scene.detail],['celebrationLabel4160','長年のご活躍、お疲れさまでした']]){const el=document.createElement('div');el.className=cls;el.textContent=txt;item.append(el);}card.append(item);}
  const anchor=root.querySelector('.celebration4160')||root.querySelector('.watchNotices4156')||panel;anchor.after(card);farewellFrame4161=key;return result;
 };
+
+// 4.16.2: derive walk-off scenes from the actual scoring play, including extra innings.
+function walkoff4162(logs,end){
+ let x=logs?.[end-1];if(x?.event==='引退試合・交代')x=logs[end-2];if(!x||x.side!==1||x.inn<9||!Array.isArray(x.runs)||!(x.sc>0)||!(x.runs[1]>x.runs[0])||x.runs[1]-x.sc>x.runs[0])return null;
+ return x;
+}
+function walkoffCard4162(g,x){
+ const card=document.createElement('div');card.className='celebration4160 walkoff4162 celebrationNew4160';card.setAttribute('role','status');
+ const label=x.event==='本塁打'?'サヨナラ本塁打！':/安打|塁打/.test(x.event)?'サヨナラタイムリー！':'サヨナラ勝利！';
+ for(const [cls,txt] of [['celebrationLabel4160',x.inn+'回裏・試合終了'],['celebrationRecord4160',label],['celebrationName4160',s.teams[g.h].name+' 勝利'],['celebrationLabel4160',x.b+' ／ '+x.event],['celebrationName4160',s.teams[g.a].name+' '+x.runs[0]+' − '+x.runs[1]+' '+s.teams[g.h].name]]){const el=document.createElement('div');el.className=cls;el.textContent=txt;card.append(el);}return card;
+}
+const finish4162=finishWatch;finishWatch=function(g){const x=walkoff4162(g.logs,g.logs?.length);const r=finish4162(g);if(x){const root=$('results');if(root)root.prepend(walkoffCard4162(g,x));}return r;};
+const draw4162=drawWatch;drawWatch=function(){const r=draw4162();if(replay){const x=walkoff4162(replay.g.logs,replay.i);const root=$('results');if(x&&root){const anchor=root.querySelector('.watchSituation4156');if(anchor)anchor.after(walkoffCard4162(replay.g,x));else root.prepend(walkoffCard4162(replay.g,x));stopWatch();}}return r;};
+const result4162=result266;result266=function(){const r=result4162();const games=s.results266||[],g=games[resultIndex266]||games.at(-1)||s.last.find(x=>x.h===s.club||x.a===s.club);const x=walkoff4162(g?.logs,g?.logs?.length);if(x)$('result266')?.prepend(walkoffCard4162(g,x));return r;};
