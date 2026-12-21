@@ -3953,3 +3953,19 @@ function auditBat4180(){
  const leaders=(key,rate)=>{const a=battingBaseline4180(teams);return (rate?a.qualified:teams.flatMap(t=>t.players.filter(p=>p.pos!=='投'&&p.pa>0))).filter(p=>metricValue(p,key)!==null).sort((x,y)=>metricValue(y,key)-metricValue(x,key)).slice(0,5).map(p=>p.name+' '+fmt(metricValue(p,key),rate?3:0)).join(' / ')||'—';};
  out.textContent=[`${s.year}年 第${s.day}試合日 / ${seasonLength493(teams)}試合予定`,...report('全球団',teams),...([...new Set(teams.map((t,i)=>teamLeague493(t,i)))].map(l=>report('リーグ '+(l+1),teams.filter((t,i)=>teamLeague493(t,i)===l))).flat()),'打率上位：'+leaders('avg',true),'本塁打上位：'+leaders('hr',false),'打点上位：'+leaders('rbi',false),s.day<100?'途中経過：100試合日以降の再検証を推奨。':'終盤の参考値：年度終了後の成績も確認。','元データ変更なし：'+(before===JSON.stringify(s)?'正常':'要確認'),'一軍の保存成績のみ。人工設定済みの検証枠は自然なバランス評価に使用しないでください。'].join('\n');
 }
+
+// 4.18.1: read-only pitching baseline.
+function pitchingBaseline4181(teams){
+ const {p,games,pit}=balanceAggregate470(teams),n=k=>Number(p[k])||0,ratio=(a,d)=>d>0?a/d:null;
+ const q=teams.flatMap(t=>t.players.filter(x=>x.pos==='投'&&x.outs>0&&x.outs>=3*((+t.w||0)+(+t.l||0)+(+t.d||0))));
+ const outs=n('outs');return {games,outs,q,pit,era:ratio(n('er')*27,outs),whip:ratio((n('ph')+n('pbb'))*3,outs),k9:ratio(n('pk')*27,outs),bb9:ratio(n('pbb')*27,outs),h9:ratio(n('ph')*27,outs),appear:ratio(n('g'),games),cg:n('cg275'),sho:n('sho275'),bad:pit.filter(x=>['outs','er','ph','pbb','pk','w','l','sv','hd'].some(k=>x[k]!=null&&(!Number.isFinite(Number(x[k]))||Number(x[k])<0))).length};
+}
+function auditPitch4181(){
+ const out=$('pitchAudit4181');if(!out)return;
+ if(!milestoneTestAllowed4141()){out.textContent='進行・保存を停止し、シーズン中の検証専用セーブで実行してください。';return;}
+ const before=JSON.stringify(s),teams=s.teams,fmt=(v,d=2)=>Number.isFinite(v)?v.toFixed(d):'—';
+ const report=(label,ts)=>{const a=pitchingBaseline4181(ts);return [`${label}：${ts.length}球団 / 延べ${a.games}球団試合`,`防御率 ${fmt(a.era)} / WHIP ${fmt(a.whip)}`,`9回平均：奪三振 ${fmt(a.k9)} / 与四球 ${fmt(a.bb9)} / 被安打 ${fmt(a.h9)}`,`1球団1試合平均登板人数 ${fmt(a.appear)} / 完投 ${a.cg} / 完封 ${a.sho}`,`規定投球回到達 ${a.q.length}人 / 防御率2点未満 ${a.q.filter(x=>metricValue(x,'era')<2).length}人 / 2点台 ${a.q.filter(x=>metricValue(x,'era')>=2&&metricValue(x,'era')<3).length}人`,`基本成績の異常 ${a.bad}件`];};
+ const a=pitchingBaseline4181(teams),names=new Map(teams.flatMap(t=>t.players.map(p=>[p,t.name])));
+ const leaders=(k,rate=false)=>[...(rate?a.q:a.pit.filter(p=>p.g>0))].filter(p=>metricValue(p,k)!==null).sort((x,y)=>(rate?1:-1)*(metricValue(x,k)-metricValue(y,k))).slice(0,5).map(p=>p.name+'（'+names.get(p)+'） '+fmt(metricValue(p,k),rate?2:0)).join(' / ')||'—';
+ out.textContent=[`${s.year}年 第${s.day}試合日 / ${seasonLength493(teams)}試合予定`,...report('全球団',teams),...[...new Set(teams.map((t,i)=>teamLeague493(t,i)))].flatMap(l=>report('リーグ '+(l+1),teams.filter((t,i)=>teamLeague493(t,i)===l))),'防御率上位：'+leaders('era',true),'勝利上位：'+leaders('w'),'奪三振上位：'+leaders('pk'),'セーブ上位：'+leaders('sv'),'ホールド上位：'+leaders('hd'),'元データ変更なし：'+(before===JSON.stringify(s)?'正常':'要確認'),'一軍保存成績のみ。人工設定済みデータは自然なバランス評価に使用しないでください。'].join('\n');
+}
