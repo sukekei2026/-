@@ -36,3 +36,4 @@ main{padding:10px;min-width:0}section{min-width:0;overflow-wrap:anywhere}button,
 
 .japanScene4164{background:linear-gradient(145deg,#171c3b,#403052 55%,#70501c);border:3px double #f5d77e;color:#fff3c5;padding:18px 10px;box-shadow:inset 0 0 18px #eac66e33;}
 .japanScene4164 .celebrationRecord4160{font-size:clamp(1.65rem,8vw,2.5rem);}
+.focus4165{display:grid;gap:8px;padding:12px;margin:10px 0;border:1px solid #b8c9da;border-radius:12px;background:#edf3f8;color:#19344c}.focus4165 label{display:grid;gap:5px}.focus4165 select,.focus4165 button{width:100%;min-height:44px}.focus4165 small{line-height:1.5}

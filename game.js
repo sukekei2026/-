@@ -3848,3 +3848,22 @@ function placeJapan4164(host,scene){if(!host)return;host.querySelectorAll('.japa
 const paint4164=csPaint332;csPaint332=function(){const r=paint4164();const q=csReplay332;if(q)placeJapan4164($('csReplay332'),japanScene4164(q.c,q.g,q.n));return r;};
 const view4164=japanView340;japanView340=function(){const r=view4164();placeJapan4164($('japan340'),japanScene4164(s?.cs330?.[japanYear340==='current'?s.year:japanYear340]));return r;};
 const render4164=render;render=function(){const r=render4164();if(s)placeJapan4164($('postHome331'),s.day===seasonLength493(s.teams)&&!s.offStage?japanScene4164(s.cs330?.[s.year]):null);return r;};
+
+// 4.16.5: session-only focused live watching, using the existing play engine.
+let focus4165=null, focusEpoch4165=0, focusActive4165=false;
+function focusDelay4165(f,id){return f&&(String(f.batterId)===id||String(f.pitcherId)===id)?1500:150;}
+const stop4165=stopWatch;stopWatch=function(){focusEpoch4165++;focusActive4165=false;clearTimeout(timer);const r=stop4165();const b=document.querySelector(".focus4165 button");if(b){b.textContent="注目観戦を開始";b.disabled=!focus4165?.id;}return r;};
+function focusStart4165(){
+ stopWatch();if(!live||!focus4165||focus4165.game!==live)return;
+ if(watchNear4144().length){pauseWatch4144();drawWatch();return;}
+ focusActive4165=true;const epoch=focusEpoch4165;
+ function queue(){if(epoch!==focusEpoch4165||!live||!focusActive4165)return;const ms=focusDelay4165(live.frame,focus4165.id);timer=setTimeout(()=>{if(epoch!==focusEpoch4165||!live||document.hidden){stopWatch();return;}if(watchNear4144().length){pauseWatch4144();drawWatch();return;}if(audioUtterance460){queue();return;}voiceMode461=ms===150?'fast':'normal';speed257=ms;stepWatch();queue();},ms);}
+ unlock462();drawWatch();queue();
+}
+const draw4165=drawWatch;drawWatch=function(){const r=draw4165();if(!live){focus4165=null;return r;}const root=$('results'),controls=root?.querySelector('.watchControls4156');if(!controls)return r;
+ if(focus4165?.game!==live)focus4165={game:live,id:''};
+ const panel=document.createElement('div');panel.className='focus4165';const label=document.createElement('label');label.textContent='注目選手（自球団）';const select=document.createElement('select');select.setAttribute('aria-label','注目選手');select.add(new Option('選手を選択',''));
+ for(const p of s.teams[s.club].players)select.add(new Option(p.name+' ／ '+p.pos,String(p.id)));
+ select.value=focus4165.id;select.onchange=()=>{stopWatch();focus4165.id=select.value;drawWatch();};label.append(select);panel.append(label);
+ const button=document.createElement('button');button.textContent=focusActive4165?'注目観戦中':'注目観戦を開始';button.disabled=!focus4165.id||focusActive4165;button.onclick=focusStart4165;panel.append(button);
+ const info=document.createElement('small');info.textContent=focusActive4165?(focusDelay4165(live.frame,focus4165.id)===1500?'注目選手の出番：ゆっくり進行':'その他の選手：高速進行'):'対象の打席・登板は1.5秒、その他は0.15秒／プレー。';panel.append(info);controls.before(panel);return r;};
