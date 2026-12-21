@@ -3834,3 +3834,17 @@ function leagueCard4163(world,g,events){
 }
 const result4163=result266;result266=function(){const r=result4163();const root=$('result266'),games=s.results266||[],g=games[resultIndex266]||games.at(-1);if(!root)return r;root.querySelectorAll('.leagueScene4163').forEach(x=>x.remove());const events=leagueScenes4163(s,g);if(events.length)root.prepend(leagueCard4163(s,g,events));return r;};
 const draw4163=drawWatch;drawWatch=function(){const r=draw4163();if(!live&&replay&&replay.i===replay.g.logs.length){const events=leagueScenes4163(s,replay.g),root=$('results');if(events.length&&root&&!root.querySelector('.leagueScene4163')){const anchor=root.querySelector('.walkoff4162')||root.querySelector('.watchSituation4156');const card=leagueCard4163(s,replay.g,events);if(anchor)anchor.after(card);else root.prepend(card);stopWatch();}}return r;};
+
+// 4.16.4: championship presentation from completed official Japan Series records.
+function japanScene4164(c,g=null,n=null){
+ const j=c?.japan340;if(!j?.done||!Array.isArray(j.ids)||!Array.isArray(j.w)||!j.games?.length)return null;
+ const i=j.ids.indexOf(j.winner),last=j.games.at(-1);if(i<0||j.w[i]!==4||j.w[1-i]>=4)return null;
+ if((last.hr>last.ar?last.h:last.ar>last.hr?last.a:null)!==j.winner)return null;
+ if(g&&(g!==last||n<(g.logs||[]).length))return null;
+ return {year:c.year,name:c.names[j.winner],opponent:c.names[j.ids[1-i]],wins:j.w[i],losses:j.w[1-i],game:j.games.length,mvp:j.mvp342?.name||''};
+}
+function japanCard4164(scene){const card=document.createElement('div');card.className='celebration4160 japanScene4164';card.setAttribute('role','status');for(const [cls,txt] of [['celebrationLabel4160',scene.year+'年 日本シリーズ 第'+scene.game+'戦'],['celebrationRecord4160','日本一決定！'],['celebrationName4160',scene.name],['celebrationLabel4160',scene.opponent+' に '+scene.wins+'勝 '+scene.losses+'敗'],['celebrationName4160',scene.mvp?'シリーズMVP：'+scene.mvp:''],['celebrationLabel4160','日本シリーズ制覇！']]){if(!txt)continue;const el=document.createElement('div');el.className=cls;el.textContent=txt;card.append(el);}return card;}
+function placeJapan4164(host,scene){if(!host)return;host.querySelectorAll('.japanScene4164').forEach(el=>el.remove());if(scene)host.prepend(japanCard4164(scene));}
+const paint4164=csPaint332;csPaint332=function(){const r=paint4164();const q=csReplay332;if(q)placeJapan4164($('csReplay332'),japanScene4164(q.c,q.g,q.n));return r;};
+const view4164=japanView340;japanView340=function(){const r=view4164();placeJapan4164($('japan340'),japanScene4164(s?.cs330?.[japanYear340==='current'?s.year:japanYear340]));return r;};
+const render4164=render;render=function(){const r=render4164();if(s)placeJapan4164($('postHome331'),s.day===seasonLength493(s.teams)&&!s.offStage?japanScene4164(s.cs330?.[s.year]):null);return r;};

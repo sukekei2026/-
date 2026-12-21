@@ -33,3 +33,6 @@ main{padding:10px;min-width:0}section{min-width:0;overflow-wrap:anywhere}button,
 .farewellScene4161{background:linear-gradient(135deg,#203c50,#314a48);border-color:#d9c28a}.farewellScene4161 .celebrationRecord4160{font-size:1.25rem}
 .walkoff4162{background:linear-gradient(135deg,#183b59,#67431d);border-color:#f2ce72;}
 .leagueScene4163{background:linear-gradient(135deg,#18364d,#68501d);border-color:#f1d17c;color:#fff0b8}
+
+.japanScene4164{background:linear-gradient(145deg,#171c3b,#403052 55%,#70501c);border:3px double #f5d77e;color:#fff3c5;padding:18px 10px;box-shadow:inset 0 0 18px #eac66e33;}
+.japanScene4164 .celebrationRecord4160{font-size:clamp(1.65rem,8vw,2.5rem);}
