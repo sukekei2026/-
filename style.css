@@ -71,3 +71,8 @@ button:focus-visible,select:focus-visible{outline:2px solid #b38b42;outline-offs
 #results .watchSituation4156 .name273{display:inline-block;white-space:nowrap;line-height:1.35;padding:2px 6px!important;margin:2px 1px;vertical-align:middle;}
 #results .watchSituation4156 .watchBatter4151{margin-bottom:6px;}
 #results .watchSituation4156 .watchNext4151{margin-top:6px;}
+
+#guide4190 { margin-block: 8px; }
+#guideContent4190 { padding: 12px; line-height: 1.65; }
+#guideContent4190 h3 { margin: 6px 0; }
+.guideButtons4190 { display:flex; flex-wrap:wrap; gap:8px; padding: 0 12px 12px; }

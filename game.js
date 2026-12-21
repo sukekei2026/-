@@ -4062,3 +4062,18 @@ function auditLong4186(){
  const out=$('longAudit4186');if(!out)return;if(!milestoneTestAllowed4141()){out.textContent='進行・保存を停止し、シーズン中の検証専用セーブで実行してください。';return;}
  const before=JSON.stringify(s),start=performance.now();try{const lines=longBaseline4186(s);const elapsed=performance.now()-start;out.textContent=[...lines,`集計処理 ${elapsed.toFixed(1)}ms（保存・試合進行時間ではありません）`,'元データ変更なし：'+(before===JSON.stringify(s)?'正常':'要確認'),'保存済み年度の選手成績のみ。過年度の能力推移は未保存の場合比較不可。年度途中と通年、球団数の違いに注意。人工設定済みデータは自然なバランス評価に使用しないでください。読取のみ・保存変更なし。'].join('\n');}catch(e){out.textContent='集計失敗：'+String(e.message||e);}
 }
+
+// 4.19.0: read-only introductory guide; preferences are separate from game saves.
+const guidePages4190=[
+ ['球団を選ぼう','球団・セーブ設定から新規開始・セーブ切替を開き、12・16・20・24球団から選択します。保存済みの枠は再開を選びましょう。新規開始は既存の進行を失う可能性があるため注意してください。'],
+ ['まずは1試合日','ホームの「1試合日」で日程を進めます。「次の試合を観戦」では打席ごとの展開を楽しめます。慣れたら自動進行・速度設定を利用しましょう。'],
+ ['選手と起用を確認','選手タブで能力や成績を確認し、起用タブで打順・守備・投手起用を調整できます。変更した場合は起用を保存してください。迷ったら自動起用も利用できます。'],
+ ['順位と記録を楽しもう','順位タブでチームの成績、記録タブで個人成績や歴代記録を確認できます。長く遊ぶほど選手の成長や世代交代が見えてきます。'],
+ ['シーズン終了後','ポストシーズンを経て、オフシーズンでは引退・契約更改・ドラフト・補強などを進めます。画面の案内に沿って翌年へ進みましょう。'],
+ ['セーブを守ろう','球団・セーブ設定で保存やバックアップの機能を確認しましょう。ブラウザのデータ削除で保存が失われる場合があります。遊び方はいつでもこの欄から確認できます。']
+];
+let guideIndex4190=0;
+function guideDraw4190(){const el=document.getElementById('guideContent4190');if(!el)return;const page=guidePages4190[guideIndex4190];el.replaceChildren();const count=document.createElement('small');count.textContent=`STEP ${guideIndex4190+1} / ${guidePages4190.length}`;const h=document.createElement('h3');h.textContent=page[0];const p=document.createElement('p');p.textContent=page[1];el.append(count,h,p);document.getElementById('guidePrev4190').disabled=guideIndex4190===0;document.getElementById('guideNext4190').textContent=guideIndex4190===guidePages4190.length-1?'完了':'次へ';}
+function guideClose4190(){document.getElementById('guidePanel4190').open=false;guideIndex4190=0;guideDraw4190();}
+function guideStep4190(n){if(n>0&&guideIndex4190===guidePages4190.length-1){guideClose4190();return;}guideIndex4190=Math.max(0,Math.min(guidePages4190.length-1,guideIndex4190+n));guideDraw4190();}
+guideDraw4190();
