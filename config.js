@@ -12,7 +12,7 @@ function expansionConfig490(n){
  const [r,i]=rules[n];
  return {leagueCount:2,teamsPerLeague:n,leagueGamesPerOpponent:r,interleagueGamesPerOpponent:i,interleagueStart:45,seasonGames:r*(n-1)+i*n};
 }
-function leagueMembers490(teams,l,cfg=leagueConfig){return teams.filter((_,i)=>Math.floor(i/cfg.teamsPerLeague)===l);}
+function leagueMembers490(teams,l,cfg=leagueConfig){return teams.filter((t,i)=>cfg===leagueConfig?teamLeague493(t,i)===l:Math.floor(i/cfg.teamsPerLeague)===l);}
 function auditSchedule490(cfg,rounds=schedule(cfg)){
  const n=cfg.leagueCount*cfg.teamsPerLeague, counts=Array(n).fill(0),pairs=new Map();
  if(rounds.length!==cfg.seasonGames)throw Error('試合日数不一致');
