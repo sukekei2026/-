@@ -100,3 +100,5 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 .rank{font-variant-numeric:tabular-nums;white-space:nowrap;box-sizing:border-box;}
 .abilityUnknown4171{color:#657383;font-variant-numeric:tabular-nums;}
 .scroll tr.own td:first-child:not(.name273){box-shadow:inset 3px 0 #648bb4;}
+/* 4.20.3 record room */
+.recordTabs4203{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:8px 0 14px}.recordTabs4203 button{min-height:42px;margin:0;padding:6px 2px;font-size:14px}.recordTabs4203 button.active{background:#18354e;color:#fff;border-color:#18354e}#records41931 [hidden]{display:none!important}#records41931 tr.recordOwn4203 td{background-color:#e1ebf7;font-weight:600}#records41931 tr.recordOwn4203 td:first-child{box-shadow:inset 3px 0 #648bb4}#records41931 .name273{color:#202020!important}#recordDetail:empty{display:none}
