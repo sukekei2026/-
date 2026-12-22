@@ -32,8 +32,8 @@ async function restoreStorage307(input){
  try{const x=await parseBackup41123(file,valid);
  if(!confirm(`${x.year}年・${x.day}試合日のデータで上書きしますか？ 先に現在のバックアップを保存してください。`))return;
  if(live||auto156!==null)return;blocked271=false;s=x;s.clubLocked??=true;draftCache2955=null;$('viewClub').value=s.club;save();render();
- }catch(e){alert('復元できません。対応するJSONバックアップを選択してください。');}
+ }catch(e){alert('復元できません：'+(e.message||e));}
  }
 
-async function parseBackup41123(file,validator){const x=JSON.parse(await file.text());if(!validator(x)||!Number.isInteger(x.year)||!Number.isInteger(x.club)||x.club<0||x.club>=x.teams.length||x.teams.some(t=>t.players.some(p=>!p||!Array.isArray(p.a)||!Number.isFinite(p.id))))throw Error('invalid');return x;}
+async function parseBackup41123(file,validator){const x=JSON.parse(await file.text());if(!validator(x)||!Number.isInteger(x.year)||!Number.isInteger(x.club)||x.club<0||x.club>=x.teams.length||x.teams.some(t=>t.players.some(p=>!p||!Array.isArray(p.a)||!Number.isFinite(p.id))))throw Error('保存形式または保存枠が一致しません（検証バックアップは安全復元を使用）');return x;}
 function backupBlob41123(w){return new Blob([JSON.stringify(w)],{type:'application/json'});}
