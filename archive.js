@@ -195,11 +195,18 @@ const annualIO482={reads:0,batches:0,reused:0};
 async function readAnnualBatch482(db,keys){
  return new Promise((resolve,reject)=>{const tx=db.transaction('world','readonly'),st=tx.objectStore('world'),rs=keys.map(k=>st.get(k));tx.oncomplete=()=>{annualIO482.batches++;annualIO482.reads+=keys.length;resolve(rs.map(r=>r.result));};tx.onabort=tx.onerror=()=>reject(tx.error||Error('Annual batch read failed'));});
 }
+// Session-only verification cache. No persistent format changes.
+const verifiedAnnual4207=new WeakMap();
+const annualPerf4207={skipped:0,checked:0};
 async function saveAnnual3016(raw,db,validate=valid){
  const world=JSON.parse(raw),p=splitArchive308(world),c=JSON.stringify(p.current);
  if(!validate(world)||!Number.isSafeInteger(world.savedAt271)||world.savedAt271<=0)throw Error('Invalid world');
  const {fields,blobs}=await annualPack3016(p.archives),writes=[];
- const entries=[...blobs];
+ const keepPrevious=!recoveredPrimary3014;
+ const prior=keepPrevious?await getArchiveRecord3015(db,'standalone3013'):null;
+ const cached=verifiedAnnual4207.get(db);
+ const trusted=keepPrevious&&prior?.format===3&&cached&&cached.stamp===prior.stamp&&cached.hash===prior.hash?cached.keys:null;
+ const entries=[...blobs].filter(([hash])=>{if(trusted?.has(hash)){annualPerf4207.skipped++;return false;}annualPerf4207.checked++;return true;});
  for(let i=0;i<entries.length;i+=8){
   const group=entries.slice(i,i+8),keys=group.map(([hash])=>'annual3016-'+hash),olds=await readAnnualBatch482(db,keys);
   const batch=await Promise.all(group.map(async ([hash,value],j)=>{const key=keys[j],old=olds[j];let reuse=false;try{reuse=old!=null&&await decode298(old)===value;}catch(e){}if(reuse){annualIO482.reused++;return null;}return [key,await encode298(value)];}));
@@ -208,10 +215,9 @@ async function saveAnnual3016(raw,db,validate=valid){
  const record={format:3,stamp:world.savedAt271,current:await encode298(c),fields,hash:await digest3013(JSON.stringify([c,fields]))};
  // Materialize the previous manifest payload before replacing its IndexedDB record.
  // Safari may retain a reference to the old Blob rather than an independent copy.
- const keepPrevious=!recoveredPrimary3014;
- const prior=keepPrevious?await getArchiveRecord3015(db,'standalone3013'):null;
  const previous=prior?.format===3||prior?.format===2?{...prior,current:await decode298(prior.current)}:prior;
  await new Promise((resolve,reject)=>{const tx=db.transaction('world','readwrite'),st=tx.objectStore('world'),r=st.get('standalone3013');let conflict=false;r.onsuccess=()=>{if(keepPrevious&&(r.result?.stamp!==prior?.stamp||r.result?.hash!==prior?.hash)){conflict=true;tx.abort();return;}if(previous!=null)st.put(previous,'standalone3014-previous');for(const [k,v] of writes)st.put(v,k);st.put(record,'standalone3013');};tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(conflict?Error('Annual save conflict'):tx.error||Error('Annual save failed'));});
+ verifiedAnnual4207.set(db,{stamp:record.stamp,hash:record.hash,keys:new Set(blobs.keys())});
  recoveredPrimary3014=false;deltaStatus3015=`年度別保存成功（新規・変更 ${writes.length}件／再利用 ${blobs.size-writes.length}件）`;
 }
 async function readAnnual3016(db,validate){const records=await Promise.all(['standalone3013','standalone3014-previous'].map(k=>getArchiveRecord3015(db,k)));const candidates=[];for(let i=0;i<records.length;i++){if(records[i]==null)continue;try{candidates.push({world:await unpackAnnual3016(records[i],db,validate),i});}catch(e){}}candidates.sort((a,b)=>b.world.savedAt271-a.world.savedAt271);recoveredPrimary3014=candidates[0]?.i===1;if(!candidates.length&&records.some(r=>r!=null))throw Error('No valid annual snapshot');return candidates[0]?.world||null;}
