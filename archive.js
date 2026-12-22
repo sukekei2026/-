@@ -147,16 +147,21 @@ async function readDelta3015(db,validate){
 // v3016: content-addressed annual rows; manifest preserves field and row order.
 // v481: exact-content hash reuse, bounded to 16 MiB of UTF-16 text.
 const annualHash481=new Map();
-const annualPerf481={hits:0,misses:0,chars:0};
+const annualPerf481={hits:0,misses:0,chars:0,hitChars:0,missChars:0};
 async function hashAnnual481(raw){
- if(annualHash481.has(raw)){annualPerf481.hits++;return annualHash481.get(raw);}
- annualPerf481.misses++;
- const hash=await digest3013(raw);
- if(raw.length<=8388608&&!annualHash481.has(raw)){
-  // Keep the bounded cache stable across sequential scans; do not evict earlier hits for overflow.
-  if(annualPerf481.chars+raw.length<=8388608&&annualHash481.size<512){annualHash481.set(raw,hash);annualPerf481.chars+=raw.length;}
+ if(annualHash481.has(raw)){annualPerf481.hits++;annualPerf481.hitChars+=raw.length;return annualHash481.get(raw);}
+ annualPerf481.misses++;annualPerf481.missChars+=raw.length;
+ return digest3013(raw);
+}
+// Retain exact strings, prioritizing expensive rows within the existing memory budget.
+function refreshAnnualHash4209(blobs){
+ const entries=[...blobs].sort((a,b)=>b[1].length-a[1].length);
+ annualHash481.clear();annualPerf481.chars=0;
+ for(const [hash,raw] of entries){
+  if(annualHash481.size>=512)break;
+  if(annualPerf481.chars+raw.length>8388608)continue;
+  annualHash481.set(raw,hash);annualPerf481.chars+=raw.length;
  }
- return hash;
 }
 async function annualPack3016(archives){
  const fields={}, blobs=new Map();
@@ -168,6 +173,7 @@ async function annualPack3016(archives){
    for(const {raw,hash,year} of batch){fields[field].push({year,hash});blobs.set(hash,raw);}
   }
  }
+ refreshAnnualHash4209(blobs);
  return {fields,blobs};
 }
 async function unpackAnnual3016(record,db,validate){
