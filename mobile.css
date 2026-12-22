@@ -50,3 +50,5 @@ main{padding:10px;min-width:0}section{min-width:0;overflow-wrap:anywhere}button,
  #retirement450 select{max-width:100%;}
 }
 @media(max-width:600px){#settings276 button,#settings276 select{min-height:44px;}#sizePanel41134 button,#settings276 .resetButton4201{display:block;width:100%;margin:8px 0;}#settings276 input[type=file]{max-width:100%;}#settings276 .saveGroup4201 label{display:flex;flex-wrap:wrap;align-items:center;gap:4px;} }
+
+@media(max-width:600px){.scroll td,.scroll th{line-height:1.45;} .scroll span.name273{margin-block:1px;} .scroll .rank{margin-block:1px;} }

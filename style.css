@@ -94,3 +94,9 @@ button:focus-visible,select:focus-visible{outline:2px solid #b38b42;outline-offs
 #settings276 .resetGroup4201 summary,#settings276 .resetButton4201{color:#982b35;font-weight:600;}
 #settings276 .resetButton4201{border-color:#c98c92;}
 #settings276 button,#settings276 select{max-width:100%;box-sizing:border-box;white-space:normal;}
+
+/* 4.20.2: preserve position palettes and keep inline badges readable. */
+span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-width:100%;box-sizing:border-box;padding:2px 5px!important;overflow-wrap:anywhere;}
+.rank{font-variant-numeric:tabular-nums;white-space:nowrap;box-sizing:border-box;}
+.abilityUnknown4171{color:#657383;font-variant-numeric:tabular-nums;}
+.scroll tr.own td:first-child:not(.name273){box-shadow:inset 3px 0 #648bb4;}
