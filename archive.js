@@ -153,8 +153,8 @@ async function hashAnnual481(raw){
  annualPerf481.misses++;
  const hash=await digest3013(raw);
  if(raw.length<=8388608&&!annualHash481.has(raw)){
-  while(annualPerf481.chars+raw.length>8388608||annualHash481.size>=512){const k=annualHash481.keys().next().value;annualHash481.delete(k);annualPerf481.chars-=k.length;}
-  annualHash481.set(raw,hash);annualPerf481.chars+=raw.length;
+  // Keep the bounded cache stable across sequential scans; do not evict earlier hits for overflow.
+  if(annualPerf481.chars+raw.length<=8388608&&annualHash481.size<512){annualHash481.set(raw,hash);annualPerf481.chars+=raw.length;}
  }
  return hash;
 }
