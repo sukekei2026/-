@@ -78,3 +78,10 @@ button:focus-visible,select:focus-visible{outline:2px solid #b38b42;outline-offs
 .guideButtons4190 { display:flex; flex-wrap:wrap; gap:8px; padding: 0 12px 12px; }
 
 .saveGuide4191{margin:10px 0;padding:10px;border:1px solid #c4d2e1;border-radius:10px}.saveGuide4191 p{line-height:1.65;margin:12px 0}.saveGuide4191 summary{font-weight:600}
+
+/* 4.19.8: viewport controls and readable draft history */
+#offBody32 .offFixed4198{position:fixed;top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(92vw,720px);box-sizing:border-box;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:5px;background:white;border:1px solid #c4d2e1;border-radius:10px;box-shadow:0 2px 12px #0003;}
+#offBody32 .offFixed4198 button{margin:0;min-height:40px;}
+#offBody32.offPad4198{padding-bottom:160px;}
+.draftHistoryRows4197 .draftlog32 p{line-height:1.65;padding:3px 0;margin:3px 0;}
+.draftHistoryRows4197 .name273{display:inline-block;vertical-align:middle;line-height:1.35;padding:2px 5px!important;margin:1px 0;}
