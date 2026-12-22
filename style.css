@@ -85,3 +85,12 @@ button:focus-visible,select:focus-visible{outline:2px solid #b38b42;outline-offs
 #offBody32.offPad4198{padding-bottom:160px;}
 .draftHistoryRows4197 .draftlog32 p{line-height:1.65;padding:3px 0;margin:3px 0;}
 .draftHistoryRows4197 .name273{display:inline-block;vertical-align:middle;line-height:1.35;padding:2px 5px!important;margin:1px 0;}
+
+/* 4.20.1: settings hierarchy, without changing save actions */
+#settings276 .saveGroup4201,#sizePanel41134,#settings276 .resetGroup4201{border:1px solid #c4d2e1;border-radius:10px;padding:12px;margin:12px 0;min-width:0;box-sizing:border-box;}
+#settings276 .saveGroup4201 h3{font-size:15px;margin:0 0 8px;color:#18354e;}
+#settings276 .saveGroup4201 p,#sizePanel41134 p,#settings276 .resetGroup4201 p{line-height:1.6;margin:8px 0;}
+#settings276 .resetGroup4201{border-color:#d8a7a7;background:#fff8f8;}
+#settings276 .resetGroup4201 summary,#settings276 .resetButton4201{color:#982b35;font-weight:600;}
+#settings276 .resetButton4201{border-color:#c98c92;}
+#settings276 button,#settings276 select{max-width:100%;box-sizing:border-box;white-space:normal;}
