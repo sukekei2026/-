@@ -1,3 +1,9 @@
+// 4.21.5.1: bounded, session-only save diagnostics (no player data).
+const saveDiag42151={latest:null,lastFailure:null,failures:0};
+function error42151(e){return {name:String(e?.name||'Error').slice(0,100),message:String(e?.message||e||'詳細なし').slice(0,400)};}
+function beginSave42151(raw){const a={year:s?.year,day:s?.day,stage:'保存準備',chars:typeof raw==='string'?raw.length:0,attempts:[],result:'処理中'};saveDiag42151.latest=a;return a;}
+function finishSave42151(a,result){a.result=result;if(result==='失敗'||a.attempts.some(x=>x.error)){saveDiag42151.lastFailure=a;if(result==='失敗')saveDiag42151.failures++;}}
+function failSave42151(stage,e){const a=saveDiag42151.latest?.result==='処理中'?saveDiag42151.latest:beginSave42151(null);a.stage=stage;a.attempts.push({stage,error:error42151(e)});finishSave42151(a,'失敗');}
 // Storage primitives: legacy database keys and compression format preserved.
 function open271(){return openNamed41126(expandedBoot41126?expandedDB41128():'baseball-pennant-save');}
 function openNamed41126(name){return new Promise((resolve,reject)=>{let r=indexedDB.open(name,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('world'))r.result.createObjectStore('world');};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('blocked'));});}
@@ -17,9 +23,9 @@ async function decode298(value){
 async function drainStorage307(){if(saveBusy291)return;saveBusy291=true;try{while(saveJob291){let job=saveJob291;saveJob291=null;try{await write271(job.raw);saveFailed291=false;if(job.stamp===stamp271)status271('端末内に自動保存済み（大容量保存）');}catch(e){if(!job.local){saveJob291=null;fail291('保存失敗：自動進行を停止しました。バックアップしてください');break;}}}}finally{saveBusy291=false;}}
 function persistStorage307(){
  if(blocked271){fail291('保存停止：旧データの復元または新規開始を選択してください');return;}
- let raw;try{s.savedAt271=stamp271=Math.max(Date.now(),stamp271+1);raw=serialize2961(s);}catch(e){fail291('保存失敗：データ変換エラー');return;}
+ let raw;try{s.savedAt271=stamp271=Math.max(Date.now(),stamp271+1);raw=serialize2961(s);}catch(e){failSave42151('データ変換',e);fail291('保存失敗：データ変換エラー');return;}
  if(db271){saveJob291={raw,stamp:stamp271,local:false};status271('端末内に保存中…');drain291();return;}
- try{localStorage.setItem(saveKey41126(),raw);saveFailed291=false;status271('端末内に自動保存済み');}catch(e){fail291('保存不可：バックアップしてください');}
+ const a=beginSave42151(raw);a.stage='localStorage書込';try{localStorage.setItem(saveKey41126(),raw);saveFailed291=false;finishSave42151(a,'成功');status271('端末内に自動保存済み');}catch(e){a.attempts.push({stage:a.stage,error:error42151(e)});finishSave42151(a,'失敗');fail291('保存不可：バックアップしてください');}
 }
 async function writeStorage307(raw){let value=await encode298(raw);return new Promise((resolve,reject)=>{let tx=db271.transaction('world','readwrite'),store=tx.objectStore('world'),r=store.get('current');r.onsuccess=()=>{if(r.result!=null)store.put(r.result,'previous');store.put(value,'current');};tx.oncomplete=()=>resolve();tx.onabort=tx.onerror=()=>reject(tx.error||Error('保存失敗'));});}
 async function readStorage307(){let found=false;for(let key of ['current','previous']){let value=await new Promise((resolve,reject)=>{let r=db271.transaction('world','readonly').objectStore('world').get(key);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});if(value==null)continue;found=true;try{let raw=await decode298(value);if(valid(JSON.parse(raw)))return raw;}catch(e){}}return found?'UNREADABLE_SAVE':null;}
