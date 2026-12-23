@@ -155,7 +155,7 @@ async function hashAnnual481(raw){
 }
 // Retain exact strings, prioritizing expensive rows within the existing memory budget.
 function refreshAnnualHash4209(blobs){
- const entries=[...blobs].sort((a,b)=>b[1].length-a[1].length);
+ const entries=[...blobs].filter(([,raw])=>typeof raw==='string').sort((a,b)=>b[1].length-a[1].length);
  annualHash481.clear();annualPerf481.chars=0;
  for(const [hash,raw] of entries){
   if(annualHash481.size>=512)break;
@@ -169,19 +169,56 @@ function refreshAnnualHash4209(blobs){
 const preparedBrand4227=Symbol('prepared annual save');
 const savePerf4227={prepared:0,archiveChars:0,fullRebuilt:0};
 function isPrepared4227(raw){return raw?.[preparedBrand4227]===true;}
-function prepareAnnual4227(world){
+// 4.22.9: immutable completed-year copies, with weakly held digest metadata.
+ // Clone from JSON before freezing: never freeze current players, draft, farm or shared objects.
+ // Past record arrays remain editable by replacing rows. Unsealed/mutable inputs use exact
+ // string comparison as before. No persistent format or checksum changes.
+const sealedAnnual4229=new WeakMap();
+const annualPerf4229={sealed:0,hashHits:0,hashMisses:0,serializedChars:0,skippedChars:0,materialized:0};
+function freezeAnnual4229(value){
+ if(value&&typeof value==='object'){for(const v of Object.values(value))freezeAnnual4229(v);Object.freeze(value);}
+ return value;
+}
+function rawAnnual4229(entry){
+ if(typeof entry==='string')return entry;
+ if(typeof entry.raw==='string')return entry.raw;
+ if(!entry.sealed||!sealedAnnual4229.has(entry.sealed))throw Error('Invalid sealed annual entry');
+ const raw=JSON.stringify(entry.sealed);
+ if(raw.length!==entry.length)throw Error('Sealed annual length mismatch');
+ annualPerf4229.materialized++;annualPerf4229.serializedChars+=raw.length;return raw;
+}
+function prepareAnnual4227(world,sealCompleted=false){
  const p=splitArchive308(world), current=JSON.stringify(p.current), rows={};
- let length=current.length,archiveChars=0,hasCurrent=current.length>2;
+ let length=current.length,archiveChars=0,hasCurrent=current.length>2,sealedChars=0,sealedCount=0;
  for(const [field,items] of Object.entries(p.archives)){
   // Array entries use the same null fallback as JSON.stringify(array), including holes.
-  const values=Array.from(items,row=>{
+  const values=Array.from(items,(row,index)=>{
+   let meta=row&&typeof row==='object'?sealedAnnual4229.get(row):null;
+   if(meta&&meta.hash){
+    annualPerf4229.skippedChars+=meta.length;
+    return Object.freeze({sealed:row,year:meta.year,length:meta.length});
+   }
    const raw=JSON.stringify(row)??'null';
+   annualPerf4229.serializedChars+=raw.length;
    // JSON-backed game rows are plain objects; handle unusual JSON transforms losslessly too.
    const source=typeof row?.toJSON==='function'?JSON.parse(raw):row;
    const year=source&&typeof source==='object'&&!Array.isArray(source)&&Object.prototype.propertyIsEnumerable.call(source,'year')&&Number.isSafeInteger(source.year)?source.year:null;
-   return Object.freeze({raw,year});
+   // Only completed, well-formed yearly objects in production can be sealed.
+   // Bound the extra cold-start cloning to 4M characters / 32 rows per save;
+   // an exceptional oversized row can still progress on its own.
+   if(sealCompleted&&year!==null&&year<world.year&&!meta&&row&&typeof row==='object'&&!Array.isArray(row)&&sealedCount<32&&(sealedCount===0||sealedChars+raw.length<=4000000)&&Object.getOwnPropertyDescriptor(items,String(index))?.writable){
+    // Optional optimization: if cloning/freezing fails, retain the normal exact-JSON path.
+    try{
+     const copy=JSON.parse(raw);
+     if(copy&&typeof copy==='object'&&!Array.isArray(copy)&&copy.year===year){
+      const sealed=freezeAnnual4229(copy);items[index]=sealed;
+      row=sealed;meta={year,length:raw.length,hash:null};sealedAnnual4229.set(row,meta);annualPerf4229.sealed++;sealedChars+=raw.length;sealedCount++;
+     }
+    }catch(e){}
+   }
+   return Object.freeze(meta?{raw,sealed:row,year:meta.year,length:raw.length}:{raw,year,length:raw.length});
   });
-  const chars=2+Math.max(0,values.length-1)+values.reduce((n,row)=>n+row.raw.length,0);
+  const chars=2+Math.max(0,values.length-1)+values.reduce((n,row)=>n+row.length,0);
   archiveChars+=chars;
   length+=(hasCurrent?1:0)+JSON.stringify(field).length+1+chars;
   hasCurrent=true;rows[field]=Object.freeze(values);
@@ -191,7 +228,7 @@ function prepareAnnual4227(world){
 }
 function fullRaw4227(raw){
  if(!isPrepared4227(raw))return raw;
- const fields=Object.entries(raw.rows).map(([field,rows])=>JSON.stringify(field)+':['+rows.map(row=>row.raw).join(',')+']');
+ const fields=Object.entries(raw.rows).map(([field,rows])=>JSON.stringify(field)+':['+rows.map(rawAnnual4229).join(',')+']');
  savePerf4227.fullRebuilt++;
  return raw.current.slice(0,-1)+(fields.length?(raw.current.length>2?',':'')+fields.join(','):'')+'}';
 }
@@ -201,7 +238,13 @@ async function annualPack3016(archives,prepared=false){
  for(const [field,rows] of Object.entries(archives)){
   fields[field]=[];
   for(let i=0;i<rows.length;i+=8){
-   const batch=await Promise.all(rows.slice(i,i+8).map(async row=>{const raw=prepared?row.raw:JSON.stringify(row);return {raw,hash:await hashAnnual481(raw),year:prepared?row.year:Number.isSafeInteger(row?.year)?row.year:null};}));
+   const batch=await Promise.all(rows.slice(i,i+8).map(async row=>{
+    const meta=prepared&&row.sealed?sealedAnnual4229.get(row.sealed):null;
+    if(meta?.hash){annualPerf4229.hashHits++;annualPerf481.hits++;annualPerf481.hitChars+=meta.length;return {raw:row,hash:meta.hash,year:meta.year};}
+    const raw=prepared?rawAnnual4229(row):JSON.stringify(row),hash=await hashAnnual481(raw);
+    if(meta){meta.hash=hash;annualPerf4229.hashMisses++;return {raw:row,hash,year:meta.year};}
+    return {raw,hash,year:prepared?row.year:Number.isSafeInteger(row?.year)?row.year:null};
+   }));
    for(const {raw,hash,year} of batch){fields[field].push({year,hash});blobs.set(hash,raw);}
   }
  }
@@ -255,7 +298,7 @@ async function saveAnnual3016(raw,db,validate=valid,trace=null){
  stage("年度記録の照合・圧縮");
  for(let i=0;i<entries.length;i+=8){
   const group=entries.slice(i,i+8),keys=group.map(([hash])=>'annual3016-'+hash),olds=await readAnnualBatch482(db,keys);
-  const batch=await Promise.all(group.map(async ([hash,value],j)=>{const key=keys[j],old=olds[j];let reuse=false;try{reuse=old!=null&&await decode298(old)===value;}catch(e){}if(reuse){annualIO482.reused++;return null;}return [key,await encode298(value)];}));
+  const batch=await Promise.all(group.map(async ([hash,entry],j)=>{const value=rawAnnual4229(entry),key=keys[j],old=olds[j];if(typeof entry!=='string'&&typeof entry.raw!=='string'&&await digest3013(value)!==hash)throw Error('Sealed annual checksum mismatch');let reuse=false;try{reuse=old!=null&&await decode298(old)===value;}catch(e){}if(reuse){annualIO482.reused++;return null;}return [key,await encode298(value)];}));
   for(const item of batch)if(item)writes.push(item);
  }
  stage("最新データの圧縮・管理情報作成");
