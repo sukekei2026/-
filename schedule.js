@@ -55,3 +55,28 @@ function balanceLegacy41138(rounds,n){
  for(let i=0;i<n;i++)if(adj[i].length%2)add(i,n,null);
  for(let i=0;i<=n;i++){const stack=[i];while(stack.length){const a=stack.at(-1);let id;while(adj[a].length){const j=adj[a].pop();if(!edges[j].used){id=j;break;}}if(id===undefined){stack.pop();continue;}const e=edges[id];e.used=true;const b=e.a===a?e.b:e.a;if(e.g){e.g[0]=a;e.g[1]=b;}stack.push(b);}}
 }
+
+// Map the canonical schedule to stable club indices. This does not reorder teams.
+function leagueSchedule4218(teams){
+ const {cfg,order}=leagueLayout4218(teams);
+ const rounds=cfg.leagueCount===3?schedule(cfg):schedule491(cfg);
+ if(cfg.leagueCount===3)balanceLegacy41138(rounds,teams.length);
+ const audit=auditSchedule490(cfg,rounds);
+ const mapped=rounds.map(r=>r.map(([a,b])=>[order[a],order[b]]));
+ const counts=teams.map(()=>({home:0,away:0,domestic:0,inter:0})),pairs=new Map();
+ for(const r of mapped){
+  if(new Set(r.flat()).size!==teams.length||r.length!==teams.length/2)throw Error('日別球団対応異常');
+  for(const [h,a] of r){
+   counts[h].home++;counts[a].away++;
+   const k=teamLeague493(teams[h],h)===teamLeague493(teams[a],a)?'domestic':'inter';
+   counts[h][k]++;counts[a][k]++;
+   const key=Math.min(h,a)+':'+Math.max(h,a),v=pairs.get(key)||[0,0];v[h<a?0:1]++;pairs.set(key,v);
+  }
+ }
+ for(let a=0;a<teams.length;a++)for(let b=a+1;b<teams.length;b++){
+  const p=pairs.get(a+':'+b)||[0,0],n=teamLeague493(teams[a],a)===teamLeague493(teams[b],b)?cfg.leagueGamesPerOpponent:cfg.interleagueGamesPerOpponent;
+  if(p[0]+p[1]!==n||(cfg.leagueCount===3&&Math.abs(p[0]-p[1])>1))throw Error('球団別対戦数・ホーム配分異常');
+ }
+ if(counts.some(c=>c.home+c.away!==cfg.seasonGames||c.domestic!==cfg.leagueGamesPerOpponent*(cfg.teamsPerLeague-1)||c.inter!==cfg.interleagueGamesPerOpponent*cfg.teamsPerLeague*(cfg.leagueCount-1)||Math.abs(c.home-c.away)>1))throw Error('球団別年間試合数異常');
+ return {cfg,mapped,counts,audit};
+}
