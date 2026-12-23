@@ -52,3 +52,9 @@ main{padding:10px;min-width:0}section{min-width:0;overflow-wrap:anywhere}button,
 @media(max-width:600px){#settings276 button,#settings276 select{min-height:44px;}#sizePanel41134 button,#settings276 .resetButton4201{display:block;width:100%;margin:8px 0;}#settings276 input[type=file]{max-width:100%;}#settings276 .saveGroup4201 label{display:flex;flex-wrap:wrap;align-items:center;gap:4px;} }
 
 @media(max-width:600px){.scroll td,.scroll th{line-height:1.45;} .scroll span.name273{margin-block:1px;} .scroll .rank{margin-block:1px;} }
+
+/* Postseason archive uses the normal result and replay presentation. */
+.postControls4216{margin:8px 0 12px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.postControls4216 select{max-width:100%;margin:4px 0}
+#results.postView4216>:not(#result266){display:none}
+.postWatchLabel4216{font-size:.85rem;font-weight:700;margin:0 0 5px}
