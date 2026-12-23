@@ -163,13 +163,45 @@ function refreshAnnualHash4209(blobs){
   annualHash481.set(raw,hash);annualPerf481.chars+=raw.length;
  }
 }
-async function annualPack3016(archives){
+// 4.22.7: snapshot current data and completed rows directly, once per save.
+// All pieces are immutable JSON strings, so the asynchronous queue never reads live state.
+// No on-disk schema change: format 3, hashes, manifest and legacy recovery are unchanged.
+const preparedBrand4227=Symbol('prepared annual save');
+const savePerf4227={prepared:0,archiveChars:0,fullRebuilt:0};
+function isPrepared4227(raw){return raw?.[preparedBrand4227]===true;}
+function prepareAnnual4227(world){
+ const p=splitArchive308(world), current=JSON.stringify(p.current), rows={};
+ let length=current.length,archiveChars=0,hasCurrent=current.length>2;
+ for(const [field,items] of Object.entries(p.archives)){
+  // Array entries use the same null fallback as JSON.stringify(array), including holes.
+  const values=Array.from(items,row=>{
+   const raw=JSON.stringify(row)??'null';
+   // JSON-backed game rows are plain objects; handle unusual JSON transforms losslessly too.
+   const source=typeof row?.toJSON==='function'?JSON.parse(raw):row;
+   const year=source&&typeof source==='object'&&!Array.isArray(source)&&Object.prototype.propertyIsEnumerable.call(source,'year')&&Number.isSafeInteger(source.year)?source.year:null;
+   return Object.freeze({raw,year});
+  });
+  const chars=2+Math.max(0,values.length-1)+values.reduce((n,row)=>n+row.raw.length,0);
+  archiveChars+=chars;
+  length+=(hasCurrent?1:0)+JSON.stringify(field).length+1+chars;
+  hasCurrent=true;rows[field]=Object.freeze(values);
+ }
+ savePerf4227.prepared++;savePerf4227.archiveChars+=archiveChars;
+ return Object.freeze({[preparedBrand4227]:true,current,rows:Object.freeze(rows),length,archiveChars});
+}
+function fullRaw4227(raw){
+ if(!isPrepared4227(raw))return raw;
+ const fields=Object.entries(raw.rows).map(([field,rows])=>JSON.stringify(field)+':['+rows.map(row=>row.raw).join(',')+']');
+ savePerf4227.fullRebuilt++;
+ return raw.current.slice(0,-1)+(fields.length?(raw.current.length>2?',':'')+fields.join(','):'')+'}';
+}
+async function annualPack3016(archives,prepared=false){
  const fields={}, blobs=new Map();
  // v3028: bounded parallel hashing, preserving manifest order.
  for(const [field,rows] of Object.entries(archives)){
   fields[field]=[];
   for(let i=0;i<rows.length;i+=8){
-   const batch=await Promise.all(rows.slice(i,i+8).map(async row=>{const raw=JSON.stringify(row);return {raw,hash:await hashAnnual481(raw),year:Number.isSafeInteger(row?.year)?row.year:null};}));
+   const batch=await Promise.all(rows.slice(i,i+8).map(async row=>{const raw=prepared?row.raw:JSON.stringify(row);return {raw,hash:await hashAnnual481(raw),year:prepared?row.year:Number.isSafeInteger(row?.year)?row.year:null};}));
    for(const {raw,hash,year} of batch){fields[field].push({year,hash});blobs.set(hash,raw);}
   }
  }
@@ -206,11 +238,14 @@ const verifiedAnnual4207=new WeakMap();
 const annualPerf4207={skipped:0,checked:0};
 async function saveAnnual3016(raw,db,validate=valid,trace=null){
  const stage=x=>{if(trace)trace.stage=x;};stage("JSON展開・形式確認");
- const world=JSON.parse(raw),p=splitArchive308(world),c=JSON.stringify(p.current);
+ const prepared=isPrepared4227(raw);
+ // The production slot validators inspect only current fields (teams, schedule, slot, year/day).
+ // Explicit imports/diagnostic callers using complete JSON continue to validate the full world.
+ const world=JSON.parse(prepared?raw.current:raw),p=prepared?null:splitArchive308(world),c=prepared?raw.current:JSON.stringify(p.current);
  if(!validate(world)||!Number.isSafeInteger(world.savedAt271)||world.savedAt271<=0)throw Error('Invalid world');
  stage("年度記録のハッシュ計算");
- const {fields,blobs}=await annualPack3016(p.archives),writes=[];
- if(trace){trace.rows=blobs.size;trace.currentChars=c.length;}
+ const {fields,blobs}=await annualPack3016(prepared?raw.rows:p.archives,prepared),writes=[];
+ if(trace){trace.rows=blobs.size;trace.currentChars=c.length;trace.prepared4227=prepared;trace.archiveChars4227=prepared?raw.archiveChars:0;}
  stage("最新保存の読込");
  const keepPrevious=!recoveredPrimary3014;
  const prior=keepPrevious?await getArchiveRecord3015(db,'standalone3013'):null;

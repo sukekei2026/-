@@ -1,7 +1,7 @@
 // 4.21.5.1: bounded, session-only save diagnostics (no player data).
 const saveDiag42151={latest:null,lastFailure:null,failures:0};
 function error42151(e){return {name:String(e?.name||'Error').slice(0,100),message:String(e?.message||e||'詳細なし').slice(0,400)};}
-function beginSave42151(raw){const a={year:s?.year,day:s?.day,stage:'保存準備',chars:typeof raw==='string'?raw.length:0,attempts:[],result:'処理中'};saveDiag42151.latest=a;return a;}
+function beginSave42151(raw){const a={year:s?.year,day:s?.day,stage:'保存準備',chars:typeof raw==='string'||isPrepared4227(raw)?raw.length:0,attempts:[],result:'処理中'};saveDiag42151.latest=a;return a;}
 function finishSave42151(a,result){a.result=result;if(result==='失敗'||a.attempts.some(x=>x.error)){saveDiag42151.lastFailure=a;if(result==='失敗')saveDiag42151.failures++;}}
 function failSave42151(stage,e){const a=saveDiag42151.latest?.result==='処理中'?saveDiag42151.latest:beginSave42151(null);a.stage=stage;a.attempts.push({stage,error:error42151(e)});finishSave42151(a,'失敗');}
 // Storage primitives: legacy database keys and compression format preserved.
