@@ -63,3 +63,6 @@ main{padding:10px;min-width:0}section{min-width:0;overflow-wrap:anywhere}button,
 #result266 .csListLabel42161{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1.4;vertical-align:middle;white-space:nowrap}
 #result266 .csListLabel42161>span{display:block}
 #result266 .csListLabel42161>span+span{font-size:.82em;font-weight:600}
+
+.financeGuard4217{background:#edf3f9;border:1px solid #d2deeb;border-radius:8px;padding:9px;margin:8px 0;line-height:1.55}
+.financeGuard4217 small{font-size:.8em}
