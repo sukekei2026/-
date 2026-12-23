@@ -58,3 +58,8 @@ main{padding:10px;min-width:0}section{min-width:0;overflow-wrap:anywhere}button,
 .postControls4216 select{max-width:100%;margin:4px 0}
 #results.postView4216>:not(#result266){display:none}
 .postWatchLabel4216{font-size:.85rem;font-weight:700;margin:0 0 5px}
+
+/* Keep the frozen CS match column close to the Japan Series width. */
+#result266 .csListLabel42161{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1.4;vertical-align:middle;white-space:nowrap}
+#result266 .csListLabel42161>span{display:block}
+#result266 .csListLabel42161>span+span{font-size:.82em;font-weight:600}
