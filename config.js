@@ -109,3 +109,54 @@ function districtRecordTeams4235(teams,layout){
  // unchanged; the migration result must not edit shared mutable data.
  return teams.map((t,i)=>({...t,district4235:{format:1,district:index[i].district,seasonGames:cfg.seasonGames}}));
 }
+
+// 4.23.7: new selectable format catalog, separate from all historical validators.
+// These are design rules only; 30-club saves and live simulation are not yet enabled.
+const pennantModes4237=Object.freeze({
+ japan:Object.freeze({id:'japan',label:'日本版',teamCounts:Object.freeze([12,16,20]),maxTeams:20,leagueCount:2,districtsPerLeague:0,wildcardsPerLeague:0,seasonBase:143}),
+ major:Object.freeze({id:'major',label:'メジャー版',teamCounts:Object.freeze([30]),maxTeams:30,leagueCount:2,teamsPerLeague:15,districtsPerLeague:3,teamsPerDistrict:5,seasonGames:162,home:81,away:81,districtGames:52,otherLeagueGames:62,interleagueGames:48,championsPerLeague:3,wildcardsPerLeague:3,byesPerLeague:2,seriesWins:Object.freeze([2,3,4,4])})
+});
+function modeRules4237(mode,n){
+ const r=pennantModes4237[mode];
+ if(!r||!r.teamCounts.includes(n))throw Error('新規対応外の球団構成');
+ if(mode==='japan')return {...r,teamsPerLeague:n/2,seasonGames:expansionConfig490(n/2).seasonGames};
+ return {...r};
+}
+// Candidate league membership uses fixed club IDs; never interprets an old
+// 24-club world's league/district assignments as the new format.
+function validMajorLayout4237(teams,layout){
+ if(!Array.isArray(teams)||teams.length!==30||layout?.format!==1||layout.mode!=='major'||layout.teamCount!==30||!Array.isArray(layout.leagues)||layout.leagues.length!==2)return false;
+ if(teams.some((t,i)=>!t||t.id!==i||typeof t.name!=='string'||!t.name||![0,1].includes(t.league)))return false;
+ const seen=new Set();
+ for(let l=0;l<2;l++){
+  const row=layout.leagues[l];
+  if(row?.league!==l||!Array.isArray(row.districts)||row.districts.length!==3)return false;
+  for(let d=0;d<3;d++){
+   const g=row.districts[d];
+   if(g?.district!==d||!Array.isArray(g.clubs)||g.clubs.length!==5)return false;
+   for(const id of g.clubs){if(!Number.isInteger(id)||id<0||id>=30||teams[id].league!==l||seen.has(id))return false;seen.add(id);}
+  }
+ }
+ return seen.size===30;
+}
+function majorLayout4237(teams){
+ const layout={format:1,mode:'major',teamCount:30,leagues:[0,1].map(l=>{
+  const ids=teams.filter(t=>t.league===l).map(t=>t.id);
+  return {league:l,districts:[0,1,2].map(d=>({district:d,clubs:ids.slice(d*5,d*5+5)}))};
+ })};
+ if(!validMajorLayout4237(teams,layout))throw Error('30球団地区構成異常');
+ return layout;
+}
+function majorPairPlan4237(teams,layout){
+ if(!validMajorLayout4237(teams,layout))throw Error('30球団地区構成異常');
+ const index=Array(30);
+ for(const l of layout.leagues)for(const d of l.districts)d.clubs.forEach((id,i)=>index[id]={league:l.league,district:d.district,position:i});
+ // 13 x 4; 7 x 2 (one opponent in each other district), 6 x 8;
+ // across leagues, a designated partner gets 6, the other 14 get 3.
+ const pairs=Array.from({length:30},(_,a)=>Array.from({length:30},(_,b)=>{
+  if(a===b)return 0;const x=index[a],y=index[b];
+  if(x.league===y.league)return x.district===y.district?13:x.position===y.position?7:6;
+  return x.district===y.district&&x.position===y.position?6:3;
+ }));
+ return {index,pairs};
+}
