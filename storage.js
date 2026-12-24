@@ -1,7 +1,19 @@
 // 4.21.5.1: bounded, session-only save diagnostics (no player data).
 const saveDiag42151={latest:null,lastFailure:null,failures:0};
 function error42151(e){return {name:String(e?.name||'Error').slice(0,100),message:String(e?.message||e||'詳細なし').slice(0,400)};}
-function beginSave42151(raw){const a={year:s?.year,day:s?.day,stage:'保存準備',chars:typeof raw==='string'||isPrepared4227(raw)?raw.length:0,attempts:[],result:'処理中'};saveDiag42151.latest=a;return a;}
+function beginSave42151(raw){const a={year:s?.year,day:s?.day,stage:'保存準備',chars:typeof raw==='string'||isPrepared4227(raw)?raw.length:0,attempts:[],result:'処理中',started:Date.now(),stageSince:Date.now()};saveDiag42151.latest=a;if(majorMode42312)markSave42320(a);return a;}
+// Separate, small diagnostics only; never stores or changes player data.
+let interruptedSave42320=null,markerLoaded42320=false;
+function markerKey42320(){return 'baseball-save-pending42320:'+saveKey41126();}
+function loadMarker42320(){if(markerLoaded42320)return;markerLoaded42320=true;try{const x=JSON.parse(localStorage.getItem(markerKey42320())||'null');if(x?.format===1&&x.stage)interruptedSave42320=x;}catch(_){}}
+function markSave42320(a){try{loadMarker42320();localStorage.setItem(markerKey42320(),JSON.stringify({format:1,year:a.year,day:a.day,stage:a.stage,started:a.started,stageSince:a.stageSince,chars:a.chars}));}catch(_){}}
+function stageSave42320(a,k){if(a.stage===k)return;a.stage=k;a.stageSince=Date.now();if(majorMode42312&&a===saveDiag42151.latest)markSave42320(a);}
+function clearMarker42320(a){try{if(majorMode42312&&a===saveDiag42151.latest)localStorage.removeItem(markerKey42320());}catch(_){}}
+const SAVE_TIMEOUT42320=120000;
+function timeoutError42320(stage){const e=Error(stage+'：'+SAVE_TIMEOUT42320/1000+'秒以内に応答なし');e.name='SaveTimeoutError';return e;}
+async function boundedSaveRead42320(p,stage,enabled=true,ms=SAVE_TIMEOUT42320){if(!enabled)return p;let timer;try{return await Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(timeoutError42320(stage)),ms);})]);}finally{clearTimeout(timer);}}
+function previousPendingLines42320(){if(!majorMode42312)return [];loadMarker42320();const a=interruptedSave42320;if(!a)return ['前ページの未完了保存：記録なし（4.23.20以降）'];return ['前ページの未完了保存：'+(a.year??'—')+'年 '+(a.day??'—')+'試合日 / '+String(a.stage).slice(0,100)+' / '+(Number(a.chars)||0).toLocaleString()+'文字','前ページの終了時点で完了を記録できなかった保存（実際の成否はDB照合が必要）'];}
+
 function saveErrorKey42319(){return 'baseball-save-error42319:'+saveKey41126();}
 function rememberSaveError42319(a){
  // Best effort, bounded, no player records, no retry and never block the actual save.
@@ -10,8 +22,8 @@ function rememberSaveError42319(a){
  localStorage.setItem(saveErrorKey42319(),JSON.stringify(record));
  }catch(e){}
 }
-function finishSave42151(a,result){a.result=result;if(result==='失敗'||a.attempts.some(x=>x.error)){saveDiag42151.lastFailure=a;if(result==='失敗')saveDiag42151.failures++;rememberSaveError42319(a);}}
-function failSave42151(stage,e){const a=saveDiag42151.latest?.result==='処理中'?saveDiag42151.latest:beginSave42151(null);a.stage=stage;a.attempts.push({stage,error:error42151(e)});finishSave42151(a,'失敗');}
+function finishSave42151(a,result){a.result=result;a.finished=Date.now();clearMarker42320(a);if(result==='失敗'||a.attempts.some(x=>x.error)){saveDiag42151.lastFailure=a;if(result==='失敗')saveDiag42151.failures++;rememberSaveError42319(a);}}
+function failSave42151(stage,e){const a=saveDiag42151.latest?.result==='処理中'?saveDiag42151.latest:beginSave42151(null);stageSave42320(a,stage);a.attempts.push({stage,error:error42151(e)});finishSave42151(a,'失敗');}
 // Storage primitives: legacy database keys and compression format preserved.
 function open271(){if(majorMode42312)return openNamed41126("baseball-major42312-independent");if(districtTrial4236)return openNamed41126("baseball-district4236-independent");if(threeMode4224)return openNamed41126("baseball-three4224-independent");return openNamed41126(expandedBoot41126?expandedDB41128():'baseball-pennant-save');}
 function openNamed41126(name){return new Promise((resolve,reject)=>{let r=indexedDB.open(name,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('world'))r.result.createObjectStore('world');};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('blocked'));});}

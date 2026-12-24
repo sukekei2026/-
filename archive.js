@@ -281,47 +281,56 @@ const verifiedAnnual4207=new WeakMap();
 const annualPerf4207={skipped:0,checked:0};
 async function saveAnnual3016(raw,db,validate=valid,trace=null){
  const tracker=typeof majorSaveStages42313==="function"?majorSaveStages42313(raw):null;
- const stage=x=>{if(trace)trace.stage=x;tracker?.stage(x);};try{stage("JSON展開・形式確認");
+ const stage=x=>{if(trace)stageSave42320(trace,x);tracker?.stage(x);};try{stage("JSON展開・形式確認");
  const prepared=isPrepared4227(raw);
  // The production slot validators inspect only current fields (teams, schedule, slot, year/day).
  // Explicit imports/diagnostic callers using complete JSON continue to validate the full world.
  const world=JSON.parse(prepared?raw.current:raw),p=prepared?null:splitArchive308(world),c=prepared?raw.current:JSON.stringify(p.current);
  const ok=prepared&&majorMode42312&&world.majorLive42312&&validate===valid?validMajorLive42312(world,raw.rows.history||[]):validate(world);
  if(!ok||!Number.isSafeInteger(world.savedAt271)||world.savedAt271<=0)throw Error('Invalid world');
+ // The existing format already accepts raw strings. Major only: avoid creating
+ // new persistent Blob payloads; all old Blob rows are still readable and reused.
+ const safe=majorMode42312&&!!world.majorLive42312;
+ const wait=(p,k)=>boundedSaveRead42320(p,k,safe);
+ if(trace)trace.rawString42320=safe;
  stage("年度記録のハッシュ計算");
- const {fields,blobs}=await annualPack3016(prepared?raw.rows:p.archives,prepared),writes=[];
+ const {fields,blobs}=await wait(annualPack3016(prepared?raw.rows:p.archives,prepared),"年度記録のハッシュ計算"),writes=[];
  if(trace){trace.rows=blobs.size;trace.currentChars=c.length;trace.prepared4227=prepared;trace.archiveChars4227=prepared?raw.archiveChars:0;}
  stage("最新保存の読込");
  const keepPrevious=!recoveredPrimary3014;
- const prior=keepPrevious?await getArchiveRecord3015(db,'standalone3013'):null;
+ const prior=keepPrevious?await wait(getArchiveRecord3015(db,'standalone3013'),"最新保存の読込"):null;
  const cached=verifiedAnnual4207.get(db);
  const trusted=keepPrevious&&prior?.format===3&&cached&&cached.stamp===prior.stamp&&cached.hash===prior.hash?cached.keys:null;
  const entries=[...blobs].filter(([hash])=>{if(trusted?.has(hash)){annualPerf4207.skipped++;return false;}annualPerf4207.checked++;return true;});
  stage("年度記録の照合・圧縮");
  for(let i=0;i<entries.length;i+=8){
-  const group=entries.slice(i,i+8),keys=group.map(([hash])=>'annual3016-'+hash),olds=await readAnnualBatch482(db,keys);
-  const batch=await Promise.all(group.map(async ([hash,entry],j)=>{const value=rawAnnual4229(entry),key=keys[j],old=olds[j];if(typeof entry!=='string'&&typeof entry.raw!=='string'&&await digest3013(value)!==hash)throw Error('Sealed annual checksum mismatch');let reuse=false;try{reuse=old!=null&&await decode298(old)===value;}catch(e){}if(reuse){annualIO482.reused++;return null;}return [key,await encode298(value)];}));
+  const group=entries.slice(i,i+8),keys=group.map(([hash])=>'annual3016-'+hash),olds=await wait(readAnnualBatch482(db,keys),"年度記録の読込");
+  const batch=await wait(Promise.all(group.map(async ([hash,entry],j)=>{const value=rawAnnual4229(entry),key=keys[j],old=olds[j];if(typeof entry!=='string'&&typeof entry.raw!=='string'&&await digest3013(value)!==hash)throw Error('Sealed annual checksum mismatch');let reuse=false;try{reuse=old!=null&&await decode298(old)===value;}catch(e){}if(reuse){annualIO482.reused++;return null;}return [key,safe?value:await encode298(value)];})),"年度記録の照合・圧縮");
   for(const item of batch)if(item)writes.push(item);
  }
  stage("最新データの圧縮・管理情報作成");
- const record={format:3,stamp:world.savedAt271,current:await encode298(c),fields,hash:await digest3013(JSON.stringify([c,fields]))};
+ const record={format:3,stamp:world.savedAt271,current:safe?c:await encode298(c),fields,hash:await wait(digest3013(JSON.stringify([c,fields])),"最新保存ハッシュ")};
  if(trace)trace.writes=writes.length;
  // Materialize the previous manifest payload before replacing its IndexedDB record.
  // Safari may retain a reference to the old Blob rather than an independent copy.
  stage("予備保存の準備");
- const previous=prior?.format===3||prior?.format===2?{...prior,current:await decode298(prior.current)}:prior;
+ const previous=prior?.format===3||prior?.format===2?{...prior,current:await wait(decode298(prior.current),"予備保存の準備")}:prior;
  stage("IndexedDB 書込トランザクション");
- await new Promise((resolve,reject)=>{const tx=db.transaction('world','readwrite'),st=tx.objectStore('world'),r=st.get('standalone3013');let cause=null;
-  const put=(value,key,label)=>{const req=st.put(value,key);req.onerror=()=>{if(!cause){cause=req.error;if(trace)trace.stage=label;}};};
+ await new Promise((resolve,reject)=>{const tx=db.transaction('world','readwrite'),st=tx.objectStore('world'),r=st.get('standalone3013');let cause=null,watchdog;
+  const finish=fn=>{clearTimeout(watchdog);fn();};
+  // A write is never raced against a rejecting promise. Attempt an abort, then
+  // wait for the actual transaction outcome before allowing any subsequent save.
+  if(safe)watchdog=setTimeout(()=>{cause=timeoutError42320(trace?.stage||'IndexedDB書込');stage('書込タイムアウト・中止確認待ち');try{tx.abort();}catch(_){}},SAVE_TIMEOUT42320);
+  const put=(value,key,label)=>{const req=st.put(value,key);req.onerror=()=>{if(!cause){cause=req.error;if(trace)stageSave42320(trace,label);}};};
   r.onsuccess=()=>{try{
    if(keepPrevious&&(r.result?.stamp!==prior?.stamp||r.result?.hash!==prior?.hash)){cause=Error('別画面から保存が更新されました');cause.name='SaveConflictError';tx.abort();return;}
    if(previous!=null){stage("予備保存の書込");put(previous,'standalone3014-previous',"予備保存の書込");}
    stage("年度記録の書込");for(const [k,v] of writes)put(v,k,"年度記録の書込");
    stage("最新保存の書込");put(record,'standalone3013',"最新保存の書込");stage("書込完了待ち");
-  }catch(e){cause=e;try{tx.abort();}catch(_){reject(e);}}};
+  }catch(e){cause=e;try{tx.abort();}catch(_){finish(()=>reject(e));}}};
   r.onerror=()=>{if(!cause)cause=r.error;};
   tx.onerror=e=>{if(!cause)cause=e.target?.error||tx.error;};
-  tx.oncomplete=resolve;tx.onabort=()=>reject(cause||tx.error||Error('Annual save failed'));
+  tx.oncomplete=()=>finish(resolve);tx.onabort=()=>finish(()=>reject(cause||tx.error||Error('Annual save failed')));
  });stage("完了");
  verifiedAnnual4207.set(db,{stamp:record.stamp,hash:record.hash,keys:new Set(blobs.keys())});
  recoveredPrimary3014=false;deltaStatus3015=`年度別保存成功（新規・変更 ${writes.length}件／再利用 ${blobs.size-writes.length}件）`;
