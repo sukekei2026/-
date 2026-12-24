@@ -254,8 +254,8 @@ async function annualPack3016(archives,prepared=false){
 async function unpackAnnual3016(record,db,validate){
  if(record?.format!==3)return unpackDelta3015(record,db,validate);
  if(!Number.isSafeInteger(record.stamp)||record.stamp<=0||!record.fields||typeof record.fields!=='object')throw Error('Invalid annual snapshot');
- const c=await decode298(record.current);
- if(await digest3013(JSON.stringify([c,record.fields]))!==record.hash)throw Error('Manifest checksum mismatch');
+ let c;try{c=await decode298(record.current);}catch(e){throw Error('現役データ展開失敗：'+(e?.message||e));}
+ if(await digest3013(JSON.stringify([c,record.fields]))!==record.hash)throw Error('現役・管理情報ハッシュ不一致');
  // v3024: allocate final arrays first and decode only a bounded batch of raw rows.
  const archives={},targets=new Map();
  for(const [field,refs] of Object.entries(record.fields)){
@@ -263,13 +263,13 @@ async function unpackAnnual3016(record,db,validate){
   archives[field]=new Array(refs.length);
   refs.forEach((ref,index)=>{if(!/^[a-f0-9]{64}$/.test(ref.hash))throw Error('Invalid annual hash');if(!targets.has(ref.hash))targets.set(ref.hash,[]);targets.get(ref.hash).push({field,index,year:ref.year});});
  }
- const hashes=[...targets.keys()];
- for(let i=0;i<hashes.length;i+=8){await Promise.all(hashes.slice(i,i+8).map(async hash=>{
-  const blob=await getArchiveRecord3015(db,'annual3016-'+hash);if(blob==null)throw Error('Missing annual row');
-  const raw=await decode298(blob);if(await digest3013(raw)!==hash)throw Error('Annual checksum mismatch');
+ const hashes=[...targets.keys()],batchSize=majorRecovery42321?2:8;
+ for(let i=0;i<hashes.length;i+=batchSize){await Promise.all(hashes.slice(i,i+batchSize).map(async hash=>{
+  const where=targets.get(hash).map(t=>t.field+' '+t.year).join(' / '),blob=await getArchiveRecord3015(db,'annual3016-'+hash);if(blob==null)throw Error('年度記録欠損：'+where);
+  let raw;try{raw=await decode298(blob);}catch(e){throw Error('年度展開失敗：'+where+' / '+(e?.message||e));}if(await digest3013(raw)!==hash)throw Error('年度ハッシュ不一致：'+where);
   for(const target of targets.get(hash)){const row=JSON.parse(raw);if((Number.isSafeInteger(row?.year)?row.year:null)!==target.year)throw Error('Annual year mismatch');archives[target.field][target.index]=row;}
  }));}
- const world=joinArchive308({format:1,current:JSON.parse(c),archives});if(world.savedAt271!==record.stamp||!validate(world))throw Error('Invalid annual world');return world;
+ const world=joinArchive308({format:1,current:JSON.parse(c),archives});if(world.savedAt271!==record.stamp)throw Error('保存時刻不一致');if(!validate(world))throw Error('復元後のゲーム形式検証不合格');return world;
 }
 // Batch historical reads in a single readonly transaction per group.
 const annualIO482={reads:0,batches:0,reused:0};
@@ -279,6 +279,31 @@ async function readAnnualBatch482(db,keys){
 // Session-only verification cache. No persistent format changes.
 const verifiedAnnual4207=new WeakMap();
 const annualPerf4207={skipped:0,checked:0};
+async function stageAnnualRows42322(db,rows,fields,stage){
+ // Content-addressed rows are never made authoritative by these transactions.
+ // If interrupted, both prior manifests continue pointing to their old rows.
+ const names=new Map();
+ for(const [field,refs] of Object.entries(fields))for(const r of refs)names.set('annual3016-'+r.hash,field+' '+r.year);
+ for(let i=0;i<rows.length;i+=4){
+  const batch=rows.slice(i,i+4);stage('年度先行書込 '+(i+1)+'〜'+(i+batch.length)+'/'+rows.length);
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction('world','readwrite'),st=tx.objectStore('world');let cause=null;
+   const timer=setTimeout(()=>{cause=timeoutError42320('年度先行書込');stage('年度先行書込タイムアウト・中止確認待ち');try{tx.abort();}catch(_){}},SAVE_TIMEOUT42320);
+   tx.oncomplete=()=>{clearTimeout(timer);resolve();};
+   tx.onabort=()=>{clearTimeout(timer);reject(cause||tx.error||Error('年度先行書込の中止'));};
+   tx.onerror=e=>{if(!cause)cause=e.target?.error||tx.error;};
+   try{for(const [k,value] of batch)st.put(value,k);}catch(e){cause=e;try{tx.abort();}catch(_){clearTimeout(timer);reject(e);}}
+  });
+  stage('年度読戻し照合 '+(i+1)+'〜'+(i+batch.length)+'/'+rows.length);
+  const back=await boundedSaveRead42320(readAnnualBatch482(db,batch.map(x=>x[0])),'年度先行読戻し');
+  for(let j=0;j<batch.length;j++){
+   const k=batch[j][0],where=names.get(k)||k;
+   if(back[j]!==batch[j][1])throw Error('年度の保存文字列が不一致：'+where);
+   const decoded=await boundedSaveRead42320(decode298(back[j]),'年度先行展開 '+where);
+   if(await boundedSaveRead42320(digest3013(decoded),'年度ハッシュ '+where)!==k.slice('annual3016-'.length))throw Error('年度の読戻しハッシュ不一致：'+where);
+  }
+ }
+}
 async function saveAnnual3016(raw,db,validate=valid,trace=null){
  const tracker=typeof majorSaveStages42313==="function"?majorSaveStages42313(raw):null;
  const stage=x=>{if(trace)stageSave42320(trace,x);tracker?.stage(x);};try{stage("JSON展開・形式確認");
@@ -290,10 +315,10 @@ async function saveAnnual3016(raw,db,validate=valid,trace=null){
  if(!ok||!Number.isSafeInteger(world.savedAt271)||world.savedAt271<=0)throw Error('Invalid world');
  // The existing format already accepts raw strings. Major only: avoid creating
  // new persistent Blob payloads; all old Blob rows are still readable and reused.
- const safe=majorMode42312&&!!world.majorLive42312,packed=safe&&majorRecovery42321;
+ const safe=majorMode42312&&!!world.majorLive42312,packed=safe&&majorRecovery42321,textMode=packed&&majorRecovery42322;
  if(packed&&db.name!==majorDbName42321())throw Error("復元専用DBとの不一致");
  const wait=(p,k)=>boundedSaveRead42320(p,k,safe);
- if(trace){trace.rawString42320=safe&&!packed;trace.packed42321=packed;}
+ if(trace){trace.rawString42320=safe&&!packed;trace.packed42321=packed&&!textMode;trace.textMode42322=textMode;}
  stage("年度記録のハッシュ計算");
  const {fields,blobs}=await wait(annualPack3016(prepared?raw.rows:p.archives,prepared),"年度記録のハッシュ計算"),writes=[];
  if(trace){trace.rows=blobs.size;trace.currentChars=c.length;trace.prepared4227=prepared;trace.archiveChars4227=prepared?raw.archiveChars:0;}
@@ -307,18 +332,19 @@ async function saveAnnual3016(raw,db,validate=valid,trace=null){
  stage("年度記録の照合・圧縮");
  for(let i=0;i<entries.length;i+=8){
   const group=entries.slice(i,i+8),keys=group.map(([hash])=>'annual3016-'+hash),olds=await wait(readAnnualBatch482(db,keys),"年度記録の読込");
-  const batch=await wait(Promise.all(group.map(async ([hash,entry],j)=>{const value=rawAnnual4229(entry),key=keys[j],old=olds[j];if(typeof entry!=='string'&&typeof entry.raw!=='string'&&await digest3013(value)!==hash)throw Error('Sealed annual checksum mismatch');let reuse=false;try{reuse=old!=null&&await decode298(old)===value;}catch(e){}if(reuse){annualIO482.reused++;return null;}return [key,packed?await encodeBytes42321(value):safe?value:await encode298(value)];})),"年度記録の照合・圧縮");
+  const batch=await wait(Promise.all(group.map(async ([hash,entry],j)=>{const value=rawAnnual4229(entry),key=keys[j],old=olds[j];if(typeof entry!=='string'&&typeof entry.raw!=='string'&&await digest3013(value)!==hash)throw Error('Sealed annual checksum mismatch');let reuse=false;try{reuse=old!=null&&await decode298(old)===value;}catch(e){}if(reuse){annualIO482.reused++;return null;}return [key,textMode?await encodeText42322(value):packed?await encodeBytes42321(value):safe?value:await encode298(value)];})),"年度記録の照合・圧縮");
   for(const item of batch)if(item)writes.push(item);
  }
  stage("最新データの圧縮・管理情報作成");
- const current=packed?await wait(encodeBytes42321(c),"現役データ圧縮"):safe?c:await encode298(c);
+ const current=textMode?await wait(encodeText42322(c),"現役データ分割圧縮"):packed?await wait(encodeBytes42321(c),"現役データ圧縮"):safe?c:await encode298(c);
  const record={format:3,stamp:world.savedAt271,current,fields,hash:await wait(digest3013(JSON.stringify([c,fields])),"最新保存ハッシュ")};
- if(trace&&packed)trace.packedBytes42321=current.bytes.byteLength;
+ if(trace&&packed){if(textMode)trace.textChars42322=current.length;else trace.packedBytes42321=current.bytes.byteLength;}
  if(trace)trace.writes=writes.length;
+ if(textMode&&writes.length)await stageAnnualRows42322(db,writes,fields,stage);
  // Materialize the previous manifest payload before replacing its IndexedDB record.
  // Safari may retain a reference to the old Blob rather than an independent copy.
  stage("予備保存の準備");
- const previous=prior?.format===3||prior?.format===2?{...prior,current:packed&&packedBytes42321(prior.current)?prior.current:await wait(decode298(prior.current),"予備保存の準備")}:prior;
+ const previous=prior?.format===3||prior?.format===2?{...prior,current:packed&&(packedBytes42321(prior.current)||textPacked42322(prior.current))?prior.current:await wait(decode298(prior.current),"予備保存の準備")}:prior;
  stage("IndexedDB 書込トランザクション");
  await new Promise((resolve,reject)=>{const tx=db.transaction('world','readwrite'),st=tx.objectStore('world'),r=st.get('standalone3013');let cause=null,watchdog;
   const finish=fn=>{clearTimeout(watchdog);fn();};
@@ -329,7 +355,7 @@ async function saveAnnual3016(raw,db,validate=valid,trace=null){
   r.onsuccess=()=>{try{
    if(keepPrevious&&(r.result?.stamp!==prior?.stamp||r.result?.hash!==prior?.hash)){cause=Error('別画面から保存が更新されました');cause.name='SaveConflictError';tx.abort();return;}
    if(previous!=null){stage("予備保存の書込");put(previous,'standalone3014-previous',"予備保存の書込");}
-   stage("年度記録の書込");for(const [k,v] of writes)put(v,k,"年度記録の書込");
+   stage("年度記録の書込");if(!textMode)for(const [k,v] of writes)put(v,k,"年度記録の書込");
    stage("最新保存の書込");put(record,'standalone3013',"最新保存の書込");stage("書込完了待ち");
   }catch(e){cause=e;try{tx.abort();}catch(_){finish(()=>reject(e));}}};
   r.onerror=()=>{if(!cause)cause=r.error;};
@@ -338,6 +364,7 @@ async function saveAnnual3016(raw,db,validate=valid,trace=null){
  });stage("完了");
  verifiedAnnual4207.set(db,{stamp:record.stamp,hash:record.hash,keys:new Set(blobs.keys())});
  recoveredPrimary3014=false;deltaStatus3015=`年度別保存成功（新規・変更 ${writes.length}件／再利用 ${blobs.size-writes.length}件）`;
+ return {stamp:record.stamp,hash:record.hash};
  }finally{tracker?.finish();}
 }
 async function readAnnual3016(db,validate){const records=await Promise.all(['standalone3013','standalone3014-previous'].map(k=>getArchiveRecord3015(db,k)));const candidates=[];for(let i=0;i<records.length;i++){if(records[i]==null)continue;try{candidates.push({world:await unpackAnnual3016(records[i],db,validate),i});}catch(e){}}candidates.sort((a,b)=>b.world.savedAt271-a.world.savedAt271);recoveredPrimary3014=candidates[0]?.i===1;if(!candidates.length&&records.some(r=>r!=null))throw Error('No valid annual snapshot');return candidates[0]?.world||null;}
@@ -394,8 +421,8 @@ let bootArchive3018='未実行';
 async function readAnnualFast3018(db,validate){
  const records=await Promise.all(['standalone3013','standalone3014-previous'].map(k=>getArchiveRecord3015(db,k)));
  const order=records.map((record,i)=>({record,i})).filter(x=>x.record!=null).sort((a,b)=>(Number(b.record.stamp)||0)-(Number(a.record.stamp)||0));
- let attempts=0;
- for(const {record,i} of order){attempts++;try{const world=await unpackAnnual3016(record,db,validate);recoveredPrimary3014=i===1;bootArchive3018=`起動時優先復元成功（${i===0?'最新':'予備'}／検証 ${attempts}件／未展開 ${order.length-attempts}件）`;return world;}catch(e){}}
+ let attempts=0;const reasons=[];
+ for(const {record,i} of order){attempts++;try{const world=await unpackAnnual3016(record,db,validate);recoveredPrimary3014=i===1;bootArchive3018=`起動時優先復元成功（${i===0?'最新':'予備'}／検証 ${attempts}件／未展開 ${order.length-attempts}件）`;return world;}catch(e){reasons.push((i===0?"最新":"予備")+"："+String(e?.message||e).slice(0,240));}}
  bootArchive3018=order.length?'独立保存の復元失敗':'独立保存なし';
- if(order.length)throw Error('No valid annual snapshot');return null;
+ if(order.length)throw Error('復元できる保存なし：'+reasons.join(' / '));return null;
 }

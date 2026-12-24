@@ -42,7 +42,39 @@ async function encodeBytes42321(raw){
  const bytes=new Uint8Array(await new Response(stream).arrayBuffer());
  return {format:'gzip-bytes42321',bytes};
 }
+// Recovery v2: store only ordinary strings in IndexedDB. Each gzip member is
+// independently encoded and verified; no binary structured-clone or stored Blob.
+const TEXT_GZIP42322='PENNANT-GZIP-42322:';
+function textPacked42322(x){return typeof x==='string'&&x.startsWith(TEXT_GZIP42322);}
+function base64Bytes42322(bytes){let out='';for(let i=0;i<bytes.length;i+=0x6000)out+=String.fromCharCode(...bytes.subarray(i,i+0x6000));return btoa(out);}
+function bytesFromBase6442322(text){const binary=atob(text),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);return bytes;}
+async function decodeTextPart42322(text){
+ const bytes=bytesFromBase6442322(text);
+ const buffer=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(buffer);
+}
+async function encodeText42322(raw){
+ if(typeof CompressionStream!=='function'||typeof DecompressionStream!=='function')throw Error('圧縮APIが利用できません');
+ const parts=[];
+ for(let i=0;i<raw.length;){
+  let end=Math.min(i+2000000,raw.length);
+  // Do not cut a Unicode surrogate pair between chunks.
+  if(end<raw.length&&raw.charCodeAt(end-1)>=0xd800&&raw.charCodeAt(end-1)<=0xdbff&&raw.charCodeAt(end)>=0xdc00&&raw.charCodeAt(end)<=0xdfff)end--;
+  const part=raw.slice(i,end),gzip=await encodeBytes42321(part),encoded=base64Bytes42322(gzip.bytes);
+  if(await decodeTextPart42322(encoded)!==part)throw Error('圧縮文字列の事前照合不一致（分割 '+(parts.length+1)+'）');
+  parts.push(encoded);i=end;
+ }
+ return TEXT_GZIP42322+parts.join('.');
+}
+async function decodeText42322(value){
+ const body=value.slice(TEXT_GZIP42322.length);if(!body)return '';
+ const parts=[];for(const [i,part] of body.split('.').entries()){
+  try{if(!part)throw Error('空の圧縮分割');parts.push(await decodeTextPart42322(part));}
+  catch(e){throw Error('圧縮文字列分割 '+(i+1)+' の展開失敗：'+(e?.message||e));}
+ }
+ return parts.join('');
+}
 async function decode298(value){
+ if(textPacked42322(value))return await decodeText42322(value);
  if(typeof value==='string'||value==null)return value;
  if(packedBytes42321(value)&&typeof DecompressionStream==='function')return await new Response(new Blob([value.bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
  if(value instanceof Blob&&typeof DecompressionStream==='function')return await new Response(value.stream().pipeThrough(new DecompressionStream('gzip'))).text();
