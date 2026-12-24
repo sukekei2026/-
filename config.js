@@ -89,3 +89,23 @@ function districtExpand4230(teams,layout){
  if(!validDistrict4230(next,expanded))throw Error('36球団地区構成異常');
  return {teams:next,layout:expanded};
 }
+
+// 4.23.5: season-specific district metadata. Clubs retain their stable array
+// indices, and finished seasons retain their own league/district metadata.
+function districtRecordLayout4235(teams){
+ const cfg=districtRules4230(teams.length),groups=districtGroups4230(teams);
+ const layout={format:1,teamCount:teams.length,leagues:groups.map((g,l)=>({league:l,districts:Array.from({length:cfg.districtsPerLeague},(_,d)=>({district:d,clubs:[]}))}))};
+ for(const [i,t] of teams.entries()){
+  const m=t.district4235;
+  if(m?.format!==1||m.seasonGames!==cfg.seasonGames||!Number.isInteger(m.district)||m.district<0||m.district>=cfg.districtsPerLeague)throw Error('年度別地区情報異常');
+  layout.leagues[t.league].districts[m.district].clubs.push(i);
+ }
+ if(!validDistrict4230(teams,layout))throw Error('年度別地区所属異常');
+ return layout;
+}
+function districtRecordTeams4235(teams,layout){
+ const index=districtIndex4230(teams,layout),cfg=districtRules4230(teams.length);
+ // Copy only team containers. Rosters, identities and completed records are
+ // unchanged; the migration result must not edit shared mutable data.
+ return teams.map((t,i)=>({...t,district4235:{format:1,district:index[i].district,seasonGames:cfg.seasonGames}}));
+}
