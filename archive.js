@@ -285,7 +285,8 @@ async function saveAnnual3016(raw,db,validate=valid,trace=null){
  // The production slot validators inspect only current fields (teams, schedule, slot, year/day).
  // Explicit imports/diagnostic callers using complete JSON continue to validate the full world.
  const world=JSON.parse(prepared?raw.current:raw),p=prepared?null:splitArchive308(world),c=prepared?raw.current:JSON.stringify(p.current);
- if(!validate(world)||!Number.isSafeInteger(world.savedAt271)||world.savedAt271<=0)throw Error('Invalid world');
+ const ok=prepared&&majorMode42312&&world.majorLive42312&&validate===valid?validMajorLive42312(world,raw.rows.history||[]):validate(world);
+ if(!ok||!Number.isSafeInteger(world.savedAt271)||world.savedAt271<=0)throw Error('Invalid world');
  stage("年度記録のハッシュ計算");
  const {fields,blobs}=await annualPack3016(prepared?raw.rows:p.archives,prepared),writes=[];
  if(trace){trace.rows=blobs.size;trace.currentChars=c.length;trace.prepared4227=prepared;trace.archiveChars4227=prepared?raw.archiveChars:0;}

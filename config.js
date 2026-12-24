@@ -6,7 +6,7 @@ const leagueOf=index=>Math.floor(index/leagueConfig.teamsPerLeague);
 const leagueIndices=(teams)=>Array.isArray(teams)&&teams.length
  ? [...new Set(teams.map((t,i)=>t?teamLeague493(t,i):null).filter(i=>Number.isInteger(i)&&i>=0))].sort((a,b)=>a-b)
  : Array.from({length:leagueConfig.leagueCount},(_,i)=>i);
-const leagueLabel=i=>["東","西","中央"][i]??String(i+1);
+const leagueLabel=i=>(typeof majorMode42312!=="undefined"&&majorMode42312?["A","B","中央"]:["東","西","中央"])[i]??String(i+1);
 
 // Expansion candidates are diagnostic only; existing world indices stay unchanged.
 // Supported season formats; 3 × 8 is a read-only candidate in 4.21.8.
