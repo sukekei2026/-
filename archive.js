@@ -290,31 +290,35 @@ async function saveAnnual3016(raw,db,validate=valid,trace=null){
  if(!ok||!Number.isSafeInteger(world.savedAt271)||world.savedAt271<=0)throw Error('Invalid world');
  // The existing format already accepts raw strings. Major only: avoid creating
  // new persistent Blob payloads; all old Blob rows are still readable and reused.
- const safe=majorMode42312&&!!world.majorLive42312;
+ const safe=majorMode42312&&!!world.majorLive42312,packed=safe&&majorRecovery42321;
+ if(packed&&db.name!==majorDbName42321())throw Error("復元専用DBとの不一致");
  const wait=(p,k)=>boundedSaveRead42320(p,k,safe);
- if(trace)trace.rawString42320=safe;
+ if(trace){trace.rawString42320=safe&&!packed;trace.packed42321=packed;}
  stage("年度記録のハッシュ計算");
  const {fields,blobs}=await wait(annualPack3016(prepared?raw.rows:p.archives,prepared),"年度記録のハッシュ計算"),writes=[];
  if(trace){trace.rows=blobs.size;trace.currentChars=c.length;trace.prepared4227=prepared;trace.archiveChars4227=prepared?raw.archiveChars:0;}
  stage("最新保存の読込");
  const keepPrevious=!recoveredPrimary3014;
  const prior=keepPrevious?await wait(getArchiveRecord3015(db,'standalone3013'),"最新保存の読込"):null;
+ if(trace?.requireEmpty42321&&prior!=null)throw Error('復元専用枠に既存保存があります');
  const cached=verifiedAnnual4207.get(db);
  const trusted=keepPrevious&&prior?.format===3&&cached&&cached.stamp===prior.stamp&&cached.hash===prior.hash?cached.keys:null;
  const entries=[...blobs].filter(([hash])=>{if(trusted?.has(hash)){annualPerf4207.skipped++;return false;}annualPerf4207.checked++;return true;});
  stage("年度記録の照合・圧縮");
  for(let i=0;i<entries.length;i+=8){
   const group=entries.slice(i,i+8),keys=group.map(([hash])=>'annual3016-'+hash),olds=await wait(readAnnualBatch482(db,keys),"年度記録の読込");
-  const batch=await wait(Promise.all(group.map(async ([hash,entry],j)=>{const value=rawAnnual4229(entry),key=keys[j],old=olds[j];if(typeof entry!=='string'&&typeof entry.raw!=='string'&&await digest3013(value)!==hash)throw Error('Sealed annual checksum mismatch');let reuse=false;try{reuse=old!=null&&await decode298(old)===value;}catch(e){}if(reuse){annualIO482.reused++;return null;}return [key,safe?value:await encode298(value)];})),"年度記録の照合・圧縮");
+  const batch=await wait(Promise.all(group.map(async ([hash,entry],j)=>{const value=rawAnnual4229(entry),key=keys[j],old=olds[j];if(typeof entry!=='string'&&typeof entry.raw!=='string'&&await digest3013(value)!==hash)throw Error('Sealed annual checksum mismatch');let reuse=false;try{reuse=old!=null&&await decode298(old)===value;}catch(e){}if(reuse){annualIO482.reused++;return null;}return [key,packed?await encodeBytes42321(value):safe?value:await encode298(value)];})),"年度記録の照合・圧縮");
   for(const item of batch)if(item)writes.push(item);
  }
  stage("最新データの圧縮・管理情報作成");
- const record={format:3,stamp:world.savedAt271,current:safe?c:await encode298(c),fields,hash:await wait(digest3013(JSON.stringify([c,fields])),"最新保存ハッシュ")};
+ const current=packed?await wait(encodeBytes42321(c),"現役データ圧縮"):safe?c:await encode298(c);
+ const record={format:3,stamp:world.savedAt271,current,fields,hash:await wait(digest3013(JSON.stringify([c,fields])),"最新保存ハッシュ")};
+ if(trace&&packed)trace.packedBytes42321=current.bytes.byteLength;
  if(trace)trace.writes=writes.length;
  // Materialize the previous manifest payload before replacing its IndexedDB record.
  // Safari may retain a reference to the old Blob rather than an independent copy.
  stage("予備保存の準備");
- const previous=prior?.format===3||prior?.format===2?{...prior,current:await wait(decode298(prior.current),"予備保存の準備")}:prior;
+ const previous=prior?.format===3||prior?.format===2?{...prior,current:packed&&packedBytes42321(prior.current)?prior.current:await wait(decode298(prior.current),"予備保存の準備")}:prior;
  stage("IndexedDB 書込トランザクション");
  await new Promise((resolve,reject)=>{const tx=db.transaction('world','readwrite'),st=tx.objectStore('world'),r=st.get('standalone3013');let cause=null,watchdog;
   const finish=fn=>{clearTimeout(watchdog);fn();};

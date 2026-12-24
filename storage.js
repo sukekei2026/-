@@ -25,7 +25,7 @@ function rememberSaveError42319(a){
 function finishSave42151(a,result){a.result=result;a.finished=Date.now();clearMarker42320(a);if(result==='失敗'||a.attempts.some(x=>x.error)){saveDiag42151.lastFailure=a;if(result==='失敗')saveDiag42151.failures++;rememberSaveError42319(a);}}
 function failSave42151(stage,e){const a=saveDiag42151.latest?.result==='処理中'?saveDiag42151.latest:beginSave42151(null);stageSave42320(a,stage);a.attempts.push({stage,error:error42151(e)});finishSave42151(a,'失敗');}
 // Storage primitives: legacy database keys and compression format preserved.
-function open271(){if(majorMode42312)return openNamed41126("baseball-major42312-independent");if(districtTrial4236)return openNamed41126("baseball-district4236-independent");if(threeMode4224)return openNamed41126("baseball-three4224-independent");return openNamed41126(expandedBoot41126?expandedDB41128():'baseball-pennant-save');}
+function open271(){if(majorMode42312)return openNamed41126(majorDbName42321());if(districtTrial4236)return openNamed41126("baseball-district4236-independent");if(threeMode4224)return openNamed41126("baseball-three4224-independent");return openNamed41126(expandedBoot41126?expandedDB41128():'baseball-pennant-save');}
 function openNamed41126(name){return new Promise((resolve,reject)=>{let r=indexedDB.open(name,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('world'))r.result.createObjectStore('world');};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('blocked'));});}
 function read271(){return new Promise((resolve,reject)=>{let r=db271.transaction('world','readonly').objectStore('world').get('current');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
 function write271(raw){return new Promise((resolve,reject)=>{let t=db271.transaction('world','readwrite');t.objectStore('world').put(raw,'current');t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);});}
@@ -33,8 +33,18 @@ async function encode298(raw){
  if(typeof CompressionStream!=='function')return raw;
  try{let stream=new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'));let blob=await new Response(stream).blob();return blob.size<raw.length?blob:raw;}catch(e){return raw;}
 }
+// Recovery DB only: gzip in memory, persist inline byte arrays, not Blob files.
+// Format-3 manifests and archive hashes remain over the original JSON.
+function packedBytes42321(x){return x?.format==='gzip-bytes42321'&&ArrayBuffer.isView(x.bytes)&&Object.prototype.toString.call(x.bytes)==='[object Uint8Array]';}
+async function encodeBytes42321(raw){
+ if(typeof CompressionStream!=='function'||typeof DecompressionStream!=='function')throw Error('復元用の圧縮APIが利用できません');
+ const stream=new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'));
+ const bytes=new Uint8Array(await new Response(stream).arrayBuffer());
+ return {format:'gzip-bytes42321',bytes};
+}
 async function decode298(value){
  if(typeof value==='string'||value==null)return value;
+ if(packedBytes42321(value)&&typeof DecompressionStream==='function')return await new Response(new Blob([value.bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
  if(value instanceof Blob&&typeof DecompressionStream==='function')return await new Response(value.stream().pipeThrough(new DecompressionStream('gzip'))).text();
  throw Error('Unsupported save format');
 }
