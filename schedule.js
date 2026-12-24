@@ -161,3 +161,129 @@ function auditDistrictSchedule4232(teams,layout,rounds){
  if(counts.some(c=>c.home!==81||c.away!==81||c.district!==districts||c.other!==other||c.inter!==inter||c.homeDistrict!==districts/2||c.homeOther!==other/2||c.homeInter!==inter/2))throw Error('球団年間配分異常');
  return {counts,audit:{clubs:n,days:rounds.length,games:n*rounds.length/2,crossDays,maxHomeAwayRun:Math.max(...longest)}};
 }
+
+// 4.23.9: 30 clubs / odd-sized leagues. Each near-perfect matching leaves
+// one (or three/five) clubs per league, paired across the leagues. The
+// fourteen nonzero shifts on Z3 x Z5 are used once per club, leaving a
+// regular 34-game bipartite remainder (14*2 + 6 designated-rival games).
+function majorSchedule4239(teams,layout,year=2027){
+ const cfg=modeRules4237('major',30);
+ if(!validMajorLayout4237(teams,layout)||!Number.isSafeInteger(year)||year<2027)throw Error('メジャー日程の地区・年度異常');
+ const ids=layout.leagues.map(l=>l.districts.flatMap(d=>d.clubs));
+ const shifts=[];for(let d=0;d<3;d++)for(let p=0;p<5;p++)if(d||p)shifts.push([d,p]);
+ const shift=year%14;shifts.push(...shifts.splice(0,shift));
+ const partner=(i,[d,p])=>((Math.floor(i/5)+d)%3)*5+(i%5+p)%5;
+ const near=(size,bye)=>Array.from({length:(size-1)/2},(_,j)=>[(bye+j+1)%size,(bye-j-1+size)%size]);
+ const full=(a,b)=>[ids[0][a],ids[1][b]];
+ const base=[],district=[],other=[],cross=[];
+ // 6 repetitions of the 15-club round robin (84 domestic games per club).
+ for(let r=0;r<6;r++)for(let k=0;k<15;k++){
+  const a=(k+r*4+year%15)%15,b=partner(a,shifts[r]),round=[];
+  for(const [l,bye] of [[0,a],[1,b]])for(const [x,y] of near(15,bye))round.push([ids[l][x],ids[l][y]]);
+  round.push(full(a,b));base.push(round);
+ }
+ // 7 extra games per district opponent. Each 5-club group has a bye,
+ // three per league; all six byes are paired across leagues.
+ for(let r=0;r<7;r++)for(let k=0;k<5;k++){
+  const p=(k+2*r+year%5)%5,[dd,dp]=shifts[6+r],q=(p+dp)%5,round=[];
+  for(const [l,bye] of [[0,p],[1,q]])for(let d=0;d<3;d++)for(const [x,y] of near(5,bye))round.push([ids[l][d*5+x],ids[l][d*5+y]]);
+  for(let d=0;d<3;d++)round.push(full(d*5+p,((d+dd)%3)*5+q));
+  district.push(round);
+ }
+ // One extra game with the corresponding club in each other district.
+ // Five disjoint 3-club triangles per league leave five byes to pair.
+ for(let k=0;k<3;k++){
+  const d=(k+year%3)%3,[dd,dp]=shifts[13],e=(d+dd)%3,round=[];
+  for(const [l,bye] of [[0,d],[1,e]])for(let p=0;p<5;p++)for(const [x,y] of near(3,bye))round.push([ids[l][x*5+p],ids[l][y*5+p]]);
+  for(let p=0;p<5;p++)round.push(full(d*5+p,e*5+(p+dp)%5));
+  other.push(round);
+ }
+ // The residual cross-league graph has exactly two games per nonzero
+ // shift and six per zero shift. Each shift is a full bipartite matching.
+ for(let rep=0;rep<2;rep++){
+  for(let k=0;k<14;k++){
+   if(k%5===0)cross.push(Array.from({length:15},(_,i)=>full(i,i)));
+   const sh=shifts[(k+rep*7)%14];cross.push(Array.from({length:15},(_,i)=>full(i,partner(i,sh))));
+  }
+ }
+ // Weighted interleaving avoids long blocks of a single category. The
+ // queues are fixed-size, deterministic, and never use game RNG.
+ const queues=[base,district,other,cross],done=[0,0,0,0],rounds=[];
+ for(let day=0;day<cfg.seasonGames;day++){
+  let pick=-1,best=-Infinity;
+  for(let k=0;k<queues.length;k++)if(done[k]<queues[k].length){
+   const deficit=(day+1)*queues[k].length/cfg.seasonGames-done[k];
+   if(deficit>best){best=deficit;pick=k;}
+  }
+  if(pick<0)throw Error('日程生成不足');
+  rounds.push(queues[pick][done[pick]++]);
+ }
+ // Orient each of the three even-degree category graphs independently:
+ // home and away are equal overall AND per category; odd pairs differ by 1.
+ const index=majorPairPlan4237(teams,layout).index,cat=(a,b)=>index[a].league!==index[b].league?2:index[a].district===index[b].district?0:1;
+ for(let k=0;k<3;k++)balanceLegacy41138(rounds.map(r=>r.filter(([a,b])=>cat(a,b)===k)),30);
+ majorVenueSpread4239(rounds,30);
+ return {cfg,mapped:rounds,...auditMajorSchedule4239(teams,layout,rounds)};
+}
+// Swap opposite venues for two occurrences of the SAME pair, preserving
+// pair/category/global counts even for odd pair frequencies.
+function majorVenueSpread4239(rounds,n){
+ const signs=Array.from({length:n},()=>new Int8Array(rounds.length)),pairs=new Map();
+ for(const [day,r] of rounds.entries())for(const g of r){
+  const [h,a]=g,lo=Math.min(h,a),hi=Math.max(h,a),key=lo*n+hi;
+  signs[h][day]=1;signs[a][day]=-1;
+  if(!pairs.has(key))pairs.set(key,{lo,hi,games:[]});pairs.get(key).games.push({day,g});
+ }
+ const penalty=seq=>{let run=0,last=0,p=0;for(const v of seq){run=v===last?run+1:1;last=v;if(run>3)p+=(run-3)**2;}return p;};
+ const scores=signs.map(penalty);
+ // Only consider games involved in a run of >=4 (or their counterparts).
+ const bad=(seq,day)=>{let a=day,b=day;while(a>0&&seq[a-1]===seq[day])a--;while(b+1<seq.length&&seq[b+1]===seq[day])b++;return b-a>=3;};
+ for(let pass=0;pass<4;pass++){
+  let changed=false;
+  for(const {lo,hi,games} of pairs.values())for(let i=0;i<games.length;i++){
+   const x=games[i];if(!bad(signs[lo],x.day)&&!bad(signs[hi],x.day))continue;
+   for(let j=0;j<games.length;j++){
+    const y=games[j];if(x.g[0]===y.g[0])continue;
+    for(const id of [lo,hi]){signs[id][x.day]*=-1;signs[id][y.day]*=-1;}
+    const a=penalty(signs[lo]),b=penalty(signs[hi]);
+    if(a+b<scores[lo]+scores[hi]){scores[lo]=a;scores[hi]=b;x.g.reverse();y.g.reverse();changed=true;break;}
+    for(const id of [lo,hi]){signs[id][x.day]*=-1;signs[id][y.day]*=-1;}
+   }
+  }
+  if(!changed)break;
+ }
+}
+function auditMajorSchedule4239(teams,layout,rounds){
+ const {index,pairs:expected}=majorPairPlan4237(teams,layout),n=30,cfg=modeRules4237('major',n);
+ const counts=Array.from({length:n},()=>({home:0,away:0,district:0,other:0,inter:0,homeDistrict:0,homeOther:0,homeInter:0}));
+ const directed=Array.from({length:n},()=>new Uint16Array(n)),run=Array(n).fill(0),lastOpp=Array(n).fill(-1),oppRun=Array(n).fill(0);
+ const cats=['district','other','inter'],homes=['homeDistrict','homeOther','homeInter'];
+ let crossGames=0,crossOnlyDays=0,minCross=Infinity,maxCross=0,maxHomeAwayRun=0,maxOpponentRun=0;
+ if(!Array.isArray(rounds)||rounds.length!==cfg.seasonGames)throw Error('メジャー162試合日数異常');
+ for(const r of rounds){
+  if(!Array.isArray(r)||r.length!==15)throw Error('日別15試合異常');
+  const seen=new Set();let cross=0;
+  for(const g of r){
+   if(!Array.isArray(g)||g.length!==2)throw Error('対戦形式異常');
+   const [h,a]=g;
+   if(![h,a].every(i=>Number.isInteger(i)&&i>=0&&i<n)||h===a||seen.has(h)||seen.has(a))throw Error('同日重複・不正球団ID');
+   seen.add(h);seen.add(a);directed[h][a]++;
+   const k=index[h].league!==index[a].league?2:index[h].district===index[a].district?0:1;
+   counts[h].home++;counts[a].away++;
+   counts[h][cats[k]]++;counts[a][cats[k]]++;counts[h][homes[k]]++;
+   if(k===2)cross++;
+   run[h]=run[h]>0?run[h]+1:1;run[a]=run[a]<0?run[a]-1:-1;
+   maxHomeAwayRun=Math.max(maxHomeAwayRun,Math.abs(run[h]),Math.abs(run[a]));
+   for(const [x,y] of [[h,a],[a,h]]){oppRun[x]=lastOpp[x]===y?oppRun[x]+1:1;lastOpp[x]=y;maxOpponentRun=Math.max(maxOpponentRun,oppRun[x]);}
+  }
+  if(seen.size!==30||cross<1||cross%2!==1)throw Error('奇数リーグの交流戦日程異常');
+  if(cross===15)crossOnlyDays++;crossGames+=cross;minCross=Math.min(minCross,cross);maxCross=Math.max(maxCross,cross);
+ }
+ for(let a=0;a<n;a++)for(let b=a+1;b<n;b++){
+  const x=directed[a][b],y=directed[b][a];
+  if(x+y!==expected[a][b]||Math.abs(x-y)>1)throw Error('相手別対戦数・ホーム配分異常');
+ }
+ if(counts.some(c=>c.home!==81||c.away!==81||c.district!==52||c.other!==62||c.inter!==48||c.homeDistrict!==26||c.homeOther!==31||c.homeInter!==24))throw Error('球団別年間対戦配分異常');
+ if(crossGames!==720||crossOnlyDays!==34)throw Error('交流戦総数異常');
+ return {counts,audit:{clubs:30,days:162,games:2430,crossDays:162,crossOnlyDays,crossGames,minCross,maxCross,maxHomeAwayRun,maxOpponentRun}};
+}
