@@ -121,3 +121,22 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 #majorRaceTables42310 .majorWCIn42310.own td{background:#dce8f5}
 #majorRaceTables42310 .majorWCMark42310{color:#21643e;white-space:nowrap}
 #majorRaceTables42310 .districtMagic4233{display:block;white-space:nowrap;font-weight:bold}
+
+/* 4.23.25: share readable team colors with the live major tables, not only the preview. */
+#districtTables4231 :is(.majorDistrictTable42310,.majorWCTable42310){font-variant-numeric:tabular-nums}
+#districtTables4231 :is(.majorDistrictTable42310,.majorWCTable42310) th:first-child{background:#294975;color:white}
+#districtTables4231 .majorClub42310{font-weight:600;border-left:5px solid var(--district-club-color,#64748b)}
+#districtTables4231 .majorWCIn42310 td{background:#e6f2e9}
+#districtTables4231 tr.own td{background:#e1ebf7}
+#districtTables4231 tr.own .majorClub42310{background:#e1f4e8}
+#districtTables4231 .majorWCMark42310{color:#21643e;white-space:nowrap}
+.majorJump42325{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0 14px;scroll-margin-top:68px}
+.majorJump42325 button{min-height:44px;margin:0;white-space:normal}
+.majorJumpTarget42325{scroll-margin-top:68px}
+.majorJumpTarget42325:focus-visible{outline:2px solid #b38b42;outline-offset:3px}
+.majorBack42325{margin:10px 0 6px;min-height:44px}
+.majorScrollHint42325{font-size:.8rem;color:#52665d;margin:5px 0}
+.modeChoices42325{display:grid;grid-template-columns:1fr;gap:6px;margin:10px 0}
+.modeChoices42325>button{margin:0;width:100%;min-height:44px;white-space:normal}
+.modeChoices42325>button:disabled{opacity:1;background:#e6eef6;color:#294975;border-color:#b6c8d8;font-weight:600}
+.modeNote42325{margin:0 0 4px}

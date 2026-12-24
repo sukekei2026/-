@@ -75,3 +75,19 @@ main{padding:10px;min-width:0}section{min-width:0;overflow-wrap:anywhere}button,
 #districtStandings4231 th:nth-child(5){width:15%}
 #districtStandings4231 th:nth-child(6){width:20%}
 #districtStandings4231 th,#districtStandings4231 td{box-sizing:border-box}
+
+/* Live major standings: predictable column widths; WC stays horizontally scrollable. */
+#districtTables4231 .majorDistrictTable42310{width:100%;min-width:290px;table-layout:fixed}
+#districtTables4231 .majorDistrictTable42310 th:first-child,#districtTables4231 .majorDistrictTable42310 td:first-child{width:36%;white-space:normal;overflow-wrap:anywhere}
+#districtTables4231 .majorDistrictTable42310 th:nth-child(2),#districtTables4231 .majorDistrictTable42310 th:nth-child(3),#districtTables4231 .majorDistrictTable42310 th:nth-child(4){width:9%}
+#districtTables4231 .majorDistrictTable42310 th:nth-child(5){width:15%}
+#districtTables4231 .majorDistrictTable42310 th:nth-child(6){width:22%}
+#districtTables4231 .majorDistrictTable42310 th:last-child{white-space:normal}
+#districtTables4231 .majorWCTable42310{width:max-content;min-width:100%;table-layout:auto}
+#districtTables4231 .majorWCTable42310 th,#districtTables4231 .majorWCTable42310 td{width:auto;white-space:nowrap}
+#districtTables4231 .majorWCTable42310 th:first-child,#districtTables4231 .majorWCTable42310 td:first-child{width:140px;max-width:140px;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:600px){
+ #tabs{gap:3px}
+ #tabs button{flex:1 1 0;min-width:0;min-height:44px;padding-inline:3px;margin:1px;white-space:nowrap;font-size:clamp(11px,3.35vw,13px)}
+ .majorJump42325 button,.majorBack42325{font-size:13px}
+}
