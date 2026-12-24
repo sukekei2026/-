@@ -280,7 +280,8 @@ async function readAnnualBatch482(db,keys){
 const verifiedAnnual4207=new WeakMap();
 const annualPerf4207={skipped:0,checked:0};
 async function saveAnnual3016(raw,db,validate=valid,trace=null){
- const stage=x=>{if(trace)trace.stage=x;};stage("JSON展開・形式確認");
+ const tracker=typeof majorSaveStages42313==="function"?majorSaveStages42313(raw):null;
+ const stage=x=>{if(trace)trace.stage=x;tracker?.stage(x);};try{stage("JSON展開・形式確認");
  const prepared=isPrepared4227(raw);
  // The production slot validators inspect only current fields (teams, schedule, slot, year/day).
  // Explicit imports/diagnostic callers using complete JSON continue to validate the full world.
@@ -324,6 +325,7 @@ async function saveAnnual3016(raw,db,validate=valid,trace=null){
  });stage("完了");
  verifiedAnnual4207.set(db,{stamp:record.stamp,hash:record.hash,keys:new Set(blobs.keys())});
  recoveredPrimary3014=false;deltaStatus3015=`年度別保存成功（新規・変更 ${writes.length}件／再利用 ${blobs.size-writes.length}件）`;
+ }finally{tracker?.finish();}
 }
 async function readAnnual3016(db,validate){const records=await Promise.all(['standalone3013','standalone3014-previous'].map(k=>getArchiveRecord3015(db,k)));const candidates=[];for(let i=0;i<records.length;i++){if(records[i]==null)continue;try{candidates.push({world:await unpackAnnual3016(records[i],db,validate),i});}catch(e){}}candidates.sort((a,b)=>b.world.savedAt271-a.world.savedAt271);recoveredPrimary3014=candidates[0]?.i===1;if(!candidates.length&&records.some(r=>r!=null))throw Error('No valid annual snapshot');return candidates[0]?.world||null;}
 
