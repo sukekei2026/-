@@ -80,3 +80,84 @@ function leagueSchedule4218(teams){
  if(counts.some(c=>c.home+c.away!==cfg.seasonGames||c.domestic!==cfg.leagueGamesPerOpponent*(cfg.teamsPerLeague-1)||c.inter!==cfg.interleagueGamesPerOpponent*cfg.teamsPerLeague*(cfg.leagueCount-1)||Math.abs(c.home-c.away)>1))throw Error('球団別年間試合数異常');
  return {cfg,mapped,counts,audit};
 }
+
+// 4.23.2: deterministic 162-day candidate. Do not route legacy seasonSchedule4223
+// to this until district championship, postseason and save migration are ready.
+function districtSchedule4232(teams,layout){
+ const cfg=districtRules4230(teams.length),n=teams.length,N=cfg.teamsPerLeague,D=cfg.districtsPerLeague,H=cfg.teamsPerDistrict;
+ if(!validDistrict4230(teams,layout))throw Error('地区構成異常');
+ const gen=(l,size,R,I)=>rawSchedule41138({leagueCount:l,teamsPerLeague:size,leagueGamesPerOpponent:R,interleagueGamesPerOpponent:I,interleagueStart:R*(size-1),seasonGames:R*(size-1)+I*size*(l-1)});
+ // Each factor consists of a full matching (one game for every club).
+ const within=gen(3*D,H,cfg.districtGamesPerOpponent,0);
+ const between=gen(D,H,0,cfg.leagueGamesPerOpponent).map(round=>Array.from({length:3},(_,l)=>round.map(([h,a])=>[h+l*N,a+l*N])).flat());
+ const cross=gen(3,N,0,cfg.interleagueGamesPerOpponent),domestic=[];
+ // Spread district and other intraleague days proportionally, rather than a 66-day block.
+ let a=0,b=0;const total=within.length+between.length;
+ for(let day=0;day<total;day++){
+  if(a<within.length&&(b===between.length||a<Math.ceil((day+1)*within.length/total)))domestic.push(within[a++]);
+  else domestic.push(between[b++]);
+ }
+ domestic.splice(cfg.interleagueStart,0,...cross);
+ const order=layout.leagues.flatMap(l=>l.districts.flatMap(d=>d.clubs));
+ const mapped=domestic.map(r=>r.map(([h,a])=>[order[h],order[a]]));
+ // All pair counts are even: alternation guarantees exactly half of each
+ // opponent's games at home, also balancing every club's category totals.
+ balanceLegacy41138(mapped,n);
+ districtVenueSpread4232(mapped,n);
+ const audit=auditDistrictSchedule4232(teams,layout,mapped);
+ return {cfg,mapped,...audit};
+}
+// Flip whole opponent pairs only; preserves exact counts while reducing long
+// home/away runs. Fixed small number of passes, deterministic, no game RNG.
+function districtVenueSpread4232(rounds,n){
+ const signs=Array.from({length:n},()=>new Int8Array(rounds.length)),pairs=new Map();
+ for(const [day,r] of rounds.entries())for(const g of r){
+  const [h,a]=g,lo=Math.min(h,a),hi=Math.max(h,a),key=lo*n+hi;
+  signs[h][day]=1;signs[a][day]=-1;
+  if(!pairs.has(key))pairs.set(key,{lo,hi,games:[]});pairs.get(key).games.push({day,g});
+ }
+ const penalty=seq=>{let run=0,last=0,p=0;for(const v of seq){run=v===last?run+1:1;last=v;if(run>3)p+=(run-3)**2;}return p;};
+ const scores=signs.map(penalty);
+ for(let pass=0;pass<3;pass++){
+  let changed=false;
+  for(const {lo,hi,games} of pairs.values()){
+   for(const {day} of games){signs[lo][day]*=-1;signs[hi][day]*=-1;}
+   const a=penalty(signs[lo]),b=penalty(signs[hi]);
+   if(a+b<scores[lo]+scores[hi]){scores[lo]=a;scores[hi]=b;changed=true;for(const {g} of games)g.reverse();}
+   else for(const {day} of games){signs[lo][day]*=-1;signs[hi][day]*=-1;}
+  }
+  if(!changed)break;
+ }
+}
+function auditDistrictSchedule4232(teams,layout,rounds){
+ const cfg=districtRules4230(teams.length),n=teams.length,index=districtIndex4230(teams,layout);
+ const category=(a,b)=>index[a].league!==index[b].league?'inter':index[a].district!==index[b].district?'other':'district';
+ const pair=Array.from({length:n},()=>Array(n).fill(0)),counts=Array.from({length:n},()=>({home:0,away:0,district:0,other:0,inter:0,homeDistrict:0,homeOther:0,homeInter:0}));
+ const key={district:'homeDistrict',other:'homeOther',inter:'homeInter'},run=Array(n).fill(0),longest=Array(n).fill(0);
+ let crossDays=0;
+ if(!Array.isArray(rounds)||rounds.length!==cfg.seasonGames)throw Error('162試合日数異常');
+ for(const [day,r] of rounds.entries()){
+  if(!Array.isArray(r)||r.length!==n/2)throw Error('日別試合数異常');
+  const seen=new Set();let cross=0;
+  for(const g of r){
+   if(!Array.isArray(g)||g.length!==2)throw Error('対戦形式異常');
+   const [h,a]=g;
+   if(![h,a].every(i=>Number.isInteger(i)&&i>=0&&i<n)||h===a||seen.has(h)||seen.has(a))throw Error('同日重複・球団番号異常');
+   seen.add(h);seen.add(a);pair[h][a]++;counts[h].home++;counts[a].away++;
+   const k=category(h,a);counts[h][k]++;counts[a][k]++;counts[h][key[k]]++;if(k==='inter')cross++;
+   run[h]=run[h]>0?run[h]+1:1;run[a]=run[a]<0?run[a]-1:-1;
+   longest[h]=Math.max(longest[h],Math.abs(run[h]));longest[a]=Math.max(longest[a],Math.abs(run[a]));
+  }
+  if(seen.size!==n)throw Error('未出場球団');
+  const expected=day>=cfg.interleagueStart&&day<cfg.interleagueStart+cfg.interleagueGamesPerOpponent*cfg.teamsPerLeague*2;
+  if(cross!==(expected?n/2:0))throw Error('交流戦日程異常');
+  if(cross)crossDays++;
+ }
+ for(let a=0;a<n;a++)for(let b=a+1;b<n;b++){
+  const k=category(a,b),expected=k==='district'?cfg.districtGamesPerOpponent:k==='other'?cfg.leagueGamesPerOpponent:cfg.interleagueGamesPerOpponent;
+  if(pair[a][b]!==expected/2||pair[b][a]!==expected/2)throw Error('相手別ホーム・ビジター配分異常');
+ }
+ const districts=cfg.districtGamesPerOpponent*3,other=cfg.leagueGamesPerOpponent*(cfg.teamsPerLeague-4),inter=cfg.interleagueGamesPerOpponent*cfg.teamsPerLeague*2;
+ if(counts.some(c=>c.home!==81||c.away!==81||c.district!==districts||c.other!==other||c.inter!==inter||c.homeDistrict!==districts/2||c.homeOther!==other/2||c.homeInter!==inter/2))throw Error('球団年間配分異常');
+ return {counts,audit:{clubs:n,days:rounds.length,games:n*rounds.length/2,crossDays,maxHomeAwayRun:Math.max(...longest)}};
+}

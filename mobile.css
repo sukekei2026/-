@@ -66,3 +66,12 @@ main{padding:10px;min-width:0}section{min-width:0;overflow-wrap:anywhere}button,
 
 .financeGuard4217{background:#edf3f9;border:1px solid #d2deeb;border-radius:8px;padding:9px;margin:8px 0;line-height:1.55}
 .financeGuard4217 small{font-size:.8em}
+
+/* District preview: shared column widths and readable sticky headers on iPhone. */
+#districtStandings4231 .scroll table{table-layout:fixed;width:100%;min-width:340px}
+#districtStandings4231 th:first-child,#districtStandings4231 td:first-child{width:38%;white-space:normal;overflow-wrap:anywhere}
+#districtStandings4231 th:first-child{background:#294975;color:#fff}
+#districtStandings4231 th:nth-child(2),#districtStandings4231 th:nth-child(3),#districtStandings4231 th:nth-child(4){width:9%}
+#districtStandings4231 th:nth-child(5){width:15%}
+#districtStandings4231 th:nth-child(6){width:20%}
+#districtStandings4231 th,#districtStandings4231 td{box-sizing:border-box}
