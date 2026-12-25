@@ -233,3 +233,16 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 
 /* 5.0.14: shortcuts within existing player, usage and record pages. */
 .sectionMenu514{border:1px solid #cbd6e4;border-radius:10px;padding:12px;margin:12px 0;min-width:0;background:#f5f8fc}.sectionMenu514 h3{margin:0 0 9px;font-size:1rem}.sectionMenuGrid514{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.sectionMenuGrid514 button{margin:0;min-width:0;min-height:44px;padding:8px 4px;white-space:normal;line-height:1.4}
+
+/* 5.0.15: compact two-row strategy controls; leave the original inputs and handlers intact. */
+#usage #tactics514{margin:8px 0 4px}
+#usage #tactics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 6px;align-items:center;margin:0 0 6px}
+#usage #tactics>:not(.pick){grid-column:1/-1;min-width:0}
+#usage #tactics>p{margin:0;font-size:.9rem;line-height:1.4}
+#usage #tactics>label:not(.pick){display:flex;align-items:center;gap:5px;min-height:44px;margin:0;font-size:.9rem;line-height:1.4}
+#usage #tactics>label:not(.pick) input{flex:none;margin:0}
+#usage #tactics>.pick{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px;margin:0;min-width:0;white-space:nowrap;font-size:.9rem}
+#usage #tactics>.pick>select{display:block;width:100%;min-width:0;max-width:100%;min-height:44px;padding:5px 4px;margin:0;font-size:16px;line-height:1.25}
+#usage #tactics>details{margin:0}
+#usage #tactics>details>summary{padding:6px 0;min-height:32px;box-sizing:border-box}
+#usage>.viewSwitch42326{margin:6px 0}
