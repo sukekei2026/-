@@ -170,3 +170,9 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 .entryActions503{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .entryActions503 button{width:100%;min-height:44px;margin:0;white-space:normal}
 @media(max-width:380px){.entryActions503{grid-template-columns:1fr}}
+
+
+/* 5.0.4: current save namespace next to league navigation. */
+.entryRoute504{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:8px 0}
+.entryRoute504 small{display:block;flex:1 1 100%;color:inherit;font-size:.85em}
+.entryRoute504 .entryBack501{margin:0;min-height:44px}
