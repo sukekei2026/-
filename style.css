@@ -194,3 +194,21 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 /* 5.0.6: report the requested filename, not download completion. */
 .backupResult506{font-size:.85em;overflow-wrap:anywhere;word-break:break-word;background:#eef3f8;border-radius:8px;padding:8px;color:#294975}
 .backupResult506[hidden]{display:none}
+
+/* 5.0.8: first-play entry; all four existing slot controls stay intact. */
+.leagueEntry501 .entryIntro508{font-size:.92em;line-height:1.65;margin:12px 0 0;color:#e3ebf4}
+.entryStart508 h2{margin:0 0 8px}
+.entryGroup508{margin:18px 0 0}
+.entryGroup508 h3{font-size:1.12rem;margin:0 0 4px;color:#203d61}
+.entryDescription508{margin:0 0 10px;font-size:.88em;color:#526477;line-height:1.55}
+.entryJapan508{grid-template-columns:repeat(3,minmax(0,1fr))}
+.entryJapan508 button{min-width:0;align-items:flex-start;justify-content:space-between}
+.entryGroup508 button strong{font-size:1.03em}
+.entryGroup508 .entrySave502{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+.entryMajor508{border-top:1px solid #dbe3eb;padding-top:16px}
+.entryMajor508 .entryChoices501{grid-template-columns:1fr}
+.entryMajor508 button{background:#f5f8fc;min-height:82px}
+.entryMajor508 button[aria-pressed="true"]{background:#e7eef7}
+.entrySteps508{padding-left:1.4em;font-size:.9em;line-height:1.65;margin:10px 0}
+.entrySteps508 li+li{margin-top:6px}
+@media(max-width:600px){.entryJapan508{grid-template-columns:1fr}.entryJapan508 button{min-height:76px}}
