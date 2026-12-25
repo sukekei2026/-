@@ -91,9 +91,26 @@ function persistStorage307(){
 }
 async function writeStorage307(raw){let value=await encode298(raw);return new Promise((resolve,reject)=>{let tx=db271.transaction('world','readwrite'),store=tx.objectStore('world'),r=store.get('current');r.onsuccess=()=>{if(r.result!=null)store.put(r.result,'previous');store.put(value,'current');};tx.oncomplete=()=>resolve();tx.onabort=tx.onerror=()=>reject(tx.error||Error('保存失敗'));});}
 async function readStorage307(){let found=false;for(let key of ['current','previous']){let value=await new Promise((resolve,reject)=>{let r=db271.transaction('world','readonly').objectStore('world').get(key);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});if(value==null)continue;found=true;try{let raw=await decode298(value);if(valid(JSON.parse(raw)))return raw;}catch(e){}}return found?'UNREADABLE_SAVE':null;}
+// 5.0.6: descriptive external filename only; JSON and restore remain unchanged.
+function backupNamePart506(value,fallback,max=24){
+ const cleaned=String(value??'').normalize('NFC').replace(/[<>:"/\\|?*\u0000-\u001F\u007F-\u009F\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/g,'-').replace(/\s+/g,' ').replace(/^[.\s-]+|[.\s-]+$/g,'');
+ return Array.from(cleaned).slice(0,max).join('').replace(/[.\s-]+$/g,'')||fallback;
+}
+function backupFilename506(w,date=new Date()){
+ const pad=(n,len=2)=>String(n).padStart(len,'0');
+ const localTime=pad(date.getFullYear(),4)+pad(date.getMonth()+1)+pad(date.getDate())+'-'+pad(date.getHours())+pad(date.getMinutes())+pad(date.getSeconds())+'-'+pad(date.getMilliseconds(),3);
+ const mode=backupNamePart506(currentSlot504(),'保存枠',24);
+ const club=backupNamePart506(w?.teams?.[w.club]?.name,'球団不明',24);
+ const year=Number.isSafeInteger(w?.year)&&w.year>=0?String(w.year):'年度不明';
+ const day=Number.isSafeInteger(w?.day)&&w.day>=0?pad(w.day,3):'日数不明';
+ return 'ペナント_'+mode+'_'+club+'_'+year+'年_'+day+'日_'+localTime+'.json';
+}
 function exportStorage307(){
  if(live||auto156!==null){alert('試合観戦・オート進行を停止してからバックアップしてください。');return;}
- try{const blob=backupBlob41123(s),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`baseball-${s.year}-${s.day}-${Date.now()}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}catch(e){alert('バックアップ作成に失敗しました。');}
+ const out=$('backupResult506');
+ try{const filename=backupFilename506(s),blob=backupBlob41123(s),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  if(out){out.hidden=false;out.textContent='書き出し操作：'+filename+' ／ ファイルアプリで保存を確認してください。';}
+ }catch(e){if(out){out.hidden=false;out.textContent='バックアップ作成に失敗しました。';}alert('バックアップ作成に失敗しました。');}
 }
 async function restoreStorage307(input){
  const file=input.files?.[0];input.value='';if(!file)return;if(live||auto156!==null){alert('進行を停止してから復元してください。');return;}

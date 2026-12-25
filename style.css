@@ -190,3 +190,7 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 .restorePanel505 label,.restorePanel505 input,.restorePanel505 small{display:block;margin:6px 0;max-width:100%;box-sizing:border-box}
 .entryGuide505{margin:10px 0;padding:10px;border:1px solid #c4d2e1;border-radius:8px}
 .entryGuide505 p{font-size:.9em;line-height:1.6}
+
+/* 5.0.6: report the requested filename, not download completion. */
+.backupResult506{font-size:.85em;overflow-wrap:anywhere;word-break:break-word;background:#eef3f8;border-radius:8px;padding:8px;color:#294975}
+.backupResult506[hidden]{display:none}
