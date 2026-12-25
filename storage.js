@@ -112,13 +112,69 @@ function exportStorage307(){
   if(out){out.hidden=false;out.textContent='書き出し操作：'+filename+' ／ ファイルアプリで保存を確認してください。';}
  }catch(e){if(out){out.hidden=false;out.textContent='バックアップ作成に失敗しました。';}alert('バックアップ作成に失敗しました。');}
 }
+// 5.0.7: validate the JSON contents, then compare before committing a replacement.
+// The file name is informational only. Old major / recovery v2 share a JSON format.
+let restoreBusy507=false;
+function restoreType507(w){
+ if(w?.majorLive42312||w?.majorRoster4238)return 'major';
+ if(w?.districtTrial4236||w?.threeLeague4223?.mode==='district4235')return 'district';
+ if(w?.threeLeague4223)return 'three';
+ if(w?.testWorld4133)return 'test';
+ return 'japan';
+}
+function restoreValid507(w){
+ if(!valid(w))return false;
+ const expected=majorMode42312?'major':districtTrial4236?'district':threeMode4224?'three':testSize4133?'test':'japan';
+ if(restoreType507(w)!==expected)return false;
+ return Number.isSafeInteger(w.year)&&Number.isInteger(w.day)&&typeof w.teams[w.club]?.name==='string'&&w.teams.every(t=>typeof t.name==='string');
+}
+function restoreSummary507(w){
+ if(!w)return '確認できません';
+ const team=String(w.teams?.[w.club]?.name||'球団不明').replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,' ').slice(0,80);
+ const n=w.teams?.length||0,days=w.schedule?.length||0;
+ const type=restoreType507(w),label=type==='major'?'メジャー版':type==='district'?'旧地区制':type==='three'?'旧3リーグ':type==='test'?'検証・復元専用':n===24?'旧2リーグ':'日本版';
+ const phase=w.offStage||w.draft?'（オフシーズン）':w.day===days?'（公式戦終了）':'';
+ return label+' / '+n+'球団\n担当：'+team+'\n'+w.year+'年 '+w.day+'/'+days+'試合日'+phase+'\n保存済み年度：'+(Array.isArray(w.history)?w.history.length:'未記録');
+}
+function restoreBlock507(){
+ if(!s||leavingLeague504)return '保存枠の読み込み・移動中です。';
+ if(live||auto156!==null||timer4113!==null)return '試合観戦・自動進行を停止してください。';
+ if(saveBusy291||saveJob291||batch2963||pending2963||maxWindow353||maxDirty353)return '保存処理が終了してから復元してください。';
+ if(busy41113||checkpointBusy4117||recoveryBusy42071||autoScope41113||longAuditBusy42319)return '他の処理が終了してから復元してください。';
+ if(expandedBoot41126&&!db271||majorMode42312&&!db271)return '保存先のIndexedDBを確認できません。';
+ return '';
+}
+function restoreConfirm507(old,x){
+ const notes=[];
+ if(blocked271)notes.push('現在の保存枠の読み込みに問題があります。画面の現役情報が保存実体と一致しない可能性があります。');
+ if(x.year<old.year||x.year===old.year&&x.day<old.day)notes.push('復元する年度・試合日が現在より前です。以降の進行が失われます。');
+ if(x.club!==old.club||x.teams[x.club].name!==old.teams?.[old.club]?.name)notes.push('担当球団が変わります。');
+ return '【上書き先：'+currentSlot504()+'】\n\n【現在のデータ】\n'+restoreSummary507(old)+'\n\n【復元するデータ】\n'+restoreSummary507(x)+'\n\n保存形式：一致（JSONの内容で確認）'+(notes.length?'\n\n注意：'+notes.join('\n'):'')+'\n\n現在の保存枠を上書きします。先に現在のバックアップを別途保存してください。\nこの内容で復元しますか？';
+}
 async function restoreStorage307(input){
- const file=input.files?.[0];input.value='';if(!file)return;if(live||auto156!==null){alert('進行を停止してから復元してください。');return;}
- try{const x=await parseBackup41123(file,valid);
- if(!confirm(`${x.year}年・${x.day}試合日のデータで上書きしますか？ 先に現在のバックアップを保存してください。`))return;
- if(live||auto156!==null)return;blocked271=false;s=x;s.clubLocked??=true;draftCache2955=null;$('viewClub').value=s.club;save();render();
- }catch(e){alert('復元できません：'+(e.message||e));}
- }
+ const file=input.files?.[0];input.value='';if(!file)return;
+ const main=document.querySelector('main'),out=$('restoreResult507');
+ const status=message=>{if(out){out.hidden=false;out.textContent=message;}};
+ if(restoreBusy507||main?.inert){alert('別の処理が完了してから復元してください。');return;}
+ const blocked=restoreBlock507();if(blocked){alert(blocked);return;}
+ const old=s,stamp=stamp271,year=s.year,day=s.day,club=s.club,prior=main?.inert,disabled=input.disabled;
+ const unchanged=()=>s===old&&stamp271===stamp&&s.year===year&&s.day===day&&s.club===club;
+ let committed=false;
+ restoreBusy507=true;input.disabled=true;if(main)main.inert=true;
+ try{
+  status('ファイルの読み込み・保存形式を確認中…');
+  const x=await parseBackup41123(file,restoreValid507);
+  if(!unchanged()||restoreBlock507())throw Error('現在の状態が変わりました。進行・保存終了後に選び直してください。');
+  if(!confirm(restoreConfirm507(old,x))){status('復元を中止しました。現在のデータは変更していません。');return;}
+  if(!unchanged()||restoreBlock507())throw Error('現在の状態が変わりました。進行・保存終了後に選び直してください。');
+  // Only the confirmed, same-format snapshot reaches the existing save path.
+  blocked271=false;s=x;committed=true;s.clubLocked??=true;draftCache2955=null;$('viewClub').value=s.club;save();render();
+  status('復元データを反映しました。自動保存済みの表示を確認してください。保存失敗時はバックアップを保持してください。');
+ }catch(e){
+  const msg=committed?'復元データの反映後に処理が停止しました。保存状態を確認してください。':'復元できません：'+(e.message||e)+'。現在のデータは変更していません。';
+  status(msg);alert(msg);
+ }finally{if(main)main.inert=prior;input.disabled=disabled;restoreBusy507=false;}
+}
 
 async function parseBackup41123(file,validator){const x=JSON.parse(await file.text());if(!validator(x)||!Number.isInteger(x.year)||!Number.isInteger(x.club)||x.club<0||x.club>=x.teams.length||x.teams.some(t=>t.players.some(p=>!p||!Array.isArray(p.a)||!Number.isFinite(p.id))))throw Error('保存形式または保存枠が一致しません（検証バックアップは安全復元を使用）');return x;}
 function backupBlob41123(w){return new Blob([JSON.stringify(w)],{type:'application/json'});}
