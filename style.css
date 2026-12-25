@@ -176,3 +176,17 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 .entryRoute504{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:8px 0}
 .entryRoute504 small{display:block;flex:1 1 100%;color:inherit;font-size:.85em}
 .entryRoute504 .entryBack501{margin:0;min-height:44px}
+
+
+/* 5.0.5: save help and distinct backup / restore actions. */
+.saveGuide505{margin:8px 0}
+.saveGuide505 dt{font-weight:700;margin:12px 0 3px}
+.saveGuide505 dd{margin:0;line-height:1.6}
+.backupSlot505{font-weight:600;color:#294975}
+.backupActions505 button{min-height:44px;max-width:100%;white-space:normal}
+.backupActions505 .backupHelp505{font-size:.85em;color:#526477}
+.restorePanel505{border:1px solid #d6b28b;border-radius:8px;padding:10px;margin:12px 0;background:#fffaf1}
+.restorePanel505 summary{font-weight:600;color:#765225}
+.restorePanel505 label,.restorePanel505 input,.restorePanel505 small{display:block;margin:6px 0;max-width:100%;box-sizing:border-box}
+.entryGuide505{margin:10px 0;padding:10px;border:1px solid #c4d2e1;border-radius:8px}
+.entryGuide505 p{font-size:.9em;line-height:1.6}
