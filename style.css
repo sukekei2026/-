@@ -224,3 +224,6 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 /* 5.0.11: compact topic selector and readable action list */
 .guideTopic511{display:grid;gap:6px;padding:12px 12px 0;min-width:0}.guideTopic511 label{font-weight:600}.guideTopic511 select{width:100%;box-sizing:border-box;min-width:0;min-height:44px;margin:0;}
 #guideContent4190 p{margin:8px 0}#guideContent4190 ul{padding-left:1.4em;margin:8px 0 0}#guideContent4190 li+li{margin-top:6px} .guideButtons4190 button{min-height:44px}
+
+/* 5.0.12: compact read-only season status */
+.seasonGuide512{display:grid;gap:4px;margin:10px 0;padding:10px 12px;border:1px solid #ffffff42;border-radius:10px;background:#ffffff0e;line-height:1.5;min-width:0;overflow-wrap:anywhere}.seasonGuide512[hidden]{display:none}.seasonGuide512 strong{font-size:.96rem;color:#fff}.seasonGuide512 small{font-size:.83rem;color:#e3ebf5}
