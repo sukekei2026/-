@@ -91,3 +91,30 @@ main{padding:10px;min-width:0}section{min-width:0;overflow-wrap:anywhere}button,
  #tabs button{flex:1 1 0;min-width:0;min-height:44px;padding-inline:3px;margin:1px;white-space:nowrap;font-size:clamp(11px,3.35vw,13px)}
  .majorJump42325 button,.majorBack42325{font-size:13px}
 }
+
+/* 4.23.26: WC has eight columns; never reuse the six-column district widths.
+   Explicit colgroup totals 640px; keep this table inside its own scroll area. */
+#districtTables4231 .majorWCTable42310{width:640px;min-width:640px;max-width:none;table-layout:fixed}
+#districtTables4231 .majorWCTable42310 th,#districtTables4231 .majorWCTable42310 td{width:auto!important;min-width:0;max-width:none;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:clip}
+#districtTables4231 .majorWCTable42310 th:first-child,#districtTables4231 .majorWCTable42310 td:first-child{width:auto!important;max-width:none;white-space:normal;overflow-wrap:anywhere}
+#districtTables4231 .majorWCTable42310 th:nth-child(7),#districtTables4231 .majorWCTable42310 th:nth-child(8){white-space:normal;overflow-wrap:anywhere}
+#districtTables4231 .scroll{min-width:0;max-width:100%;overflow-x:auto}
+.playerFilters42326,.roster412,.viewSwitch42326,.developmentFilters42326,.usageActions42326{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:center;margin:8px 0}
+.playerFilters42326>* ,.roster412>*,.viewSwitch42326>*,.developmentFilters42326>*,.usageActions42326>*{min-width:0;max-width:100%;box-sizing:border-box;margin:0}
+.playerFilters42326 #viewClub{width:100%}
+.roster412 input,.roster412 select,.playerFilters42326 select,.developmentFilters42326 select{width:100%;min-height:40px;padding:7px;font:inherit}
+.roster412 small{grid-column:1/-1}
+.roster412 button,.playerFilters42326 button,.viewSwitch42326 button,.developmentFilters42326 button,.usageActions42326 button{min-height:44px;white-space:normal;margin:0}
+.viewSwitch42326 button[aria-pressed="true"]{background:#294975;color:#fff;border-color:#294975;font-weight:700}
+.developmentCount42326{margin:5px 0;font-weight:600;font-size:.9rem}
+#training391 .scroll th,#training391 .scroll td,#camp420 .scroll th,#camp420 .scroll td,#offCamp4199 .scroll th,#offCamp4199 .scroll td{vertical-align:top;padding:5px 4px}
+#training391 .abilities410,#camp420 .abilities410,#offCamp4199 .abilities410{grid-template-columns:repeat(2,minmax(82px,1fr));gap:2px 5px}
+#training391 .abilities410>span,#camp420 .abilities410>span,#offCamp4199 .abilities410>span{gap:3px}
+#training391 .pitch412,#camp420 .pitch412,#offCamp4199 .pitch412{grid-column:1/-1;max-width:180px;white-space:normal;line-height:1.5}
+#training391 .scroll select,#camp420 .scroll select,#offCamp4199 .scroll select{max-width:138px;min-height:40px;margin:0;padding:6px;font-size:13px}
+#training391 .scroll th:first-child,#camp420 .scroll th:first-child,#offCamp4199 .scroll th:first-child{background:#294975;color:white}
+#training391 .scroll td:first-child,#camp420 .scroll td:first-child,#offCamp4199 .scroll td:first-child{min-width:87px;max-width:116px;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:600px){
+ #lineup [data-row272] button,#lineup [data-row272] select,#rotation .row156 button,#rotation .row156 select{min-height:44px}
+ #lineup [data-row272] select[aria-label="交代選手"]{max-width:100%;min-width:0}
+}
