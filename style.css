@@ -213,7 +213,7 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 .entrySteps508 li+li{margin-top:6px}
 @media(max-width:600px){.entryJapan508{grid-template-columns:1fr}.entryJapan508 button{min-height:76px}}
 
-/* 5.0.9: developer tools are a separate, collapsed menu in settings. */
+/* 5.0.10: developer tools are a separate, collapsed menu in settings. */
 .public41135 #developerPanel509,#developerPanel509[hidden]{display:none!important}
 .developerPanel509{margin:12px 0;padding:10px;border:1px solid #b8c9dc;border-radius:8px;background:#f3f7fc}
 .developerPanel509>summary{font-weight:700;color:#294975}
