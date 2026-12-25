@@ -118,3 +118,30 @@ main{padding:10px;min-width:0}section{min-width:0;overflow-wrap:anywhere}button,
  #lineup [data-row272] button,#lineup [data-row272] select,#rotation .row156 button,#rotation .row156 select{min-height:44px}
  #lineup [data-row272] select[aria-label="交代選手"]{max-width:100%;min-width:0}
 }
+
+/* 4.23.27: management view controls and readable monetary/statistical tables. */
+.managementFilters42327,#faControls382,.freeControls384{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:6px;margin:8px 0}
+.managementFilters42327>*,#faControls382>*,.freeControls384>*{min-width:0;max-width:100%;margin:0;box-sizing:border-box}
+.managementFilters42327 select,.managementFilters42327 button,#faControls382 select,.freeControls384 select{width:100%;min-height:44px;margin:0;padding:6px;white-space:normal}
+.managementFilters42327 label{font-size:.88rem}
+.managementFilters42327 label select{display:block;margin-top:3px}
+.managementFilters42327 input[type=checkbox],.freeControls384 input[type=checkbox]{margin-right:5px}
+#faControls382>p,.freeControls384>h4,.freeControls384>p{grid-column:1/-1}
+.managementCount42327{font-weight:600;font-size:.92rem}
+.financeSummary42327 table{width:100%;min-width:0;table-layout:fixed}
+.financeSummary42327 th,.financeSummary42327 td{box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}
+.financeSummary42327 th:first-child{position:static;width:48%;text-align:left;box-shadow:none;background:#294975;color:white}
+.financeSummary42327 td{text-align:right;font-variant-numeric:tabular-nums}
+.financeSummary42327 tr:first-child td{font-size:1.12em;font-weight:700}
+:is(#payroll401,#annual405,#attendance402,#facility403,#staff404,#recordRoom350,#clubRoom354,#contribution370,#life456) .scroll{min-width:0;max-width:100%;overflow-x:auto}
+:is(#payroll401,#annual405,#attendance402,#facility403,#staff404,#recordRoom350,#clubRoom354,#contribution370,#life456) .scroll table{width:max-content;min-width:100%;table-layout:auto}
+:is(#payroll401,#annual405,#attendance402,#facility403,#staff404,#recordRoom350,#clubRoom354,#contribution370,#life456) .scroll th:first-child{background:#294975;color:white}
+:is(#payroll401,#annual405,#attendance402,#facility403,#staff404,#recordRoom350,#clubRoom354) td{font-variant-numeric:tabular-nums}
+:is(#recordRoom350,#clubRoom354,#payroll401) td button{white-space:normal;overflow-wrap:anywhere;max-width:150px;min-height:40px}
+#scout430 .scout434 th:first-child,#offBody32 .draft434 th:first-child{background:#294975;color:white}
+@media(max-width:600px){
+ #scout430 .actions434 button,#offBody32 .draft434 td button{min-height:40px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ #scout430 .scout434 td,#offBody32 .draft434 td{padding:5px 4px;vertical-align:top}
+ #records41931 .recordTabs4203 button{white-space:normal;min-width:0;min-height:44px}
+ #marketPanel select,#offBody32 select{max-width:100%;min-height:40px}
+}
