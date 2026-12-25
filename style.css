@@ -220,3 +220,7 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 .developerPanel509>p{font-size:.85em;line-height:1.6;color:#526477}
 #developerItems509>details{margin:8px 0;padding:6px 0;border-top:1px solid #d9e2ed}
 #developerItems509 textarea,#developerItems509 pre{max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
+
+/* 5.0.11: compact topic selector and readable action list */
+.guideTopic511{display:grid;gap:6px;padding:12px 12px 0;min-width:0}.guideTopic511 label{font-weight:600}.guideTopic511 select{width:100%;box-sizing:border-box;min-width:0;min-height:44px;margin:0;}
+#guideContent4190 p{margin:8px 0}#guideContent4190 ul{padding-left:1.4em;margin:8px 0 0}#guideContent4190 li+li{margin-top:6px} .guideButtons4190 button{min-height:44px}
