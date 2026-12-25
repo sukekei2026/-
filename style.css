@@ -140,3 +140,15 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 .modeChoices42325>button{margin:0;width:100%;min-height:44px;white-space:normal}
 .modeChoices42325>button:disabled{opacity:1;background:#e6eef6;color:#294975;border-color:#b6c8d8;font-weight:600}
 .modeNote42325{margin:0 0 4px}
+
+/* 5.0.1: standalone league entry with accessible touch targets. */
+.leagueEntry501,.leagueSlot501{max-width:760px;margin:0 auto;padding:16px;box-sizing:border-box}
+.leagueEntry501>header{margin-bottom:12px}
+.leagueEntry501 h1{margin:8px 0}
+.leagueEntry501 #entryMode501{margin:8px 0 0}
+.entryChoices501{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.entryChoices501 button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;min-height:64px;text-align:left;width:100%;margin:0;padding:12px;white-space:normal}
+.entryChoices501 button small{font-size:.85em;color:#526477}
+.entryHint501{font-size:.9em;line-height:1.6}
+.entryBack501{margin:8px 0;min-height:44px}
+@media(max-width:380px){.leagueEntry501,.leagueSlot501{padding:10px}.entryChoices501{grid-template-columns:1fr}}
