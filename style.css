@@ -227,3 +227,6 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 
 /* 5.0.12: compact read-only season status */
 .seasonGuide512{display:grid;gap:4px;margin:10px 0;padding:10px 12px;border:1px solid #ffffff42;border-radius:10px;background:#ffffff0e;line-height:1.5;min-width:0;overflow-wrap:anywhere}.seasonGuide512[hidden]{display:none}.seasonGuide512 strong{font-size:.96rem;color:#fff}.seasonGuide512 small{font-size:.83rem;color:#e3ebf5}
+
+/* 5.0.13: home section shortcuts, without duplicating management controls */
+.homeMenu513{border:1px solid #cbd6e4;border-radius:10px;padding:12px;margin:12px 0;min-width:0;background:#f5f8fc}.homeMenu513 h3{margin:0 0 9px;font-size:1rem}.homeMenuGrid513{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.homeMenuGrid513 button{margin:0;min-width:0;min-height:44px;padding:8px 4px;line-height:1.4;white-space:normal}.homeReturn513{min-height:44px;margin:8px 0 10px;max-width:100%;white-space:normal}
