@@ -620,3 +620,11 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 .pitchResult571 summary{font-size:.86rem;font-weight:700;cursor:pointer;padding:5px 0}
 .pitchResultList571{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:.8rem;color:#263f57}
 .maddux571{background:#fff0cc;color:#70440a;font-weight:800;border-radius:6px;padding:6px 8px;font-size:.92rem;overflow-wrap:anywhere}
+
+/* 5.0.72: one compact B/S/O row and inning beside the pitch heading. */
+#results .pitchHead565 .pitchInning572{font-size:.87rem;font-weight:700;color:#263f57;white-space:nowrap}
+#results .pitchCount565{gap:7px;flex-wrap:wrap}
+#results .pitchCount565 span{gap:3px;white-space:nowrap}
+#results .pitchCount565 .out572.on{background:#bd4347;border-color:#9f3437}
+#results .pitchCount565 strong{font-size:1.08rem;white-space:nowrap}
+@media(max-width:370px){#results .pitchCount565{gap:5px}#results .pitchCount565 span{gap:2px}#results .pitchCount565 i{width:9px;height:9px}}
