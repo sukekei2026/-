@@ -856,7 +856,7 @@ function cancel277(id){let q=state277().entries[id];if(q?.status277==='open'){q.
 faFinish=function(){if(!marketOpen()||s.faDone===s.year)return;if(s.faYear!==s.year){faPrepare();return;}let d=state277();snapshotMarket();ensureEconomy();let rows=s.faPool.map(f=>({f,q:d.entries[f.id],p:s.teams[f.team].players.find(p=>p.id===f.id)})).filter(x=>x.p&&x.q?.status277==='open');let bids={};for(let i=0;i<s.teams.length;i++){if(i===s.club)continue;let t=s.teams[i];for(let r of ['A','B','C']){let a=rows.filter(x=>x.f.team!==i&&x.q.rank===r).map(x=>({x,score:need2953(t,x.p)})).filter(x=>x.score>2&&budget2953(t,x.x.p.salary*1.8)).sort((a,b)=>b.score-a.score);let n=Math.min(limit277(d,i,r),r==='C'?Math.max(0,Math.min(2,69-t.players.length)):70-t.players.length);for(let {x} of a.slice(0,Math.max(0,n))){(bids[x.f.id]??=[]).push({i,salary:Math.ceil(x.p.salary*(1.25+Math.random()*.55)),years:1+rand(4)});}}}let results=[];for(let {f,q,p} of rows){let prior=q.own?{...q.own}:null;let old=s.teams[f.team],fee=Math.round(p.salary*(q.rank==='A'?(p.faMoves267?.4:.8):q.rank==='B'?(p.faMoves267?.3:.6):0));let score=o=>score295(p,f,o);let offers=[...(bids[f.id]||[]),...(q.own?[q.own]:[]),...(f.team!==s.club?[{i:f.team,salary:Math.ceil(p.salary*1.12),years:2}]:[])].filter(o=>o.i===f.team||limit277(d,o.i,q.rank)>0&&s.teams[o.i].players.length<70&&(o.i===s.club&&auto156===null||budget2953(s.teams[o.i],o.salary+fee))&&(q.rank==='A'||canSpend4217(s.teams[o.i],fee))).sort((a,b)=>score(b)-score(a));let o=offers[0];let stay=score295(p,f,{i:f.team,salary:p.salary,years:1});let msg;if(d.round277===1&&Math.random()<.4){msg='交渉継続';}else if(o&&o.i===f.team&&score(o)>=stay){p.salary=o.salary;p.contract=o.years;p.renewed=s.year;q.status277='done';msg='宣言残留（'+o.salary+'万円・'+o.years+'年）';marketLog('FA：'+p.name+' '+msg);}else if(o&&score(o)>=stay){let dest=s.teams[o.i],pick=q.rank==='A'&&(!canSpend4217(dest,fee)||(f.team===s.club&&auto156===null?confirm(p.name+'：翌年2位指名権を選択しますか？ キャンセル＝金銭 '+fee+'万円'):Math.random()<.5));if(pick)(s.picks268??=[]).push({year:s.year+1,from:o.i,to:f.team});else if(fee)transferCash268(dest,old,fee);old.players=old.players.filter(z=>z!==p);dest.players.push(p);p.farm=true;p.salary=o.salary;p.contract=o.years;p.renewed=s.year;p.faMoves267=(p.faMoves267||0)+1;let c=d.counts[o.i]??={};c[q.rank]=(c[q.rank]||0)+1;for(let k of ['order','rotation'])if(old[k])old[k]=old[k].filter(id=>id!==p.id);q.status277='done';msg=dest.name+'へ移籍（'+(pick?'翌年2位指名権':fee?fee+'万円':'補償なし')+'）';marketLog('FA：'+p.name+' → '+msg);}else{q.status277='done';p.renewed=s.year;msg='宣言残留';marketLog('FA：'+p.name+' 宣言残留');}if(prior){let w=weights295(p),t=s.teams[prior.i],better=t.players.filter(x=>x!==p&&x.pos===p.pos&&draftScore(t,x)>draftScore(t,p)).length;let factors=[['年俸',w['年俸']*Math.max(0,1.5-prior.salary/Math.max(1,p.salary)),'年俸条件をもう少し検討してほしいです。'],['出場機会',w['出場機会']*Math.max(0,1.5-1.5/(1+better*.25)),'出場機会を重視しています。'],['優勝',w['優勝']*(1-(t.w||0)/Math.max(1,(t.w||0)+(t.l||0))),'チームの競争力も重視しています。'],['契約年数',w['契約年数']*Math.max(0,1.5-(.6+prior.years*.15)),'契約期間も検討したいです。'],['愛着',w['愛着']*(prior.i===f.team?0:1),'現在の球団にも思い入れがあります。']].sort((a,b)=>b[1]-a[1]);let won=q.status277==='done'&&o?.i===prior.i&&score(o)>=stay;let comment=won?'提示条件を受け入れました。':factors[0][2];(q.history251??=[]).push({round:d.round277,salary:prior.salary,years:prior.years,msg,comment});}results.push({name:p.name,rank:q.rank,msg,history251:q.history251?.at(-1)?.round===d.round277?q.history251.at(-1):null});q.own=null;q.offers=bids[f.id]||[];}d.results277.push({round:d.round277,rows:results});if(d.round277===2)s.faDone=s.year;else d.round277=2;save();render();};
 const off277=offNext;offNext=function(){if(marketOpen()&&s.faDone!==s.year){faFinish();return;}return off277();};
 autoFA21=function(){let d=state277(),t=s.teams[s.club];for(let r of ['A','B','C']){let a=s.faPool.filter(f=>f.team!==s.club&&d.entries[f.id]?.rank===r&&d.entries[f.id]?.status277==='open').map(f=>({f,p:s.teams[f.team].players.find(p=>p.id===f.id)})).filter(x=>x.p).sort((a,b)=>draftScore(t,b.p)-draftScore(t,a.p));for(let {f,p} of a.slice(0,Math.min(limit277(d,s.club,r),r==='C'?1:2,Math.max(0,70-t.players.length))))d.entries[f.id].own={i:s.club,salary:Math.ceil(p.salary*1.3),years:3};}};
-const render277=render;render=function(){render277();if(!marketOpen()||s.faYear!==s.year)return;let d=state277(),root=$('offBody32');if(!root)return;root.querySelector('#fa267')?.remove();root.querySelector('#fa277')?.remove();let div=document.createElement('section');div.id='fa277';let e=escape252;div.innerHTML=`<div style="background:#18354e;color:white;padding:14px;border-radius:10px"><small style="color:#e5c784">FREE AGENT MARKET</small><h3>${s.year}年 FA交渉 ${s.faDone===s.year?'終了':'第'+d.round277+'回'}</h3></div><p>${['A','B','C'].map(r=>r+'：'+(d.counts[s.club]?.[r]||0)+' / '+(r==='C'?'無制限':r==='A'?1:2)).join('　')}</p>`+d.results277.map(z=>`<details open><summary>第${z.round}回交渉結果</summary>${z.rows.map(x=>`<p>${e(x.name)} ${x.rank}：${e(x.msg)}${x.history251?`<br><small>自球団提示：${x.history251.salary}万円・${x.history251.years}年／${e(x.history251.comment)}</small>`:''}</p>`).join('')||'対象なし'}</details>`).join('')+(s.faDone===s.year?'':s.faPool.map(f=>{let q=d.entries[f.id],p=s.teams[f.team].players.find(p=>p.id===f.id);if(!p||q?.status277!=='open')return '';return `<details><summary><b style="color:${q.rank==='A'?'#b68b36':q.rank==='B'?'#507da9':'#39896d'}">${q.rank}</b> ${e(p.name)} ${e(s.teams[f.team].name)}</summary><p>${p.age}歳 ${p.pos} 年俸${p.salary}万円</p><p>${stat154(p)}</p><p>${indices221(p).map(i=>rankBadge(p.a[i])).join(' ')}</p>${(q.history251||[]).map(h=>`<p>第${h.round}回：${e(h.msg)}／${h.salary}万円・${h.years}年<br>${e(h.comment)}</p>`).join('')}${q.own?`提示 ${q.own.salary}万円 ${q.own.years}年 <button onclick="cancel277(${p.id})">取消</button>`:''}<p>${Object.entries(weights295(p)).map(([k,v])=>k+' '+v+'%').join(' / ')}</p><button onclick="faBid(${p.id})">${f.team===s.club?'残留交渉':'条件提示'}</button></details>`;}).join('')+'<button onclick="faFinish()">第'+d.round277+'回交渉を確定</button>');const draftResults=root.querySelector('.draftResults555');if(s.faDone!==s.year)root.innerHTML='';root.prepend(div);if(draftResults)root.prepend(draftResults);};
+const render277=render;render=function(){faCapture556();render277();if(!marketOpen()||s.faYear!==s.year)return;let d=state277(),root=$('offBody32');if(!root)return;root.querySelector('#fa267')?.remove();root.querySelector('#fa277')?.remove();let div=document.createElement('section');div.id='fa277';let e=escape252;div.innerHTML=`<div style="background:#18354e;color:white;padding:14px;border-radius:10px"><small style="color:#e5c784">FREE AGENT MARKET</small><h3>${s.year}年 FA交渉 ${s.faDone===s.year?'終了':'第'+d.round277+'回'}</h3></div><p>${['A','B','C'].map(r=>r+'：'+(d.counts[s.club]?.[r]||0)+' / '+(r==='C'?'無制限':r==='A'?1:2)).join('　')}</p>`+d.results277.map(z=>`<details open><summary>第${z.round}回交渉結果</summary>${z.rows.map(x=>`<p>${e(x.name)} ${x.rank}：${e(x.msg)}${x.history251?`<br><small>自球団提示：${x.history251.salary}万円・${x.history251.years}年／${e(x.history251.comment)}</small>`:''}</p>`).join('')||'対象なし'}</details>`).join('')+(s.faDone===s.year?'':s.faPool.map(f=>{let q=d.entries[f.id],p=s.teams[f.team].players.find(p=>p.id===f.id);if(!p||q?.status277!=='open')return '';return `<details><summary><b style="color:${q.rank==='A'?'#b68b36':q.rank==='B'?'#507da9':'#39896d'}">${q.rank}</b> ${e(p.name)} ${e(s.teams[f.team].name)}</summary><p>${p.age}歳 ${p.pos} 年俸${p.salary}万円</p><p>${stat154(p)}</p><p>${indices221(p).map(i=>rankBadge(p.a[i])).join(' ')}</p>${(q.history251||[]).map(h=>`<p>第${h.round}回：${e(h.msg)}／${h.salary}万円・${h.years}年<br>${e(h.comment)}</p>`).join('')}${q.own?`提示 ${q.own.salary}万円 ${q.own.years}年 <button onclick="cancel277(${p.id})">取消</button>`:''}<p>${Object.entries(weights295(p)).map(([k,v])=>k+' '+v+'%').join(' / ')}</p><button onclick="faBid(${p.id})">${f.team===s.club?'残留交渉':'条件提示'}</button></details>`;}).join('')+'<button onclick="faFinish()">第'+d.round277+'回交渉を確定</button>');const draftResults=root.querySelector('.draftResults555');if(s.faDone!==s.year)root.innerHTML='';root.prepend(div);if(draftResults)root.prepend(draftResults);};
 
 
 // v278: fixed lineup editor and direct roster exchanges.
@@ -2228,8 +2228,44 @@ const filterBase381=filterDraft263;filterDraft263=function(v){filterBase381(v);d
 function changeDraft381(k,v){if(k==='sort')draftSort381=v;else draftOnly381=v;filterDraft263(draftPos263);}
 const draftBase381=draftView32;draftView32=function(el){draftBase381(el);const scroll=el.querySelector('.draftscroll153');if(!scroll)return;const d=s.draft,needs=needsRows380(s.teams[s.club]);const controls=document.createElement('div');controls.innerHTML=`<p>補強優先：${needs.filter(g=>g.need>=20).slice(0,3).map(g=>g.label).join('・')||'大きな不足なし'}</p><label>並び順 <select onchange="changeDraft381('sort',this.value)">${[['original','標準'],['estimate','公開推定能力'],['age','若い順'],['need','補強優先']].map(([k,n])=>`<option value="${k}" ${draftSort381===k?'selected':''}>${n}</option>`).join('')}</select></label> <label><input type="checkbox" ${draftOnly381?'checked':''} onchange="changeDraft381('only',this.checked)">候補リストのみ</label><small>推定評価は公開項目のみの平均。将来性の確定評価ではありません。</small>`;scroll.before(controls);for(const r of scroll.querySelectorAll('tr[data-draft-pos]')){const b=r.querySelector('button[onclick^="investigateDraft("]'),id=Number(b?.getAttribute('onclick').match(/\d+/)?.[0]),p=d.pool.find(q=>q.id===id);if(!p)continue;const marked=d.shortlist381?.includes(id),v=draftEstimate381(p);r.cells[0].insertAdjacentHTML('beforeend',`<br><small>公開推定 ${v<0?'不明':Math.round(v)}</small>`);r.cells[r.cells.length-1].insertAdjacentHTML('beforeend',`<button onclick="draftList381(${id})">${marked?'★登録済':'☆候補登録'}</button>`); }queueMicrotask(()=>filterDraft263(draftPos263));};
 // v382: FA market filters and comparison, without changing negotiation rules.
-let faFilter382={pos:'all',rank:'all',scope:'all',sort:'original'};
-function faView382(){const root=$('fa277');if(!root||s.faDone===s.year)return;const d=state277(),filt=faFilter382,needs=needsRows380(s.teams[s.club]);const rows=[...root.children].filter(el=>el.tagName==='DETAILS'&&el.querySelector('button[onclick^="faBid("]'));const data=el=>{const id=Number(el.querySelector('button[onclick^="faBid("]').getAttribute('onclick').match(/\d+/)[0]);const f=s.faPool.find(x=>x.id===id),p=f&&s.teams[f.team].players.find(x=>x.id===id);return {el,f,p,q:d.entries[id]};};const items=rows.map(data).filter(x=>x.p);const need=x=>Math.max(0,...needs.filter(g=>x.p.pos==='投'?['starter','relief','closer'].includes(g.k):g.k===x.p.pos||(g.k==='外'&&['左','中','右'].includes(x.p.pos))).map(g=>g.need));const opt=(k,vals)=>`<select aria-label="${k}" onchange="faFilter382['${k}']=this.value;faView382()">${vals.map(([v,l])=>`<option value="${v}" ${filt[k]===v?'selected':''}>${l}</option>`).join('')}</select>`;let controls=root.querySelector('#faControls382');if(!controls){controls=document.createElement('div');controls.id='faControls382';root.insertBefore(controls,rows[0]||root.lastElementChild);}controls.innerHTML=`<p>FA候補検索</p>${opt('pos',[['all','全守備位置'],...['投','捕','一','二','三','遊','外'].map(v=>[v,v])])}${opt('rank',[['all','全ランク'],...['A','B','C'].map(v=>[v,v])])}${opt('scope',[['all','全候補'],['own','残留交渉'],['other','他球団'],['bid','提示済み']])}${opt('sort',[['original','標準'],['age','年齢順'],['salary','年俸順'],['need','補強優先順']])}<p id="faCount382"></p>`;let count=0;for(const x of items){const {el,p,f,q}=x;const visible=(filt.pos==='all'||p.pos===filt.pos||(filt.pos==='外'&&['左','中','右'].includes(p.pos)))&&(filt.rank==='all'||q.rank===filt.rank)&&(filt.scope==='all'||filt.scope==='own'&&f.team===s.club||filt.scope==='other'&&f.team!==s.club||filt.scope==='bid'&&q.own);el.hidden=!visible;if(visible)count++;const summary=el.querySelector('summary');if(!summary.querySelector('.faName382')){const name=document.createElement('span');name.className='faName382';name.textContent=p.name;paint273(name,p);summary.replaceChildren(document.createTextNode(q.rank+' '),name,document.createTextNode(' '+s.teams[f.team].name+(f.team===s.club?'（自球団）':'')));}if(!el.querySelector('.faCompare382')){const info=document.createElement('p');info.className='faCompare382';const peers=s.teams[s.club].players.filter(z=>z.pos===p.pos&&z.id!==p.id).sort((a,b)=>score260(b)-score260(a)).slice(0,3);info.textContent='自球団の同守備位置：'+(peers.map(z=>z.name+' '+z.age+'歳 '+stat154(z)).join(' ／ ')||'なし');el.append(info);}}items.sort((a,b)=>filt.sort==='age'?a.p.age-b.p.age:filt.sort==='salary'?b.p.salary-a.p.salary:filt.sort==='need'?need(b)-need(a):s.faPool.indexOf(a.f)-s.faPool.indexOf(b.f));const end=root.lastElementChild;for(const x of items)root.insertBefore(x.el,end);$('faCount382').textContent=count+' / '+items.length+' 人';}
+let faFilter382={pos:'all',rank:'all',scope:'all',sort:'original',search:''};
+function faView382(){
+ const root=$('fa277');if(!root||s.faDone===s.year)return;
+ marketScope556();
+ const d=state277(),filt=faFilter382,t=s.teams[s.club],needs=marketNeeds556(t);
+ const rows=[...root.children].filter(el=>el.tagName==='DETAILS'&&el.querySelector('button[onclick^="faBid("]'));
+ const pool=new Map((s.faPool||[]).map((f,i)=>[f.id,{f,i,p:s.teams[f.team]?.players.find(p=>p.id===f.id)}]));
+ const items=rows.map(el=>{const id=Number(el.querySelector('button[onclick^="faBid("]').getAttribute('onclick').match(/\d+/)[0]);return {el,...pool.get(id),q:d.entries[id]};}).filter(x=>x.p&&x.q);
+ const need=x=>Math.max(0,...needs.filter(g=>x.p.pos==='投'?['starter','relief','closer'].includes(g.k):g.k===x.p.pos||(g.k==='外'&&['左','中','右'].includes(x.p.pos))).map(g=>g.need));
+ let controls=root.querySelector('#faControls382');
+ if(!controls){
+  controls=document.createElement('div');controls.id='faControls382';root.insertBefore(controls,rows[0]||root.lastElementChild);
+  const opt=(k,vals)=>'<select data-market556="'+k+'" aria-label="'+({pos:'守備位置',rank:'FAランク',scope:'交渉区分',sort:'並び順'}[k])+'" onchange="faFilter382.'+k+'=this.value;faView382()">'+vals.map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('')+'</select>';
+  controls.innerHTML='<p><b>FA候補検索</b></p><input type="search" data-market556="search" aria-label="FA選手名" placeholder="選手名検索" oninput="faFilter382.search=this.value;faView382()">'+opt('pos',[['all','全守備位置'],...['投','捕','一','二','三','遊','外'].map(v=>[v,v])])+opt('rank',[['all','全ランク'],...['A','B','C'].map(v=>[v,v])])+opt('scope',[['all','全候補'],['own','残留交渉'],['other','他球団'],['bid','提示済み']])+opt('sort',[['original','標準'],['age','若い順'],['salary','年俸高い順'],['salaryLow','年俸低い順'],['ability','能力順'],['need','補強優先順']])+'<button type="button" onclick="marketReset556(\'fa\')">絞り込み解除</button><p id="faCount382" aria-live="polite"></p>';
+ }
+ marketControls556(controls,filt);
+ let count=0;
+ for(const x of items){
+  const {el,p,f,q}=x;
+  const visible=faMatches556(x,filt,s.club);el.hidden=!visible;if(visible)count++;
+  const summary=el.querySelector('summary');
+  if(!summary.querySelector('.faName382')){
+   const name=document.createElement('span');name.className='faName382';name.textContent=p.name;paint273(name,p);
+   const meta=document.createElement('small');meta.className='faMeta556';meta.textContent=p.pos+' ／ '+p.age+'歳 ／ '+p.salary.toLocaleString()+'万円'+(q.own?.i===s.club?' ／ 提示済み':'');
+   const team=document.createElement('small');team.className='faTeam556';team.textContent=s.teams[f.team].name+(f.team===s.club?'（自球団）':'');
+   summary.replaceChildren(document.createTextNode(q.rank+' '),name,team,meta);
+   el.dataset.faId556=String(p.id);el.classList.add('faCandidate556');el.open=faExpanded556.has(p.id);
+  }
+  if(!el.querySelector('.faCompare382')){
+   const info=document.createElement('p');info.className='faCompare382';const peers=t.players.filter(z=>z.pos===p.pos&&z.id!==p.id).sort((a,b)=>score260(b)-score260(a)).slice(0,3);
+   info.textContent='自球団の同守備位置：'+(peers.map(z=>z.name+' '+z.age+'歳 '+stat154(z)).join(' ／ ')||'なし');el.append(info);
+  }
+ }
+ items.sort((a,b)=>(filt.sort==='age'?a.p.age-b.p.age:filt.sort==='salary'?b.p.salary-a.p.salary:filt.sort==='salaryLow'?a.p.salary-b.p.salary:filt.sort==='ability'?score260(b.p)-score260(a.p):filt.sort==='need'?need(b)-need(a):a.i-b.i)||a.i-b.i);
+ const end=root.lastElementChild;for(const x of items)root.insertBefore(x.el,end);
+ const own=items.filter(x=>x.f.team===s.club).length,bids=items.filter(x=>x.q.own?.i===s.club).length;
+ controls.querySelector('#faCount382').textContent='表示 '+count+' / '+items.length+'人 ／ 自球団 '+own+'人 ／ 提示済み '+bids+'人'+(count?'':' ／ 該当なし');
+}
 const render382=render;render=function(){render382();if(open32&&marketOpen())faView382();};
 // v383: filter trade lists without dropping checked players.
 const tradeFilter383={give:{pos:'all',sort:'original'},take:{pos:'all',sort:'original'}};
@@ -2245,21 +2281,27 @@ function tradeCompare383(){const el=$('tradeCompare383');if(!el)return;const par
 const tradeListsBase383=tradeLists268;tradeLists268=function(){const give=$('give268');const ids=new Set(give?[...give.querySelectorAll('input:checked')].map(x=>x.value):[]);tradeListsBase383();if(give)for(const x of give.querySelectorAll('input'))x.checked=ids.has(x.value);for(const k of ['give','take'])tradeFilterApply383(k);tradePreview269();tradeCompare383();};
 const marketBase383=renderMarket;renderMarket=function(){marketBase383();if(!$('cash268'))return;for(const k of ['give','take']){const root=$(k+'268'),f=tradeFilter383[k];const opt=(key,values)=>'<select aria-label="'+key+'" onchange="tradeFilter383[\''+k+'\'][\''+key+'\']=this.value;tradeFilterApply383(\''+k+'\')">'+values.map(([v,l])=>'<option value="'+v+'" '+(f[key]===v?'selected':'')+'>'+l+'</option>').join('')+'</select>';root.insertAdjacentHTML('beforebegin',opt('pos',[['all','全守備位置'],...['投','捕','一','二','三','遊','外'].map(x=>[x,x])])+opt('sort',[['original','標準'],['age','年齢順'],['salary','年俸順'],['need','自球団補強優先順']])+'<small id="tradeCount383'+k+'"></small>');root.addEventListener('change',()=>{tradeFilterApply383(k);tradeCompare383();});tradeFilterApply383(k);} $('cash268').insertAdjacentHTML('beforebegin','<div id="tradeCompare383"></div>');tradeCompare383();};
 // v384: free-agent search on existing acquisition rows; no change to eligibility.
-const freeFilter384={pos:'all',sort:'original',eligible:false};
+const freeFilter384={pos:'all',sort:'original',eligible:false,search:''};
 function freeView384(){
- const t=s.teams[s.club],needs=needsRows380(t),pool=s.freeAgents||[];
+ marketScope556();
+ const t=s.teams[s.club],needs=marketNeeds556(t),pool=s.freeAgents||[];
  const groups=new Map();
  for(const b of document.querySelectorAll('#marketPanel button[onclick^="signFree("],#marketPanel button[onclick^="sign239("],#offBody32 button[onclick^="signFree("]')){
   const p=pool.find(q=>q.id===Number(b.getAttribute('onclick').match(/\d+/)?.[0]));const row=b.parentElement;if(!p||!row.querySelector('.free2933'))continue;const root=row.parentElement;if(!groups.has(root))groups.set(root,[]);groups.get(root).push({p,row});
  }
- const need=p=>Math.max(0,...needs.filter(g=>g.match(p)).map(g=>g.need));
+ const need=p=>Math.max(0,...needs.filter(g=>g.match(marketPlayer556(p))).map(g=>g.need));
  for(const [root,items] of groups){
-  let controls=[...root.children].find(x=>x.classList.contains('freeControls384'));if(!controls){controls=document.createElement('div');controls.className='freeControls384';root.insertBefore(controls,items[0].row);}
-  const f=freeFilter384,opt=(k,vals)=>`<select onchange="freeFilter384.${k}=this.value;freeView384()">${vals.map(([v,l])=>`<option value="${v}" ${f[k]===v?'selected':''}>${l}</option>`).join('')}</select>`;
-  controls.innerHTML='<h4>自由契約選手検索</h4>'+opt('pos',[['all','全守備位置'],...['投','捕','一','二','三','遊','外'].map(v=>[v,v])])+opt('sort',[['original','標準'],['age','若い順'],['salary','年俸低い順'],['ability','能力順'],['need','補強優先順']])+`<label><input type="checkbox" ${f.eligible?'checked':''} onchange="freeFilter384.eligible=this.checked;freeView384()">獲得可能選手のみ</label><p class="freeCount384"></p>`;
+  let controls=[...root.children].find(x=>x.classList.contains('freeControls384'));
+  const f=freeFilter384;
+  if(!controls){
+   controls=document.createElement('div');controls.className='freeControls384';root.insertBefore(controls,items[0].row);
+   const opt=(k,vals)=>'<select data-market556="'+k+'" aria-label="'+(k==='pos'?'守備位置':'並び順')+'" onchange="freeFilter384.'+k+'=this.value;freeView384()">'+vals.map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('')+'</select>';
+   controls.innerHTML='<h4>自由契約選手検索</h4><input type="search" data-market556="search" aria-label="自由契約選手名" placeholder="選手名検索" oninput="freeFilter384.search=this.value;freeView384()">'+opt('pos',[['all','全守備位置'],...['投','捕','一','二','三','遊','外'].map(v=>[v,v])])+opt('sort',[['original','標準'],['age','若い順'],['salary','年俸低い順'],['ability','能力順'],['need','補強優先順']])+'<label><input type="checkbox" data-market556="eligible" onchange="freeFilter384.eligible=this.checked;freeView384()">獲得可能選手のみ</label><button type="button" onclick="marketReset556(\'free\')">絞り込み解除</button><p class="freeCount384" aria-live="polite"></p>';
+  }
+  marketControls556(controls,f);
   const end=document.createComment('free384');items[items.length-1].row.after(end);items.sort((a,b)=>f.sort==='age'?a.p.age-b.p.age:f.sort==='salary'?a.p.salary-b.p.salary:f.sort==='ability'?score260(b.p)-score260(a.p):f.sort==='need'?need(b.p)-need(a.p):pool.indexOf(a.p)-pool.indexOf(b.p));let count=0;
-  for(const {p,row} of items){const visible=(f.pos==='all'||p.pos===f.pos||f.pos==='外'&&['左','中','右'].includes(p.pos))&&(!f.eligible||freeAllowed2933(p,t));row.hidden=!visible;if(visible)count++;root.insertBefore(row,end);let info=row.querySelector('.freeCompare384');if(!info){info=document.createElement('div');info.className='freeCompare384';row.insertBefore(info,row.querySelector('button'));}const peers=t.players.filter(q=>q.pos===p.pos).sort((a,b)=>score260(b)-score260(a)).slice(0,3);info.textContent='今季：'+stat154(p)+' ／ 補強優先度 '+need(p)+' ／ 自球団同守備位置：'+(peers.map(q=>q.name+' '+q.age+'歳 '+rank(score260(q))).join('、')||'なし');}
-  end.remove();controls.querySelector('.freeCount384').textContent=count+' / '+items.length+' 人';
+  for(const {p,row} of items){const visible=freeMatches556(p,f,freeAllowed2933(p,t));row.hidden=!visible;if(visible)count++;root.insertBefore(row,end);let info=row.querySelector('.freeCompare384');if(!info){info=document.createElement('div');info.className='freeCompare384';row.insertBefore(info,row.querySelector('button'));}const peers=t.players.filter(q=>q.pos===p.pos).sort((a,b)=>score260(b)-score260(a)).slice(0,3);info.textContent='今季：'+stat154(p)+' ／ 補強優先度 '+need(p)+' ／ 自球団同守備位置：'+(peers.map(q=>q.name+' '+q.age+'歳 '+rank(score260(q))).join('、')||'なし');}
+  end.remove();controls.querySelector('.freeCount384').textContent='表示 '+count+' / '+items.length+'人 ／ 対象 '+items.filter(x=>freeAllowed2933(x.p,t)).length+'人 ／ 空き '+Math.max(0,70-t.players.length)+'枠'+(count?'':' ／ 該当なし');
  }
 }
 const render384=render;render=function(){const r=render384();if(auto156===null||!deferredRender2920)freeView384();return r;};
@@ -4589,7 +4631,7 @@ economyDay=wrap4206('経営日次',economyDay);farmDay=wrap4206('二軍日次',f
 render=wrap4206('画面更新要求（省略含む）',render);persist271=wrap4206('保存準備要求',persist271);
 const write4206=write271;write271=async function(raw){const d=diag4206,t=performance.now();try{return await write4206(raw);}catch(e){if(d&&diag4206===d)d.fail++;throw e;}finally{if(d&&diag4206===d){metric4206(d,'非同期保存（待ち時間含む）',performance.now()-t);d.chars=typeof raw==='string'||isPrepared4227(raw)?raw.length:0;}}};
 function startPerf4206(){if(!devMode41135||!s||!idle4113())return;diag4206={rows:{},fail:0,chars:0,year:s.year,day:s.day,start:performance.now(),skipped:autoDraw485.skipped,full:autoDraw485.full,annualSkipped:annualPerf4207.skipped,annualChecked:annualPerf4207.checked,hashHits:annualPerf481.hits,hashMisses:annualPerf481.misses,hashHitChars:annualPerf481.hitChars,hashMissChars:annualPerf481.missChars,viewSkipped4213:viewPerf4213.skipped,viewOpened4213:viewPerf4213.opened,colorBuilt:colorPerf4211.built,colorReused:colorPerf4211.reused};$('perfReport4206').value='計測開始：'+s.year+'年 '+s.day+'試合日';$('perfMsg4206').textContent='通常の進行を行ってください。';}
-function reportPerf4206(capacity){const out=$('perfReport4206'),d=diag4206;if(!devMode41135||!s||!idle4113()){out.value='進行・保存終了後に実行してください。';return;}if(!d){out.value='先に計測開始を押してください。';return;}const lines=['Ver.5.0.55 長期処理負荷診断',`${s.teams.length}球団 / ${d.year}年 ${d.day}日 → ${s.year}年 ${s.day}日`,`保存済み年度 ${(s.history||[]).length} / 経過 ${(performance.now()-d.start).toFixed(0)}ms（操作待ち含む）`];for(const [k,a] of Object.entries(d.rows))lines.push(`${k}：${a.calls}回 / 合計 ${a.total.toFixed(1)}ms / 平均 ${(a.total/a.calls).toFixed(1)}ms / 最大 ${a.max.toFixed(1)}ms${a.units!==a.calls?' / '+a.units+'試合日 / 日平均 '+(a.total/a.units).toFixed(1)+'ms':''}`);lines.push(`保存失敗 ${d.fail}回 / 直近保存JSON ${d.chars.toLocaleString()}文字`,`全描画省略 ${autoDraw485.skipped-d.skipped}回 / 全描画要求 ${autoDraw485.full-d.full}回`);lines.push(`年度記録の再読込省略 ${annualPerf4207.skipped-d.annualSkipped}件 / 照合対象 ${annualPerf4207.checked-d.annualChecked}件`);lines.push(`年度ハッシュ再利用 ${annualPerf481.hits-d.hashHits}件 / 新規計算 ${annualPerf481.misses-d.hashMisses}件`);lines.push(`年度ハッシュ再利用文字数 ${(annualPerf481.hitChars-d.hashHitChars).toLocaleString()} / 新規計算文字数 ${(annualPerf481.missChars-d.hashMissChars).toLocaleString()} / キャッシュ保持 ${(annualPerf481.chars).toLocaleString()}文字`);lines.push(`色分け索引作成 ${colorPerf4211.built-d.colorBuilt}回 / 再利用 ${colorPerf4211.reused-d.colorReused}回`);lines.push(`個別画面描画省略 ${viewPerf4213.skipped-d.viewSkipped4213}回 / 閲覧時更新 ${viewPerf4213.opened-d.viewOpened4213}回`);if(capacity){try{const t=performance.now();for(const h of s.history||[])lines.push(`${h.year}年 年度記録 ${(new Blob([JSON.stringify(h)]).size/1024).toFixed(1)} KiB`);lines.push(`容量集計 ${(performance.now()-t).toFixed(1)}ms（進行計測外）`);}catch(e){lines.push('容量集計失敗：'+e.message);}}lines.push('各処理は入れ子のため合算不可。温度・実メモリ・CPU使用率は未計測。セーブ内容の変更なし。');out.value=lines.join('\n');$('perfMsg4206').textContent='集計完了';}
+function reportPerf4206(capacity){const out=$('perfReport4206'),d=diag4206;if(!devMode41135||!s||!idle4113()){out.value='進行・保存終了後に実行してください。';return;}if(!d){out.value='先に計測開始を押してください。';return;}const lines=['Ver.5.0.56 長期処理負荷診断',`${s.teams.length}球団 / ${d.year}年 ${d.day}日 → ${s.year}年 ${s.day}日`,`保存済み年度 ${(s.history||[]).length} / 経過 ${(performance.now()-d.start).toFixed(0)}ms（操作待ち含む）`];for(const [k,a] of Object.entries(d.rows))lines.push(`${k}：${a.calls}回 / 合計 ${a.total.toFixed(1)}ms / 平均 ${(a.total/a.calls).toFixed(1)}ms / 最大 ${a.max.toFixed(1)}ms${a.units!==a.calls?' / '+a.units+'試合日 / 日平均 '+(a.total/a.units).toFixed(1)+'ms':''}`);lines.push(`保存失敗 ${d.fail}回 / 直近保存JSON ${d.chars.toLocaleString()}文字`,`全描画省略 ${autoDraw485.skipped-d.skipped}回 / 全描画要求 ${autoDraw485.full-d.full}回`);lines.push(`年度記録の再読込省略 ${annualPerf4207.skipped-d.annualSkipped}件 / 照合対象 ${annualPerf4207.checked-d.annualChecked}件`);lines.push(`年度ハッシュ再利用 ${annualPerf481.hits-d.hashHits}件 / 新規計算 ${annualPerf481.misses-d.hashMisses}件`);lines.push(`年度ハッシュ再利用文字数 ${(annualPerf481.hitChars-d.hashHitChars).toLocaleString()} / 新規計算文字数 ${(annualPerf481.missChars-d.hashMissChars).toLocaleString()} / キャッシュ保持 ${(annualPerf481.chars).toLocaleString()}文字`);lines.push(`色分け索引作成 ${colorPerf4211.built-d.colorBuilt}回 / 再利用 ${colorPerf4211.reused-d.colorReused}回`);lines.push(`個別画面描画省略 ${viewPerf4213.skipped-d.viewSkipped4213}回 / 閲覧時更新 ${viewPerf4213.opened-d.viewOpened4213}回`);if(capacity){try{const t=performance.now();for(const h of s.history||[])lines.push(`${h.year}年 年度記録 ${(new Blob([JSON.stringify(h)]).size/1024).toFixed(1)} KiB`);lines.push(`容量集計 ${(performance.now()-t).toFixed(1)}ms（進行計測外）`);}catch(e){lines.push('容量集計失敗：'+e.message);}}lines.push('各処理は入れ子のため合算不可。温度・実メモリ・CPU使用率は未計測。セーブ内容の変更なし。');out.value=lines.join('\n');$('perfMsg4206').textContent='集計完了';}
 async function copyPerf4206(){const out=$('perfReport4206');try{await navigator.clipboard.writeText(out.value);$('perfMsg4206').textContent='コピーしました。';}catch(e){out.focus();out.select();$('perfMsg4206').textContent='選択した内容をコピーしてください。';}}
 
 // 4.20.7.1: restore test backups into a new, isolated recovery namespace.
@@ -4684,7 +4726,7 @@ function saveReport42151(){
   ...(a.rows==null?[]:['年度記録 '+a.rows+'件 / 新規書込 '+(a.writes??'未確定')+'件 / 現在部分 '+a.currentChars.toLocaleString()+'文字']),
   ...a.attempts.map(x=>x.stage+'：'+x.error.name+' / '+x.error.message)
  ];};
- return ['Ver.5.0.55 保存状態・エラー診断',
+ return ['Ver.5.0.56 保存状態・エラー診断',
   s? s.year+'年 '+s.day+'試合日 / '+s.teams.length+'球団 / 保存済み年度 '+(s.history||[]).length:'データ未読込',
   '保存状態：'+(saveFailed291?'失敗・停止':saveBusy291||saveJob291?'保存中':'待機')+' / IndexedDB '+(db271?'利用可':'利用不可'),
   'メイン保存結果：'+primaryStatus3014,'年度別保存結果：'+deltaStatus3015,
@@ -6880,7 +6922,7 @@ const initBefore42312=init;init=function(){
  const h=$('japanHistoryPanel342');if(h){h.hidden=false;const el=h.querySelector('summary');if(el)el.textContent='歴代世界一・ワールドシリーズMVP';}
 };
 function majorLiveAudit42312(w){
- const time=performance.now(),lines=['Ver.5.0.55 メジャー版実進行診断',w.year+'年 / '+w.day+'試合日 / '+w.teams.length+'球団'],check=(v,k)=>{lines.push(k+'：'+(v?'正常':'要確認'));if(!v)throw Error(k);};
+ const time=performance.now(),lines=['Ver.5.0.56 メジャー版実進行診断',w.year+'年 / '+w.day+'試合日 / '+w.teams.length+'球団'],check=(v,k)=>{lines.push(k+'：'+(v?'正常':'要確認'));if(!v)throw Error(k);};
  try{
   if(!majorWorld42312(w)){lines.push('旧セーブは保護されています。メジャー版独立検証枠で実行してください。');return lines.join('\n');}
   check(majorMode42312&&saveKey41126()===(majorRecovery42322?standardSlot534('major').key:majorRecovery42321?'baseball-major42321-recovery':'baseball-major42312')&&expandedDB41128()===majorDbName42321()&&(!db271||db271.name===activeDB534()),'独立保存枠');
@@ -7148,7 +7190,7 @@ function majorBalanceData42316(w){
  return {years,current,agesGrowth,typeGrowth,draftDup,draftMissing};
 }
 function majorBalanceReport42316(w){
- const d=majorBalanceData42316(w),fmt=balFmt42316,money=balMoney42316,c=d.current,lines=['Ver.5.0.55 メジャー版 長期バランス実測診断',w.year+'年 '+w.day+'試合日 / 30球団 / 保存済み '+d.years.length+'年度','【現在の保有戦力】', '保有 '+c.count+'人（球団 '+c.min+'〜'+c.max+'人） / 一軍 '+c.first+'人 / 平均年齢 '+fmt(c.avgAge,1)+'歳 / 24歳以下 '+c.young+'人 / 35歳以上 '+c.old+'人 / 40歳以上 '+c.age40+'人','平均能力（球速除外）野手 '+fmt(c.abilityBat)+' / 投手 '+fmt(c.abilityPit)+' / 有効 '+c.abilityN+'/'+c.count+'人 / 現在故障 '+c.injured+'人','平均総年俸 '+money(c.pay)+'億円（'+c.payN+'球団） / 平均資金 '+money(c.finance.cash)+'億円 / 資金最少 '+money(c.finance.min)+'億円 / 最大 '+money(c.finance.max)+'億円','成長タイプ '+Object.entries(c.types).map(([k,v])=>k+' '+v+'人').join(' / '),'【保存済み年度：公式戦実績・年齢】'];
+ const d=majorBalanceData42316(w),fmt=balFmt42316,money=balMoney42316,c=d.current,lines=['Ver.5.0.56 メジャー版 長期バランス実測診断',w.year+'年 '+w.day+'試合日 / 30球団 / 保存済み '+d.years.length+'年度','【現在の保有戦力】', '保有 '+c.count+'人（球団 '+c.min+'〜'+c.max+'人） / 一軍 '+c.first+'人 / 平均年齢 '+fmt(c.avgAge,1)+'歳 / 24歳以下 '+c.young+'人 / 35歳以上 '+c.old+'人 / 40歳以上 '+c.age40+'人','平均能力（球速除外）野手 '+fmt(c.abilityBat)+' / 投手 '+fmt(c.abilityPit)+' / 有効 '+c.abilityN+'/'+c.count+'人 / 現在故障 '+c.injured+'人','平均総年俸 '+money(c.pay)+'億円（'+c.payN+'球団） / 平均資金 '+money(c.finance.cash)+'億円 / 資金最少 '+money(c.finance.min)+'億円 / 最大 '+money(c.finance.max)+'億円','成長タイプ '+Object.entries(c.types).map(([k,v])=>k+' '+v+'人').join(' / '),'【保存済み年度：公式戦実績・年齢】'];
  for(const y of d.years){const a=y.stats;lines.push(y.year+'年：'+y.days+'試合日 / 打率 '+fmt(a.avg,3)+' / 出塁率 '+fmt(a.obp,3)+' / OPS '+fmt(a.ops,3)+' / 防御率 '+fmt(a.era)+' / WHIP '+fmt(a.whip)+' / 得点 '+fmt(a.runs)+' / HR '+fmt(a.hr)+' / SB '+fmt(a.sb)+' / 失策 '+fmt(a.err),
  '  3割 '+a.avg300+'/'+a.qualifiedBat+'人 / 30HR '+a.hr30+'人 / 30SB '+a.sb30+'人 / 防御率2未満 '+a.era2+'/'+a.qualifiedPit+'人 / 勝率 '+fmt(a.rateMin,3)+'〜'+fmt(a.rateMax,3)+' / 平均年齢 '+fmt(a.avgAge,1)+'歳 / 35歳以上 '+a.old+'人 / 選手記録 '+a.roster+'人 / 世界一 '+(y.champion||'—'));}
  lines.push('【年度末能力・世代交代】');
@@ -7275,7 +7317,7 @@ function persistentSaveErrorLines42319(){
 }
 function longMemoryAudit42319(w){
  if(!majorWorld42312(w))throw Error('メジャー版独立保存枠で実行してください。');
- const started=performance.now(),lines=['Ver.5.0.55 メジャー版 長期総合検証',w.year+'年 '+w.day+'試合日 / 30球団 / 保存済み '+w.history.length+'年度','【保存と進行】'];
+ const started=performance.now(),lines=['Ver.5.0.56 メジャー版 長期総合検証',w.year+'年 '+w.day+'試合日 / 30球団 / 保存済み '+w.history.length+'年度','【保存と進行】'];
  let errors=0;const check=(label,ok)=>{lines.push(label+'：'+(ok?'正常':'要確認'));if(!ok)errors++;};
  check('現役・過年度・PS保存形式',validMajorLive42312(w));
  check('年度連続・重複なし',w.history.length===w.year-2027&&w.history.every((h,i)=>h.year===2027+i));
@@ -7458,7 +7500,7 @@ async function restoreMajorRecovery42321(file,db,progress=()=>{}){
 function recoveryLanding42321(){
  const main=document.querySelector('main');main.hidden=true;
  const panel=document.createElement('section'),heading=document.createElement('h2'),desc=document.createElement('p'),input=document.createElement('input'),out=document.createElement('p');
- panel.className='card';heading.textContent='Ver.5.0.55 メジャー版・保存復元専用枠'+(majorRecovery42322?' v2':' v1（旧方式）');
+ panel.className='card';heading.textContent='Ver.5.0.56 メジャー版・保存復元専用枠'+(majorRecovery42322?' v2':' v1（旧方式）');
  desc.textContent=blocked271?'復元専用枠の読込を確認できません。既存データを上書きしません。':'保存済みのバックアップ（JSON）を選んでください。旧メジャー版・日本版・24球団の保存は変更しません。';
  input.type='file';input.accept='.json,application/json';input.disabled=blocked271||!db271||!majorRecovery42322;
  out.setAttribute('role','status');out.textContent='バックアップの復元前は試合進行できません。';
@@ -7479,7 +7521,7 @@ function recoveryLanding42321(){
  const newer=document.createElement('a');newer.href=majorRecoveryURL42321();newer.textContent='新しい復元専用枠 v2 を開く';
  panel.append(heading,desc,input,out,diagnostic,back);if(!majorRecovery42322)panel.append(newer);
  if(majorRecovery42322){
-  heading.textContent='Ver.5.0.55 '+qualifiedSlot534();
+  heading.textContent='Ver.5.0.56 '+qualifiedSlot534();
   desc.textContent=blocked271?'保存枠を読み込めません。既存データを保護するため新規開始・復元を停止しています。':'この保存枠は未作成です。30球団で新規開始するか、既存のバックアップを復元してください。旧メジャー版・日本版には影響しません。';
   const group=document.createElement('div'),label=document.createElement('label'),club=document.createElement('select'),start=document.createElement('button'),help=document.createElement('p');
   group.className='releaseStart42329';label.textContent='担当球団';club.setAttribute('aria-label','担当球団');
@@ -7525,7 +7567,7 @@ function compareAccept42323(w,n){
  return n===12?withJapanNames42324(()=>legacyValid41126(w)):validExpansion4111(w);
 }
 function compareModes42323(world){
- const start=performance.now(),lines=['Ver.5.0.55 日本版・メジャー版 最終比較診断',world.year+'年 / '+world.day+'試合日 / 現役'+world.teams.length+'球団'];
+ const start=performance.now(),lines=['Ver.5.0.56 日本版・メジャー版 最終比較診断',world.year+'年 / '+world.day+'試合日 / 現役'+world.teams.length+'球団'];
  let checks=0,stage='初期化';
  const check=(v,label)=>{if(!v)throw Error(label);checks++;};
  const refs=[world.teams,world.history,world.schedule,world.cs330,world.year,world.day,world.club],original=s,originalNames=names.slice();
@@ -7620,7 +7662,7 @@ function resetPay42327(){paySort401='salary';payFilter401='all';payroll401();}
 function resetScout42327(){scoutKind549='all';scoutFilter430='all';scoutStatus4123='all';scoutSort434='original';scoutWatch434=false;filters433={kind:'all',region:'all',source:'all'};scoutView430();}
 // 4.23.29: read-only release checklist; no simulation, repairs, saves or DB writes.
 function releaseAudit42328(w){
- const start=performance.now(),lines=['Ver.5.0.55 総合点検'],counts={ok:0,warn:0,skip:0};
+ const start=performance.now(),lines=['Ver.5.0.56 総合点検'],counts={ok:0,warn:0,skip:0};
  const check=(label,ok,detail='')=>{
   const k=ok===null?'skip':ok?'ok':'warn';counts[k]++;
   lines.push(label+'：'+({ok:'正常',warn:'要確認',skip:'未記録・対象外'})[k]+(detail?' / '+detail:''));
@@ -7817,7 +7859,7 @@ async function createJapanSlot501(n,club,db){
 function japanSlotLanding501(){
  document.querySelector('main').hidden=true;
  const n=expandedSize41128,panel=document.createElement('section'),heading=document.createElement('h2'),desc=document.createElement('p'),group=document.createElement('div'),label=document.createElement('label'),club=document.createElement('select'),start=document.createElement('button'),out=document.createElement('p'),back=document.createElement('button');
- panel.className='card leagueSlot501';heading.textContent='Ver.5.0.55 '+qualifiedSlot534();
+ panel.className='card leagueSlot501';heading.textContent='Ver.5.0.56 '+qualifiedSlot534();
  desc.textContent=blocked271||!db271?'保存枠を読み込めません。既存データを保護するため新規開始を停止しています。':'保存済みデータが見つかりません。空の保存枠のみ新規開始できます。';
  group.className='releaseStart42329';label.textContent='担当球団';club.setAttribute('aria-label','担当球団');
  const candidates=[...leagueConfig.teamNames,...expansionCandidates492.slice(0,n-12).map(t=>t[0])].map((name,id)=>({name,id}));
@@ -9782,6 +9824,44 @@ function draftResults555(w,entries){
  (signed.length?signed.map(ownRow).join(''):'<p>新人入団選手なし</p>')+
  (unresolved.length?'<details><summary>辞退・抽選結果（'+unresolved.length+'件）</summary>'+unresolved.map(r=>'<div class="draftOtherRow555">'+draftPickLabel555(r,competition)+'<span>'+e(r.name)+'（'+e(r.result)+'）</span>'+identityBadge554(kinds,r.id)+'</div>').join('')+'</details>':'')+
  '<details class="draftOther555"><summary>他球団の指名結果（'+(w.teams.length-1)+'球団）</summary>'+other+'</details></section>';
+}
+
+// 5.0.56: UI-only market filters and expanded cards, scoped to the current world/year/club.
+let marketContext556=null,faExpanded556=new Set();
+function marketScope556(){
+ if(!s)return false;
+ if(marketContext556?.world===s&&marketContext556.year===s.year&&marketContext556.club===s.club)return false;
+ marketContext556={world:s,year:s.year,club:s.club};
+ Object.assign(faFilter382,{pos:'all',rank:'all',scope:'all',sort:'original',search:''});
+ Object.assign(freeFilter384,{pos:'all',sort:'original',eligible:false,search:''});
+ faExpanded556.clear();return true;
+}
+function marketPlayer556(p){return p.pos==='投'&&!p.roleApt248?{...p,roleApt248:apt248(p)}:p;}
+function marketNeeds556(t){return needsRows380({...t,players:t.players.map(marketPlayer556)});}
+function marketText556(p,term){return String(p.name||'').normalize('NFKC').toLocaleLowerCase('ja').includes(String(term||'').normalize('NFKC').trim().toLocaleLowerCase('ja'));}
+function marketPos556(p,pos){return pos==='all'||p.pos===pos||pos==='外'&&['左','中','右'].includes(p.pos);}
+function faMatches556(x,f,club){return marketText556(x.p,f.search)&&marketPos556(x.p,f.pos)&&(f.rank==='all'||x.q.rank===f.rank)&&(f.scope==='all'||f.scope==='own'&&x.f.team===club||f.scope==='other'&&x.f.team!==club||f.scope==='bid'&&x.q.own?.i===club);}
+function freeMatches556(p,f,eligible){return marketText556(p,f.search)&&marketPos556(p,f.pos)&&(!f.eligible||eligible);}
+function marketControls556(el,values){
+ for(const control of el.querySelectorAll('[data-market556]')){
+  const value=values[control.dataset.market556];
+  if(control.type==='checkbox'){control.checked=!!value;}
+  else if(control.value!==String(value??'')){control.value=String(value??'');}
+ }
+}
+function marketReset556(kind){
+ marketScope556();
+ if(kind==='fa'){Object.assign(faFilter382,{pos:'all',rank:'all',scope:'all',sort:'original',search:''});faView382();}
+ else if(kind==='free'){Object.assign(freeFilter384,{pos:'all',sort:'original',eligible:false,search:''});freeView384();}
+}
+function faCapture556(){
+ if(!s||marketScope556())return;
+ const root=$('fa277');if(!root||s.faDone===s.year)return;
+ for(const el of root.querySelectorAll('[data-fa-id556]')){
+  const id=Number(el.dataset.faId556);
+  if(!Number.isSafeInteger(id))continue;
+  if(el.open)faExpanded556.add(id);else faExpanded556.delete(id);
+ }
 }
 
 if(isLeagueEntry501()){

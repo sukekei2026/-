@@ -452,3 +452,14 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 .draftOtherRow555{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:4px 0;border-bottom:1px solid #e0e6ec;overflow-wrap:anywhere}
 #draftNext555,#fa277{scroll-margin-top:100px}
 .rookieRow554 .draftPick555{margin-bottom:2px}
+
+/* 5.0.56: readable market cards and search controls. */
+#faControls382,.freeControls384{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:center;margin:8px 0;padding:8px;border:1px solid #c7d3e2;border-radius:8px;background:#f8fafc}
+#faControls382>*,.freeControls384>*{min-width:0;max-width:100%;box-sizing:border-box;margin:0}
+#faControls382>p,.freeControls384>p,.freeControls384>h4{grid-column:1/-1}
+#faControls382 input[type=search],.freeControls384 input[type=search]{grid-column:1/-1;width:100%;min-height:42px;padding:6px 9px;border:1px solid #bfcddd;border-radius:8px;font:inherit}
+#faControls382 button,.freeControls384 button{min-height:42px;padding:6px 8px;font-size:.9em}
+.faCandidate556{margin:5px 0;padding:6px 8px;border:1px solid #d5dfe9;border-radius:8px}
+.faCandidate556 summary{overflow-wrap:anywhere;cursor:pointer}
+.faTeam556,.faMeta556{display:block;margin:3px 0 0 1em;font-size:.85em;color:#405368;font-weight:normal}
+.faCandidate556[hidden],.freeControls384~[hidden]{display:none!important}
