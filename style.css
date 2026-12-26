@@ -494,3 +494,13 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 .campApt559>small{flex-basis:100%;color:#53645e}.campApt559>span{white-space:nowrap;font-size:.85em}
 .campOld559{display:block;color:#856126;font-size:.8em;white-space:normal;max-width:145px;margin-top:4px}
 .campRecorded559{display:block;white-space:normal;font-size:.9em}
+
+/* 5.0.60: compact daily training controls, matching the camp view. */
+.trainingFilters560{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0;align-items:center}
+.trainingFilters560>*{min-width:0;max-width:100%;box-sizing:border-box;margin:0}
+.trainingFilters560 input{grid-column:1/-1;width:100%;min-height:42px;padding:6px 9px;border:1px solid #bfcddd;border-radius:8px;font:inherit}
+.trainingFilters560 select,.trainingFilters560 button{min-height:42px;width:100%;padding:6px;font:inherit}
+.trainingCount560{grid-column:1/-1;color:#53645e;font-size:.85em}
+.trainingScroll560 tr[hidden]{display:none!important}
+.trainingProgress560{display:block;white-space:normal;color:#53645e;font-size:.8em;margin-top:3px;max-width:145px}
+#training391 .candidateBadge549{display:block;width:max-content;max-width:100%;white-space:normal;margin:3px 0 0}
