@@ -564,3 +564,6 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 #results .watchDetails567 summary{cursor:pointer;font-size:.85rem;font-weight:600;line-height:1.4;padding:11px 2px;min-height:44px;box-sizing:border-box}
 #results .watchDetails567 .focus4165{margin:0 0 6px;padding:7px;gap:5px}
 #results .watchDetails567 .watchToday4155,#results .watchDetails567 .watchNext4151{color:#263f57;text-align:left;font-size:.8rem;margin:5px 0}
+
+/* 5.0.68: result navigation remains available outside spectator mode. */
+#gameNav552[hidden]{display:none!important}
