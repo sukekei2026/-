@@ -518,3 +518,14 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 .homeQuick564{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:5px}
 .homeQuick564[hidden]{display:none!important}
 .homeQuick564 button{margin:0;min-width:0;min-height:44px;padding:7px 5px;white-space:normal;overflow-wrap:anywhere;line-height:1.3;font-size:.86rem}
+
+/* 5.0.65: optional count presentation, outside the sticky scoreboard. */
+.pitchPanel565{border:1px solid #c8d4e2;border-radius:9px;padding:8px 10px;margin:8px 0;background:#f4f8fc;color:#20344d}
+.pitchHead565{display:flex;justify-content:space-between;align-items:baseline;gap:4px 8px;flex-wrap:wrap}
+.pitchHead565 small{color:#506578;font-size:.71rem;letter-spacing:0}
+.pitchCount565{display:flex;align-items:center;gap:10px;margin:5px 0}
+.pitchCount565 span{display:flex;gap:4px;align-items:center;font-weight:700}
+.pitchCount565 i{display:inline-block;width:10px;height:10px;border:1px solid #8193a6;border-radius:50%;background:#dce4ed}
+.pitchCount565 .ball565.on{background:#258459;border-color:#258459}.pitchCount565 .strike565.on{background:#df941e;border-color:#bf7910}
+.pitchCount565 strong{margin-left:auto;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.pitchPanel565 p{font-size:.86rem;margin:3px 0}.pitchLast565{color:#506578}
