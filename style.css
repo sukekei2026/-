@@ -343,3 +343,6 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 .homeStarter537{background:#f7f9fc;border-left:4px solid var(--club,#3678a5)}
 .homeStarter537 .starterFixture542{font-size:.9rem;color:#40566c;overflow-wrap:anywhere}
 .starterPlayer542{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 7px}.starterPlayer542 button{font-weight:700;margin:0;max-width:100%;overflow-wrap:anywhere}.starterPlayer542 small{display:block;color:#40566c}
+
+/* 5.0.49: candidate category labels, separate from position colors. */
+.candidateBadge549{display:inline-block;font-weight:700;font-size:.78em;line-height:1.3;padding:2px 5px;border:1px solid;border-radius:4px;margin:2px 2px 2px 0;white-space:nowrap}.candidateBadge549.original{color:#153d75;background:#e6efff;border-color:#9fb7de}.candidateBadge549.son{color:#713c0e;background:#fff0d8;border-color:#e0b778}
