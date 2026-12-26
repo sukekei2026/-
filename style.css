@@ -338,3 +338,8 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 #games41931{scroll-margin-top:70px}
 
 #psControls538[hidden],#japanRank538[hidden]{display:none!important}
+
+/* 5.0.42: compact, always-visible next-starter card */
+.homeStarter537{background:#f7f9fc;border-left:4px solid var(--club,#3678a5)}
+.homeStarter537 .starterFixture542{font-size:.9rem;color:#40566c;overflow-wrap:anywhere}
+.starterPlayer542{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:4px 0 7px}.starterPlayer542 button{font-weight:700;margin:0;max-width:100%;overflow-wrap:anywhere}.starterPlayer542 small{display:block;color:#40566c}
