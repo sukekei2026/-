@@ -628,3 +628,20 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 #results .pitchCount565 .out572.on{background:#bd4347;border-color:#9f3437}
 #results .pitchCount565 strong{font-size:1.08rem;white-space:nowrap}
 @media(max-width:370px){#results .pitchCount565{gap:5px}#results .pitchCount565 span{gap:2px}#results .pitchCount565 i{width:9px;height:9px}}
+
+/* 5.0.74: short in-flow highlight strip and current-game strikeouts. */
+.gameK574{white-space:nowrap;color:#f3d38b;font-weight:700;font-variant-numeric:tabular-nums}
+#results .watchScene574 .hrDistance574{color:#70440a;background:#ffe0a6;border-radius:4px;padding:2px 5px;font-size:.8rem;white-space:nowrap}
+#results .watchScene574 .sceneMoment574{background:#a34a21;color:white;padding:2px 5px;border-radius:4px;font-size:.72rem}
+#results .watchPlay574{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px 7px;min-width:0;padding:4px 6px;border:1px solid #c5d4e2;border-radius:6px;background:#ebf2fb;color:#22456b;text-align:center;line-height:1.35}
+#results .watchPlay574 strong{font-size:.83rem;white-space:nowrap}
+#results .watchPlay574 span{font-size:.73rem;overflow-wrap:anywhere}
+#results .watchPlay574.run574{background:#fff1cf;border-color:#e7b75b;color:#70440a}
+#results .watchPlay574.success574{background:#e6f3e8;border-color:#a9d0b3;color:#255d3b}
+#results .watchPlay574.out574{background:#edf1f7;color:#294975}
+#results .watchScene574 .sceneSteal574{font-size:.7rem;font-weight:600;flex-basis:100%;color:#255d3b}
+#results .watchPlay574.sceneAnimate574{animation:watchPlay574 .35s ease-out both}
+@keyframes watchPlay574{from{opacity:.55;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#results .watchPlay574.sceneAnimate574{animation:none}}
+
+#results .watchScene574 .sceneSteal574.failed574{color:#52647c}
