@@ -416,3 +416,17 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 #standings41931.postFocus552 #postQuickPanel551,#standings41931.bracketFocus552 #postBracketPanel550{margin-top:0}
 .quickSecondary552{margin:5px 0}.quickSecondary552 button{font-size:.83rem;min-height:40px}
 #result266,#standings41931,#games41931,#postSelected551{scroll-margin-top:90px}
+
+/* 5.0.53: compact, read-only original / family player information. */
+.identity553{margin:8px 0 12px;padding:10px;border:1px solid #c7d3e2;border-radius:8px;background:#f5f8fc;color:#1b2c42;overflow-wrap:anywhere;font-size:.9em}
+.identity553>strong{display:block;margin-bottom:5px}
+.identityEntry553{display:flex;gap:4px 8px;align-items:center;flex-wrap:wrap;margin:4px 0}
+.identityFamily553{display:grid;gap:5px;margin-top:8px;padding-top:8px;border-top:1px solid #d5dfe9}
+.identityFamily553 small{display:block;color:#53645e}
+.identityMetrics553{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 6px;font-variant-numeric:tabular-nums}
+.identityMetrics553 span{white-space:normal}
+.identityFamily553 button,.identityEntry553 button{justify-self:start;padding:5px 9px;min-height:36px;font-size:inherit}
+.identityPreview553{margin:4px 0;white-space:normal}
+.identityPreview553 summary{cursor:pointer;font-weight:600}
+.identityPreview553 .identity553{max-width:100%;box-sizing:border-box}
+.identityPreview553 .identityMetrics553{grid-template-columns:repeat(2,minmax(0,1fr))}
