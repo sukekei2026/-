@@ -438,3 +438,17 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 .rookieBody554 h2{margin:0 0 8px;font-size:1.15em}.rookieBody554>p{margin:6px 0 10px}
 .rookieList554{margin:8px 0 12px}.rookieRow554{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:8px;border-bottom:1px solid #dce3eb;padding:6px 0}
 .rookieNum554{font-size:1.2em;text-align:center;color:#284a75}.rookieRow554 small{display:block;color:#53645e}.rookieRow554 button{min-height:40px;padding:6px 10px}.rookieBody554>button{width:100%;margin:4px 0;min-height:44px}
+
+/* 5.0.55: own draft picks first, other clubs on demand. */
+.draftResults555{margin:6px 0 12px;padding:10px;border:1px solid #c7d3e2;border-radius:10px;background:#f8fafc}
+.draftResultsHeading555{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.draftResultsHeading555 button,.draftResultNumber555 button{font-size:.85em;min-height:38px;padding:5px 9px}
+.draftCounts555{margin:8px 0;font-size:.9em;color:#405368}
+.draftResultRow555{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #dbe2ea;overflow-wrap:anywhere}
+.draftResultRow555 small,.draftPick555{display:block;color:#53645e;font-size:.8em;white-space:normal}
+.draftResultNumber555{display:grid;justify-items:center;gap:3px;min-width:54px}
+.draftResultNumber555 b{font-size:1.25em;color:#284a75}
+.draftOther555,.draftClub555{margin:5px 0}
+.draftOtherRow555{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:4px 0;border-bottom:1px solid #e0e6ec;overflow-wrap:anywhere}
+#draftNext555,#fa277{scroll-margin-top:100px}
+.rookieRow554 .draftPick555{margin-bottom:2px}
