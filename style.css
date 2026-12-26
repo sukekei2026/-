@@ -346,3 +346,30 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 
 /* 5.0.49: candidate category labels, separate from position colors. */
 .candidateBadge549{display:inline-block;font-weight:700;font-size:.78em;line-height:1.3;padding:2px 5px;border:1px solid;border-radius:4px;margin:2px 2px 2px 0;white-space:nowrap}.candidateBadge549.original{color:#153d75;background:#e6efff;border-color:#9fb7de}.candidateBadge549.son{color:#713c0e;background:#fff0d8;border-color:#e0b778}
+
+/* 5.0.50: compact, horizontally contained postseason brackets. */
+#postBracketPanel550,#postRank538,#japanRank538{scroll-margin-top:100px}
+#postBracket550{min-width:0}
+.bracketNav550{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.bracketScroll550{overflow-x:auto;max-width:100%;padding:6px 2px 10px}
+.bracketGrid550{display:grid;gap:10px 24px;align-items:center;min-width:0;padding-right:4px}
+.majorBracket550{min-width:510px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.japanBracket550{min-width:332px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.bracketGrid550 h5{margin:0;font-size:.88rem;text-align:center;color:#294a75}
+.bracketLane550{position:relative;min-width:0}
+.majorBracket550 .final{grid-column:3;grid-row:2 / span 2}
+.bracketLane550:not(.final)::after{content:"";position:absolute;right:-24px;top:50%;width:24px;border-top:2px solid #a0b2c8;pointer-events:none}
+.majorBracket550 .bracketLane550:nth-child(5)::after,.majorBracket550 .bracketLane550:nth-child(8)::after{height:calc(50% + 5px);border-right:2px solid #a0b2c8}
+.majorBracket550 .bracketLane550:nth-child(8)::after{top:auto;bottom:50%;border-top:0;border-bottom:2px solid #a0b2c8}
+.japanBracket550 .bracketLane550:last-child::after{display:none}
+.bracketCard550{border:1px solid #a7b7ca;border-radius:8px;overflow:hidden;background:#fff;color:#152b42;min-width:0}
+.bracketCard550>small{display:block;padding:5px 7px;background:#e9eff5;font-size:.72rem;color:#334c69}
+.bracketTeam550{display:flex;align-items:center;gap:4px;justify-content:space-between;padding:7px;border-bottom:1px solid #dce4ed;font-size:.85rem;min-height:28px}
+.bracketTeam550 span{overflow-wrap:anywhere;min-width:0}.bracketTeam550 b{min-width:1em;text-align:right}
+.bracketTeam550.bracketOwn550{box-shadow:inset 4px 0 #467da5;background:#e7f1fb}
+.bracketTeam550.bracketWin550{background:#dff1e4;font-weight:700}
+.bracketCard550 .bracketStatus550{color:#166034;background:#e9f5eb}
+.bracketCard550 button{width:100%;padding:5px 4px;margin:0;font-size:.8rem;min-height:34px;border-radius:0}
+.bracketChampion550{padding:10px;border-radius:8px;background:#294a75;color:white;font-weight:700}
+
+#draftNameAgeLabel550[hidden]{display:none!important}
