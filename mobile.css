@@ -157,3 +157,5 @@ main{padding:10px;min-width:0}section{min-width:0;overflow-wrap:anywhere}button,
  .autoStopGrid537 label{min-height:36px}
  .homeStarter537 button{min-height:44px}
 }
+
+@media(max-width:600px){.psButtons538 button{min-height:44px}#games41931{scroll-margin-top:80px}}
