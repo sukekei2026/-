@@ -373,3 +373,25 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 .bracketChampion550{padding:10px;border-radius:8px;background:#294a75;color:white;font-weight:700}
 
 #draftNameAgeLabel550[hidden]{display:none!important}
+
+/* 5.0.51: focused round results, no wide score tables on mobile. */
+#postQuickPanel551,#postBracketPanel550,#postSelected551,[id^="majorRound551-"]{scroll-margin-top:100px}
+.postNav551,.postRound551{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.postNav551 button,.postRound551 button{margin:0;min-width:0;white-space:normal;overflow-wrap:anywhere;padding:8px 6px}
+#postQuickBody551{min-width:0}
+#postQuickBody551>label{display:flex;align-items:center;gap:8px;margin:10px 0}
+.postSeries551{margin:10px 0;padding:9px;border:1px solid #c0cddd;border-radius:10px;background:#fff;min-width:0}
+.postSeries551 h4{margin:0 0 6px;font-size:.95rem;color:#294a75}
+.postTeam551{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-bottom:1px solid #dbe3eb;align-items:center}
+.postTeam551 span{min-width:0;overflow-wrap:anywhere}.postTeam551 b{white-space:nowrap}
+.postWin551{background:#e3f2e8;font-weight:700}
+.postOwn551{box-shadow:inset 3px 0 #5285b1;background:#eaf2fb!important}
+.postWinner551{color:#166034;font-weight:700;margin:6px 0}
+.postGameList551{margin-top:8px}
+.postGameHead551,.postGame551{display:grid;grid-template-columns:2.5em minmax(0,1fr) 3.8em minmax(0,1fr);align-items:center;gap:5px;width:100%;text-align:center;box-sizing:border-box;font-size:.85rem}
+.postGameHead551{color:#435b73;padding:4px 5px;font-size:.72rem}
+.postGame551{margin:3px 0;padding:7px 5px;border:1px solid #c3d0dd;border-radius:6px;min-height:44px;background:#f8fafc;color:#172e45;white-space:normal}
+.postGame551 small{font-size:.72rem;white-space:nowrap}.postGame551 b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.postGame551 span{min-width:0;overflow-wrap:anywhere;line-height:1.3}.postGameWin551{font-weight:700;color:#175b31}
+.postEmpty551{padding:8px 0;color:#53645d}
+#postAllGames551{margin:8px 0}
