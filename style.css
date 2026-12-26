@@ -430,3 +430,11 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 .identityPreview553 summary{cursor:pointer;font-weight:600}
 .identityPreview553 .identity553{max-width:100%;box-sizing:border-box}
 .identityPreview553 .identityMetrics553{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* 5.0.54: independent rookie number confirmation, mobile-safe layout. */
+.rookieModal554[hidden]{display:none!important}
+.rookieModal554{position:fixed;inset:0;z-index:10000;background:#142439b5;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;overscroll-behavior:contain}
+.rookieBody554{width:min(100%,530px);max-height:85vh;max-height:85dvh;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;margin:0;padding:16px;background:#fff;color:#1b2c42;border-radius:14px;box-shadow:0 4px 24px #0004}
+.rookieBody554 h2{margin:0 0 8px;font-size:1.15em}.rookieBody554>p{margin:6px 0 10px}
+.rookieList554{margin:8px 0 12px}.rookieRow554{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:8px;border-bottom:1px solid #dce3eb;padding:6px 0}
+.rookieNum554{font-size:1.2em;text-align:center;color:#284a75}.rookieRow554 small{display:block;color:#53645e}.rookieRow554 button{min-height:40px;padding:6px 10px}.rookieBody554>button{width:100%;margin:4px 0;min-height:44px}
