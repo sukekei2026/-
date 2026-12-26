@@ -613,3 +613,10 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 @keyframes homer570{0%{transform:scale(.97);opacity:.5;background:#fff}35%{transform:scale(1);opacity:1;background:#ffd26c}100%{transform:scale(1);opacity:1;background:#fff0d2}}
 @media(prefers-reduced-motion:reduce){.watchHomer570.animate570{animation:none}}
 @media(max-width:390px){.pitchLayout570{grid-template-columns:minmax(0,1fr) 88px}.pitchMap570 .pitchHistoryZone569{max-width:88px}}
+
+/* 5.0.71: compact game pitch totals and derived game milestone. */
+.pitchTotal571{white-space:nowrap;font-weight:700;color:#f3d38b;font-variant-numeric:tabular-nums}
+.pitchResult571{border:1px solid #c8d4e2;border-radius:8px;background:#f4f8fc;padding:5px 8px;margin:6px 0}
+.pitchResult571 summary{font-size:.86rem;font-weight:700;cursor:pointer;padding:5px 0}
+.pitchResultList571{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:.8rem;color:#263f57}
+.maddux571{background:#fff0cc;color:#70440a;font-weight:800;border-radius:6px;padding:6px 8px;font-size:.92rem;overflow-wrap:anywhere}
