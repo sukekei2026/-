@@ -316,3 +316,16 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 #league265 .majorAnnualTable536[data-major-group536^="wc"]{min-width:690px}
 #league265 .majorAnnualTable536 th,#league265 .majorAnnualTable536 td{white-space:nowrap}
 #league265 .majorAnnualTable536 td:nth-child(2){white-space:normal;min-width:130px}
+
+/* 5.0.37 home and auto controls */
+.homeDistrict537{display:block;margin-bottom:3px}
+.homeRace537{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;padding:8px 10px;background:#edf2f7;border-radius:6px;font-size:.92em}
+.homeRace537 strong{color:#244974}
+.homeStarter537{border:1px solid #dbe2e8;border-radius:8px;padding:10px;margin:8px 0}
+.homeStarter537 h3,.homeStarter537 p{margin:0 0 6px}
+#autoStopPanel537{margin-top:8px}
+#autoStopPanel537 small{letter-spacing:normal;color:inherit}
+.autoStopActions537{display:flex;flex-wrap:wrap;gap:4px}
+.autoStopGrid537{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0}
+.autoStopGrid537 label{display:flex;align-items:center;gap:4px;min-width:0}
+.autoStopGrid537 input{flex:none}
