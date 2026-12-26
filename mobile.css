@@ -159,3 +159,12 @@ main{padding:10px;min-width:0}section{min-width:0;overflow-wrap:anywhere}button,
 }
 
 @media(max-width:600px){.psButtons538 button{min-height:44px}#games41931{scroll-margin-top:80px}}
+
+/* 5.0.73: two step buttons, three speed buttons, two jump buttons. */
+#results .watchControls4156.watchCompact573{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:5px 0}
+#results .watchCompact573> *{grid-column:span 3;min-width:0}
+#results .watchCompact573:not(.watchLive573)>.watchStep573{grid-column:1/-1}
+#results .watchCompact573>.watchSpeed573{grid-column:span 2}
+#results .watchCompact573>button{min-height:44px;padding:5px 4px;line-height:1.25;font-size:.84rem;overflow-wrap:anywhere}
+#results .watchCompact573>.watchSpeed573{background:#f0f4f8;font-size:.79rem;font-weight:600}
+#results .watchBoard567 .watchSituation4156 .watchSeason573{display:block;color:#dce8f4;font-size:.75rem;line-height:1.35;font-weight:500;letter-spacing:0;margin:2px 0 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
