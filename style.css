@@ -289,3 +289,5 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 
 /* 5.0.23: saved starter versus effective substitute. */
 #rotation .pitchReservation523{display:block;color:#9a481b;font-weight:600;line-height:1.4;margin:5px 0;white-space:normal;overflow-wrap:anywhere}
+
+.fixedReserve525{flex:0 0 100%;color:#57677d;font-size:.85em;line-height:1.4;}
