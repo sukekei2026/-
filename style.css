@@ -539,3 +539,28 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 .pitchZone566 .zone566{background:#fff;outline:1px solid #a7b7c7;outline-offset:-1px}
 .pitchZone566 .spot566:after{content:"";position:absolute;inset:2px;border-radius:50%;background:#d18b18;border:1px solid #80530d}
 .pitchZone566 .outside566:after{background:#258459;border-color:#135b3b}
+
+/* 5.0.67: compact spectator board, keeping touch controls and optional details. */
+#results .watchBoard567{min-width:0;display:grid;gap:5px;border:1px solid #c8d4e2;border-radius:12px;padding:5px;background:#eef3f8;margin:6px 0}
+#results .watchBoard567 .score{position:static!important;min-width:0;margin:0;padding:5px 7px;border-radius:7px}
+#results .watchInnings567{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#results .watchInnings567 table{width:100%;min-width:300px;table-layout:auto;font-size:.73rem;font-variant-numeric:tabular-nums;margin:0}
+#results .watchInnings567 th,#results .watchInnings567 td{padding:3px 2px;white-space:nowrap;text-align:center;min-width:0}
+#results .watchInnings567 th:first-child,#results .watchInnings567 td:first-child{width:30%;white-space:normal;overflow-wrap:anywhere;text-align:left}
+#results .watchBoard567 .watchSituation4156 h2{font-size:clamp(.88rem,3.6vw,1.12rem);line-height:1.35;margin:3px 0;overflow-wrap:anywhere}
+#results .watchBoard567 .watchSituation4156 .watchBatter4151,#results .watchBoard567 .watchSituation4156 .watchPitcher4150{font-size:.82rem;line-height:1.35;padding:2px 0;margin:3px 0;overflow-wrap:anywhere}
+#results .watchBoard567 .watchSituation4156 .name273{padding:1px 4px!important;margin:0 1px;white-space:normal}
+.baseStrip567{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:5px 0}
+.baseCell567{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;border:1px solid #8a9db7;border-radius:5px;font-size:.7rem;line-height:1.35;padding:4px 2px;color:#e5eef9}
+.baseCell567 i{display:inline-block;width:9px;height:9px;border:1px solid #bfcbdb;transform:rotate(45deg);flex:none}
+.baseCell567.occupied567{background:#f8e2a7;color:#382b0f;border-color:#f8e2a7;font-weight:700}
+.baseCell567.occupied567 i{background:#ad7316;border-color:#80530d}
+#results .watchBoard567 .pitchPanel565{margin:0;padding:5px 7px}
+#results .watchBoard567 .pitchCount565{margin:3px 0}
+#results .watchBoard567 .pitchDetail566{grid-template-columns:minmax(0,1fr) 60px;padding-top:3px;margin-top:3px}
+#results .watchBoard567 .pitchDetail566 small{margin-top:2px}
+#results .watchExtras567{display:grid;gap:5px;margin:5px 0}
+#results .watchDetails567{border:1px solid #c8d4e2;border-radius:8px;background:#f7f9fc;padding:0 8px;min-width:0}
+#results .watchDetails567 summary{cursor:pointer;font-size:.85rem;font-weight:600;line-height:1.4;padding:11px 2px;min-height:44px;box-sizing:border-box}
+#results .watchDetails567 .focus4165{margin:0 0 6px;padding:7px;gap:5px}
+#results .watchDetails567 .watchToday4155,#results .watchDetails567 .watchNext4151{color:#263f57;text-align:left;font-size:.8rem;margin:5px 0}
