@@ -529,3 +529,13 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 .pitchCount565 .ball565.on{background:#258459;border-color:#258459}.pitchCount565 .strike565.on{background:#df941e;border-color:#bf7910}
 .pitchCount565 strong{margin-left:auto;font-size:1.15rem;font-variant-numeric:tabular-nums}
 .pitchPanel565 p{font-size:.86rem;margin:3px 0}.pitchLast565{color:#506578}
+
+/* 5.0.66: compact catcher-view pitch location and speed. */
+.pitchDetail566{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:8px;align-items:center;border-top:1px solid #d6e0e9;padding-top:5px;margin-top:5px}
+.pitchDetail566 strong,.pitchDetail566 b{display:inline-block;font-size:.95rem;overflow-wrap:anywhere;max-width:100%}
+.pitchDetail566 small{display:block;color:#506578;font-size:.72rem;margin-top:3px;letter-spacing:0}
+.pitchZone566{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));aspect-ratio:1;gap:1px;background:#dce4eb;padding:2px;border-radius:4px}
+.pitchZone566 span{background:#edf1f5;position:relative;min-width:0}
+.pitchZone566 .zone566{background:#fff;outline:1px solid #a7b7c7;outline-offset:-1px}
+.pitchZone566 .spot566:after{content:"";position:absolute;inset:2px;border-radius:50%;background:#d18b18;border:1px solid #80530d}
+.pitchZone566 .outside566:after{background:#258459;border-color:#135b3b}
