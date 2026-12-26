@@ -25,7 +25,7 @@ function rememberSaveError42319(a){
 function finishSave42151(a,result){a.result=result;a.finished=Date.now();clearMarker42320(a);if(result==='失敗'||a.attempts.some(x=>x.error)){saveDiag42151.lastFailure=a;if(result==='失敗')saveDiag42151.failures++;rememberSaveError42319(a);}}
 function failSave42151(stage,e){const a=saveDiag42151.latest?.result==='処理中'?saveDiag42151.latest:beginSave42151(null);stageSave42320(a,stage);a.attempts.push({stage,error:error42151(e)});finishSave42151(a,'失敗');}
 // Storage primitives: legacy database keys and compression format preserved.
-function open271(){if(majorMode42312)return openNamed41126(majorDbName42321());if(districtTrial4236)return openNamed41126("baseball-district4236-independent");if(threeMode4224)return openNamed41126("baseball-three4224-independent");return openNamed41126(expandedBoot41126?expandedDB41128():'baseball-pennant-save');}
+function open271(){return openNamed41126(activeDB534());}
 function openNamed41126(name){return new Promise((resolve,reject)=>{let r=indexedDB.open(name,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('world'))r.result.createObjectStore('world');};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('blocked'));});}
 function read271(){return new Promise((resolve,reject)=>{let r=db271.transaction('world','readonly').objectStore('world').get('current');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
 function write271(raw){return new Promise((resolve,reject)=>{let t=db271.transaction('world','readwrite');t.objectStore('world').put(raw,'current');t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);});}
@@ -99,7 +99,7 @@ function backupNamePart506(value,fallback,max=24){
 function backupFilename506(w,date=new Date()){
  const pad=(n,len=2)=>String(n).padStart(len,'0');
  const localTime=pad(date.getFullYear(),4)+pad(date.getMonth()+1)+pad(date.getDate())+'-'+pad(date.getHours())+pad(date.getMinutes())+pad(date.getSeconds())+'-'+pad(date.getMilliseconds(),3);
- const mode=backupNamePart506(currentSlot504(),'保存枠',24);
+ const mode=backupNamePart506(qualifiedSlot534(),'保存枠',40);
  const club=backupNamePart506(w?.teams?.[w.club]?.name,'球団不明',24);
  const year=Number.isSafeInteger(w?.year)&&w.year>=0?String(w.year):'年度不明';
  const day=Number.isSafeInteger(w?.day)&&w.day>=0?pad(w.day,3):'日数不明';
@@ -149,7 +149,7 @@ function restoreConfirm507(old,x){
  if(blocked271)notes.push('現在の保存枠の読み込みに問題があります。画面の現役情報が保存実体と一致しない可能性があります。');
  if(x.year<old.year||x.year===old.year&&x.day<old.day)notes.push('復元する年度・試合日が現在より前です。以降の進行が失われます。');
  if(x.club!==old.club||x.teams[x.club].name!==old.teams?.[old.club]?.name)notes.push('担当球団が変わります。');
- return '【上書き先：'+currentSlot504()+'】\n\n【現在のデータ】\n'+restoreSummary507(old)+'\n\n【復元するデータ】\n'+restoreSummary507(x)+'\n\n保存形式：一致（JSONの内容で確認）'+(notes.length?'\n\n注意：'+notes.join('\n'):'')+'\n\n現在の保存枠を上書きします。先に現在のバックアップを別途保存してください。\nこの内容で復元しますか？';
+ return '【上書き先：'+qualifiedSlot534()+'】\n\n【現在のデータ】\n'+restoreSummary507(old)+'\n\n【復元するデータ】\n'+restoreSummary507(x)+'\n\n保存形式：一致（JSONの内容で確認）'+(notes.length?'\n\n注意：'+notes.join('\n'):'')+'\n\n現在の保存枠を上書きします。先に現在のバックアップを別途保存してください。\nこの内容で復元しますか？';
 }
 async function restoreStorage307(input){
  const file=input.files?.[0];input.value='';if(!file)return;
