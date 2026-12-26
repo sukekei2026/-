@@ -475,3 +475,15 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 .prepMoves557{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0;align-items:start}
 .prepMoves557 details{min-width:0;padding:6px;border:1px solid #d5dfe9;border-radius:8px}.prepMoves557 ul{padding-left:1.25em;margin:5px 0;font-size:.9em}
 .prepNote557{color:#53645e;font-size:.85em}.prepNext557{width:100%;min-height:44px;margin-top:8px}
+
+/* 5.0.58: compact camp status and live filters, shared by both camp pages. */
+.campHead558 h3,.campHead558 p{margin:5px 0}
+.campTotals558{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:7px 0;align-items:stretch}
+.campTotals558 span{border:1px solid #d5dfe9;background:#f6f9fc;border-radius:7px;padding:6px;text-align:center;font-size:.8em;color:#53645e;min-width:0}
+.campTotals558 b{display:block;font-size:1.15em;color:#1e3855}
+.campFilters558{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0;align-items:center}
+.campFilters558>*{min-width:0;max-width:100%!important;box-sizing:border-box;margin:0}
+.campFilters558 input{grid-column:1/-1;width:100%;min-height:42px;padding:6px 9px;border:1px solid #bfcddd;border-radius:8px;font:inherit}
+.campFilters558 select,.campFilters558 button{min-height:42px;width:100%;padding:6px;font:inherit}
+.campCount558{grid-column:1/-1;color:#53645e;font-size:.85em}
+.campScroll558 tr[hidden]{display:none!important}
