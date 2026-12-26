@@ -487,3 +487,10 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 .campFilters558 select,.campFilters558 button{min-height:42px;width:100%;padding:6px;font:inherit}
 .campCount558{grid-column:1/-1;color:#53645e;font-size:.85em}
 .campScroll558 tr[hidden]{display:none!important}
+
+/* 5.0.59: compact sub-positions, including the actual aptitude grades. */
+.campSubs559{display:block;font-size:.8em;line-height:1.35;color:#53645e;margin-top:3px;white-space:normal;overflow-wrap:anywhere}
+.campApt559{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;margin-top:5px;white-space:normal;line-height:1.4}
+.campApt559>small{flex-basis:100%;color:#53645e}.campApt559>span{white-space:nowrap;font-size:.85em}
+.campOld559{display:block;color:#856126;font-size:.8em;white-space:normal;max-width:145px;margin-top:4px}
+.campRecorded559{display:block;white-space:normal;font-size:.9em}
