@@ -585,3 +585,31 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 #results .pitchHistory569 .pitchHistoryNote569{font-size:.7rem;color:#506578;margin:4px 0;line-height:1.4}
 @media(min-width:700px){.pitchHistoryLayout569{grid-template-columns:210px minmax(0,1fr);align-items:start}}
 .pitchHistoryCell569.dense569 .pitchMarker569{min-width:10px;height:11px;padding:0 1px;font-size:.53rem}
+
+/* 5.0.70: fixed-height history next to the zone, latest pitch inside list. */
+#results .pitchIntegrated570 .pitchCount565{margin:3px 0}
+.pitchHistoryHeader570{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin:3px 0;font-size:.76rem}
+.pitchHistoryHeader570 b{overflow-wrap:anywhere;min-width:0}
+.pitchHistoryHeader570 small{font-size:.7rem;color:#506578;white-space:nowrap}
+.pitchLayout570{display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:6px;align-items:start}
+.pitchList570{height:112px;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;min-width:0;border:1px solid #c8d4e2;border-radius:5px;background:white;scrollbar-width:thin}
+.pitchRow570{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:start;gap:4px;padding:5px 4px;border-bottom:1px solid #e1e7ed;line-height:1.3;color:#20344d;overflow-wrap:anywhere}
+.pitchRow570:last-child{border-bottom:0}
+.pitchRow570 b{display:block;font-size:.76rem;font-weight:600}
+.pitchRow570 small{display:block;color:#506578;font-size:.67rem;letter-spacing:0;margin-top:1px}
+.pitchRow570.newestRow570{background:#eaf1fb;border-left:2px solid #315578;padding-left:2px}
+.pitchMap570{min-width:0;text-align:center}
+.pitchMap570 .pitchHistoryZone569{width:100%;max-width:100px;margin:0 auto}
+.pitchMap570 .pitchMarker569{min-width:12px;height:12px;font-size:.55rem;padding:0 1px}
+.pitchMap570 .pitchMarker569.newest569{outline-width:1px;outline-offset:0}
+.pitchMap570 .pitchHistoryCell569{position:relative}
+.pitchCluster570{position:absolute;font-size:.45rem!important;line-height:1;background:#fff;color:#26394c;right:0;bottom:0;border-radius:2px}
+.pitchMap570>small{display:block;font-size:.59rem;color:#506578;line-height:1.1;letter-spacing:0;margin-top:2px}
+#results .pitchEmpty570{font-size:.73rem;color:#506578;padding:6px;margin:0}
+#results .watchHomer570{display:flex;gap:2px;flex-wrap:wrap;align-items:center;justify-content:center;text-align:center;border:1px solid #e2ae4b;border-radius:7px;padding:5px 7px;background:#fff0d2;color:#70440a;overflow:hidden}
+.watchHomer570 strong{font-size:1.05rem;font-weight:900;letter-spacing:.08em}
+.watchHomer570 span{font-size:.75rem;font-weight:700;overflow-wrap:anywhere}
+.watchHomer570.animate570{animation:homer570 .65s ease-out both}
+@keyframes homer570{0%{transform:scale(.97);opacity:.5;background:#fff}35%{transform:scale(1);opacity:1;background:#ffd26c}100%{transform:scale(1);opacity:1;background:#fff0d2}}
+@media(prefers-reduced-motion:reduce){.watchHomer570.animate570{animation:none}}
+@media(max-width:390px){.pitchLayout570{grid-template-columns:minmax(0,1fr) 88px}.pitchMap570 .pitchHistoryZone569{max-width:88px}}
