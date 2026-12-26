@@ -267,3 +267,10 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 #usage .usageSave518 .usageActions42326{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #usage .usageSave518 .usageActions42326 button{min-height:44px;margin:0;min-width:0;white-space:normal}
 #usage .usageSave518 .usageActions42326 button:last-child{grid-column:1/-1}
+
+/* 5.0.19: visible save/cancel controls before the batting rows. */
+.lineupActions519{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 8px}
+.lineupActions519 button{min-width:0;min-height:44px;margin:0;white-space:normal}
+.editHint519{display:block;margin:4px 0 8px;color:#a04b18;font-weight:600;line-height:1.4}
+
+.policyHint520{display:block;margin:4px 0 8px;line-height:1.4;color:#52665d}
