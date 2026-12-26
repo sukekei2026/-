@@ -504,3 +504,12 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 .trainingScroll560 tr[hidden]{display:none!important}
 .trainingProgress560{display:block;white-space:normal;color:#53645e;font-size:.8em;margin-top:3px;max-width:145px}
 #training391 .candidateBadge549{display:block;width:max-content;max-width:100%;white-space:normal;margin:3px 0 0}
+
+/* 5.0.61 Individual training controls */
+.profileTraining561{border:1px solid #c5d0dd;border-radius:10px;background:#f4f7fa;padding:10px;margin:10px 0}
+.profileTraining561 h4{margin:0 0 8px;font-size:1.05em}
+.profileTrainingGrid561{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
+.profileTrainingGrid561 label{display:flex;flex-direction:column;gap:4px;min-width:0;margin:0;font-size:.9em}
+.profileTrainingGrid561 select{width:100%;min-width:0;max-width:100%;margin:0;box-sizing:border-box}
+.profileTrainingNote561{margin:8px 0;font-size:.85em;color:#52665d}
+.profileTrainingGrid561>small{align-self:end;padding-bottom:4px}
