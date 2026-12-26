@@ -274,3 +274,15 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 .editHint519{display:block;margin:4px 0 8px;color:#a04b18;font-weight:600;line-height:1.4}
 
 .policyHint520{display:block;margin:4px 0 8px;line-height:1.4;color:#52665d}
+
+/* 5.0.22: keep saved lineup policies visible even while players are unavailable. */
+#usage .policy522 h4{margin:12px 0 4px}
+#usage .policy522>select{width:100%;min-width:0;max-width:100%;margin:0;min-height:44px}
+.policyFixed522,.policyLeft522{display:grid;gap:4px;min-width:0}
+.policyFixedRow522{display:flex;align-items:center;gap:6px;min-height:32px;margin:0;overflow-wrap:anywhere}
+.policyFixedRow522 input{flex:none;margin:0}
+.policyStatus522{color:#9a481b;font-weight:600}
+.policyActions522{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.policyActions522 button{min-width:0;min-height:44px;margin:0;white-space:normal}
+.policyLeftRow522{display:grid;grid-template-columns:2.5em minmax(0,1fr);align-items:center;gap:4px;margin:0}
+.policyLeftRow522 select{width:100%;min-width:0;max-width:100%;min-height:44px;margin:0;font-size:16px}
