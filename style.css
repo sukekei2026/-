@@ -567,3 +567,21 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 
 /* 5.0.68: result navigation remains available outside spectator mode. */
 #gameNav552[hidden]{display:none!important}
+
+/* 5.0.69: optional detailed pitch history, preserving compact default view. */
+.pitchHistory569{border-top:1px solid #d6e0e9;margin-top:5px;padding-top:2px}
+.pitchHistory569 summary{font-size:.78rem;font-weight:700;line-height:1.4;padding:7px 2px;cursor:pointer}
+.pitchHistoryLayout569{display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+.pitchHistoryZone569{width:min(100%,210px);aspect-ratio:1;justify-self:center;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:1px;background:#c7d3df;padding:2px;border-radius:5px;box-sizing:border-box}
+.pitchHistoryCell569{display:flex;align-items:center;justify-content:center;align-content:center;flex-wrap:wrap;gap:1px;background:#e7edf2;min-width:0;min-height:0}
+.pitchHistoryCell569.inZone569{background:#fff;outline:1px solid #8e9fb2;outline-offset:-1px}
+.pitchMarker569{display:inline-flex;align-items:center;justify-content:center;min-width:15px;height:15px;padding:0 2px;box-sizing:border-box;border:1px solid transparent;border-radius:50%;font-size:.62rem;font-weight:bold;line-height:1;background:#315578;color:white;flex:none}
+.pitchMarker569.ball569{background:#25754c}.pitchMarker569.strike569{background:#a26915}.pitchMarker569.foul569{background:#6a607e}.pitchMarker569.contact569{background:#335b87}
+.pitchMarker569.newest569{outline:2px solid #192b41;outline-offset:1px}
+.pitchHistoryTable569{min-width:0;overflow-x:auto}
+.pitchHistoryTable569 table{font-size:.72rem;margin:0;width:100%;min-width:0;table-layout:auto}
+.pitchHistoryTable569 th,.pitchHistoryTable569 td{padding:4px 3px;white-space:normal;overflow-wrap:anywhere;text-align:left;min-width:0}
+.pitchHistoryTable569 small{display:block;font-size:.68rem;color:#506578}
+#results .pitchHistory569 .pitchHistoryNote569{font-size:.7rem;color:#506578;margin:4px 0;line-height:1.4}
+@media(min-width:700px){.pitchHistoryLayout569{grid-template-columns:210px minmax(0,1fr);align-items:start}}
+.pitchHistoryCell569.dense569 .pitchMarker569{min-width:10px;height:11px;padding:0 1px;font-size:.53rem}
