@@ -300,3 +300,12 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 .benchPreview528{padding:8px;margin:4px 0 8px;border:1px solid #c5d1df;border-radius:8px;background:#f1f5fa}.benchPreview528 small{display:block;margin-top:3px;line-height:1.35}
 
 .pitchExcluded529{display:block;color:#9a481b;font-size:.85em;line-height:1.4;margin:4px 0}
+
+#lineupCheckPanel530{margin:4px 0 12px}
+.checkHead530{padding:8px;background:#f1f5fa;border:1px solid #c5d1df;border-radius:8px}
+.checkHead530 small,.checkRow530 small{display:block;line-height:1.4;overflow-wrap:anywhere;margin-top:3px}
+.checkRow530{padding:7px 0;border-bottom:1px solid #dce3e9}
+.checkTitle530{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.checkState530{font-size:.82em;font-weight:600;white-space:nowrap}
+.checkState530.ok{color:#316348}.checkState530.warn{color:#9a481b}.checkState530.info{color:#52665d}
+.checkRow530 button{margin:5px 0 0;min-height:44px;max-width:100%}
