@@ -302,8 +302,10 @@ async function restoreStorage307(input){
   status('バックアップ'+size+'を読み込み中です。画面を閉じないでください。');
   const target=db271,previous=target?null:localStorage.getItem(saveKey41126());
   const x=await parseBackup41123(file,restoreValid507,(done,total)=>{
+   if(done===total){status('ファイルを読み込みました。内容を確認中です。まだ上書きしていません。');return;}
    status('バックアップ'+size+'を読み込み中（'+Math.floor(done*100/total)+'%）。画面を閉じないでください。');
   });
+  status('復元するデータと保存先を確認中です。まだ上書きしていません。');
   checkRestoreData5113(x);
   await checkRestoreRevision5100(db271);
   if(!unchanged()||restoreBlock507())throw Error('現在の状態が変わりました。進行・保存終了後に選び直してください。');
