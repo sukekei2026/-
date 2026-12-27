@@ -1,4 +1,4 @@
-const releaseVersion563='583';
+const releaseVersion563='584';
 function farewellSub4132(f,l,used,slot,bases,positions){if(slot<0||used.has(f.p))return false;const old=l[slot];l[slot]=f.p;used.add(f.p);f.p.g++;if(positions[slot]==='DH')f.p.dh244=(f.p.dh244||0)+1;if(bases)for(let i=0;i<bases.length;i++)if(bases[i]===old)bases[i]=f.p;f.done=true;return true;}
 const $=id=>document.getElementById(id);let s;const rand=n=>Math.floor(Math.random()*n),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),normal=()=>Array.from({length:6},()=>Math.random()).reduce((a,b)=>a+b,0)-3;const ability=(bias)=>clamp(Math.round(50+normal()*19+bias),1,100);const surn=['高瀬','藤原','神谷','佐伯','小林','松田','山本','黒川','大野','森川','石田','水野','岡崎','三浦','岸本','杉浦','相沢','川瀬','村井','早川','坂口','長谷川','北村','安藤'];const given=['蓮','悠斗','大輝','颯太','直樹','拓海','健太','翔','一樹','陽介','亮','陸','和也','誠','隼人','航','修平','蒼','隆志','駿'];
 function create(){let used=new Set();let teams=names.map((name,t)=>{let bias=normal()*5;let players=Array.from({length:30},(_,i)=>{let n;do{n=surn[rand(surn.length)]+' '+given[rand(given.length)]}while(used.has(n));used.add(n);let p=i>=18;let a=Array.from({length:p?7:8},()=>ability(bias));return {id:t*30+i,name:n,age:18+rand(21),pos:p?'投':['捕','一','二','三','遊','左','中','右','外'][i%9],a,est:a.map(x=>clamp(x+rand(15)-7,1,100)),pa:0,ab:0,h:0,hr:0,bb:0,k:0,rbi:0,tb:0,outs:0,er:0,pk:0,pbb:0,ph:0,g:0,w:0,l:0};});return {name,players,w:0,l:0,d:0,rf:0,ra:0};});return {version:1,day:0,club:0,teams,schedule:schedule(),last:[]};}
@@ -47,7 +47,7 @@ function replayStart(){if(live)return;stopWatch();let g=s.last.find(g=>g.h===s.c
 function autoWatch(ms){stopWatch();timer=setInterval(()=>stepWatch(),ms);}
 function skipWatch(){stopWatch();if(live){let r=live.it.next();while(!r.done)r=live.it.next();finishWatch(r.value);}else{replay=null;render();}}
 function inningWatch(){stopWatch();if(live){let f=live.frame;while(live&&live.frame.inn===f.inn&&live.frame.side===f.side)stepWatch();}else if(replay){let f=replay.g.logs[replay.i];while(replay&&f&&replay.g.logs[replay.i]?.inn===f.inn&&replay.g.logs[replay.i]?.side===f.side)stepWatch();}}
-function drawWatch(){let f=live?live.frame:replayFrame579(replay)||{inn:1,side:0,outs:0,bases:[false,false,false],runs:[0,0]},pair=live?live.pair:[replay.g.h,replay.g.a],logs=live?f.logs:replay.g.logs.slice(0,replay.i);let own=(f.side?pair[0]:pair[1])===s.club;let left=20-(s.interventions||0);$('results').innerHTML=`<div class="score watchSituation4156" style="position:sticky;top:48px;z-index:2;text-align:center">${live?'':`<small style="color:white">${f.inn}回${f.side?'裏':'表'} · ${f.outs}アウト</small>`}<h2>${escape252(watchTeamName4216(pair[1]))} ${f.runs[0]} − ${f.runs[1]} ${escape252(watchTeamName4216(pair[0]))}</h2>${[1,2,0].map(j=>`<i class="diamond ${f.bases[j]?'filled':''}"></i>`).join('')}<p class="watchBatter4151">${live&&f.batter?'現在の打者：'+(f.batterOrder4151?f.batterOrder4151+'番 ':'')+escape252(f.batter):!live&&f.b?(replay?.pitch579?'現在の打者：':'直前のプレー：')+escape252(f.b):''}</p>${live&&f.nextBatter4151?`<p class="watchNext4151">次の打者（予定）：${f.nextOrder4151}番 ${escape252(f.nextBatter4151)}</p>`:''}</div><div class="watchControls4156 watchCompact573${live?' watchLive573':''}"><button class="primary watchStep573" onclick="stopWatch();stepWatch()">次のプレー</button><button class="watchSpeed573" onclick="autoWatch(900)">通常</button><button class="watchSpeed573" onclick="autoWatch(150)">高速</button><button class="watchSpeed573" onclick="stopWatch()">一時停止</button><button class="watchJump573" onclick="inningWatch()">半イニング送り</button><button class="watchJump573" onclick="skipWatch()">結果へ</button></div>${live?`<button onclick="cancelWatch()">観戦を取り消す</button>`:'<p>再観戦</p>'}<div>${logs.slice().reverse().map(x=>`<div class="play ${x.sc?'run':''}"><span>${x.inn}回${x.side?'裏':'表'}<br>${escape252(x.b)}</span><b class="event ${/本塁打/.test(x.event)?'homer':/安打|塁打/.test(x.event)?'hit':/四球|死球|敬遠|成功/.test(x.event)?'safe':'out'}">${escape252(playLabel572(x))}${x.sc?' +'+x.sc+'点':''}</b><span>${x.runs.join(' − ')}</span></div>`).join('')}</div>`;}
+function drawWatch(){let f=live?live.frame:replayFrame579(replay)||{inn:1,side:0,outs:0,bases:[false,false,false],runs:[0,0]},pair=live?live.pair:[replay.g.h,replay.g.a],logs=live?f.logs:replay.g.logs.slice(0,replay.i);let own=(f.side?pair[0]:pair[1])===s.club;let left=20-(s.interventions||0);$('results').innerHTML=`<div class="score watchSituation4156" style="position:sticky;top:48px;z-index:2;text-align:center">${live?'':`<small style="color:white">${f.inn}回${f.side?'裏':'表'} · ${f.outs}アウト</small>`}<h2>${escape252(watchTeamName4216(pair[1]))} ${f.runs[0]} − ${f.runs[1]} ${escape252(watchTeamName4216(pair[0]))}</h2>${[1,2,0].map(j=>`<i class="diamond ${f.bases[j]?'filled':''}"></i>`).join('')}<p class="watchBatter4151">${live&&f.batter?'現在の打者：'+(f.batterOrder4151?f.batterOrder4151+'番 ':'')+escape252(f.batter):!live&&f.b?(replay?.pitch579?'現在の打者：':'直前のプレー：')+escape252(f.b):''}</p>${live&&f.nextBatter4151?`<p class="watchNext4151">次の打者（予定）：${f.nextOrder4151}番 ${escape252(f.nextBatter4151)}</p>`:''}</div><div class="watchControls4156 watchCompact573${live?' watchLive573':''}"><button class="primary watchStep573" onclick="stopWatch();stepWatch()">次のプレー</button><button class="watchSpeed573" data-watch-mode584="normal" aria-pressed="false" onclick="autoWatch(900)">通常自動</button><button class="watchSpeed573" data-watch-mode584="fast" aria-pressed="false" onclick="autoWatch(150)">高速自動</button><button class="watchSpeed573" data-watch-mode584="pause" aria-pressed="true" onclick="stopWatch()">停止中</button><button class="watchJump573" onclick="inningWatch()">半イニング送り</button><button class="watchJump573" onclick="skipWatch()">結果へ</button></div>${live?`<button onclick="cancelWatch()">観戦を取り消す</button>`:'<p>再観戦</p>'}<div>${logs.slice().reverse().map(x=>`<div class="play ${x.sc?'run':''}"><span>${x.inn}回${x.side?'裏':'表'}<br>${escape252(x.b)}</span><b class="event ${/本塁打/.test(x.event)?'homer':/安打|塁打/.test(x.event)?'hit':/四球|死球|敬遠|成功/.test(x.event)?'safe':'out'}">${escape252(playLabel572(x))}${x.sc?' +'+x.sc+'点':''}</b><span>${x.runs.join(' − ')}</span></div>`).join('')}</div>`;}
 function cancelWatch(){if(!live||!confirm('この試合を開始前に戻しますか？'))return;stopWatch();s=JSON.parse(live.original);live=null;lockWatch(false);render();}
 function abilityLabels(p){return p.pos==='投'?['球速','球威','制球','スタミナ','変化球総合','緩急','クイック']:['ミート','パワー','選球眼','走力','走塁','肩力','守備力','捕球'];}
 function ensureGrowth(){s.growthReport??=[];for(const t of s.teams)for(const p of t.players){if(p.dev)continue;let peak=25+rand(9);p.dev={peak,rate:.65+Math.random()*.7,decline:.65+Math.random()*.7,cap:p.a.map(v=>Math.min(100,v+5+rand(26))),raw:[...p.a],offset:p.est.map((v,i)=>v-p.a[i]),base:[...p.a],lastG:p.g||0,burst:0};p.training='auto';}}
@@ -4025,12 +4025,12 @@ function testPlayers4133(){if(!testSize4133||!s?.testWorld4133)return;const el=$
 function seedFarewell4133(){if(!devMode41135||!testSize4133||s?.testWorld4133!==testSize4133||!idle4113()||blocked271||saveFailed291)return;const p=s.teams[s.club].players.find(p=>p.id===Number($('testPlayer4133').value)&&!p.injury);const date=retirementDates451()[0];if(!p||!date||farewellDone4131(p.id))return alert('対象選手または次回公式戦がありません');const r=retirementState450();let x=r.entries.find(x=>x.id===p.id);if(!x){x={team:s.club,id:p.id,day:s.day,name:p.name,age:p.age,pos:p.pos};r.entries.push(x);}x.decision451='引退了承';x.farewell451={day:date.day,notified:false};save();render();$('testStatus4133').textContent=p.name+'：第'+date.day+'試合日に引退試合設定。ホームで起用を保存してください。';}
 const init4133=init;init=function(){init4133();if(document.querySelector('main').hidden)return;if(devMode41135){$('testSize4133').value=String(testSize4133||expandedSize41128||12);testClubs4133();}if(testSize4133){$('testActive4133').hidden=false;$('mode41135').textContent='検証専用モード（通常セーブと分離）';const banner=document.createElement('h3');banner.textContent='検証専用 '+testSize4133+'球団 ／ 通常セーブとは別';$('status').before(banner);$('sizePanel41134').hidden=true;$('liveAuditPanel41127').hidden=true;for(const el of document.querySelectorAll('#settings276 .dev41135'))if(el.id!=='testPanel4133'&&el.id!=='balancePanel4204'&&el.id!=='perfPanel4206')el.hidden=true;testPlayers4133();}};
 // 4.13.4: farewell labels, without changing game simulation or save slots.
-function farewellLabel4134(text){return '<div class="farewell4134">'+escape252(text)+'</div>';}
+function farewellLabel4134(text,schedule=false){return '<div class="farewell4134'+(schedule?' farewellSchedule584':'')+'">'+escape252(text)+'</div>';}
 function farewellPlanned4134(day){return retirementOwn451().filter(x=>x.farewell451?.day===day&&x.decision451!=='現役続行'&&!farewellDone4131(x.id)).map(x=>s.teams[s.club].players.find(p=>p.id===x.id)).filter(Boolean);}
 function farewellResult4134(g){if(!g)return '';const rows=(g.box266||[]).flat();const list=g.farewell452||[];return list.map(f=>{const b=rows.find(p=>p.id===f.id);return f.name+'（'+(b&&(b.g||b.pa||b.outs)?'出場記録あり':'出場記録なし')+'）';}).join('、');}
 const starter4134=starterView4120;starterView4120=function(){starter4134();const el=$('nextStarter4120');if(!el||live||!Array.isArray(s?.retirement450?.entries))return;const plans=retirementOwn451().filter(x=>x.farewell451?.day>s.day&&x.decision451!=='現役続行'&&!farewellDone4131(x.id)).sort((a,b)=>a.farewell451.day-b.farewell451.day);for(const x of plans){const p=s.teams[s.club].players.find(p=>p.id===x.id);if(p)el.insertAdjacentHTML('beforeend',farewellLabel4134('引退試合予定 第'+x.farewell451.day+'試合日：'+p.name));}};
-const draw4134=drawWatch;drawWatch=function(){draw4134();const el=$('results')?.querySelector('.score');if(!el)return;const label=live?farewellPlanned4134(s.day+1).map(p=>p.name).join('、'):(replay?.g.farewell452||[]).map(x=>x.name).join('、');if(label)el.insertAdjacentHTML('afterbegin',farewellLabel4134('引退試合：'+label));};
-const result4134=result266;result266=function(){result4134();const el=$('result266'),games=s.results266||[],g=games[resultIndex266]||games.at(-1);const label=farewellResult4134(g);if(el&&label)el.insertAdjacentHTML('afterbegin',farewellLabel4134('引退試合：'+label));if(el)for(const opt of el.querySelectorAll('select option')){if(farewellResult4134(games[Number(opt.value)]))opt.textContent+=' ／ 引退試合';}};
+const draw4134=drawWatch;drawWatch=function(){draw4134();const el=$('results')?.querySelector('.score');if(!el)return;const label=live?farewellPlanned4134(s.day+1).map(p=>p.name).join('、'):(replay?.g.farewell452||[]).map(x=>x.name).join('、');if(label)el.insertAdjacentHTML('afterbegin',farewellLabel4134('引退試合：'+label,true));};
+const result4134=result266;result266=function(){result4134();const el=$('result266'),games=s.results266||[],g=games[resultIndex266]||games.at(-1);const label=farewellResult4134(g);if(el&&label)el.insertAdjacentHTML('afterbegin',farewellLabel4134('引退試合：'+label,true));if(el)for(const opt of el.querySelectorAll('select option')){if(farewellResult4134(games[Number(opt.value)]))opt.textContent+=' ／ 引退試合';}};
 // 4.13.6: read-only farewell consistency audit.
 function auditFarewell4136(){
  const out=$('farewellAudit4136');if(!devMode41135||!s||!idle4113()){out.textContent='進行終了後に開発版で実行してください';return;}
@@ -4179,7 +4179,19 @@ const startWatch4144=watchStart;watchStart=function(){if(live)return;watchPause4
 function pauseWatch4144(){const hits=watchNear4144();if(!hits.length)return false;stopWatch();watchPause4144=live.frame;return true;}
 const drawWatch4144=drawWatch;drawWatch=function(){if(live&&(timer!==null||watchBatch4144))pauseWatch4144();drawWatch4144();if(!live)return;const hits=watchNear4144(),el=$('results')?.querySelector('.score');if(hits.length&&el)el.insertAdjacentHTML('afterend',farewellLabel4134('大記録'+(watchPause4144===live.frame?'で観戦停止':'接近')+'：'+hits.map(x=>x.name+' '+labels352[x.r.k]+' '+x.r.target+' あと'+x.left).join(' ／ ')+'。次のプレーで進行できます。'));};
 const autoWatch4144=autoWatch;autoWatch=function(ms){if(live&&watchNear4144().length){pauseWatch4144();drawWatch();return;}return autoWatch4144(ms);};
-function batchWatch4144(half){if(!live)return;stopWatch();const f=live.frame;watchBatch4144=true;try{while(live&&(!half||live.frame.inn===f.inn&&live.frame.side===f.side)){if(pauseWatch4144()){drawWatch();break;}stepWatch();if(live&&watchPause4144===live.frame)break;}}finally{watchBatch4144=false;}}
+function batchWatch4144(half){
+ if(!live)return;
+ stopWatch();const f=live.frame;watchBatch4144=true;watchBatchPending584=false;voiceMute461++;
+ try{
+  while(live&&(!half||live.frame.inn===f.inn&&live.frame.side===f.side)){
+   if(pauseWatch4144()){drawWatch();break;}
+   stepWatch();if(live&&watchPause4144===live.frame)break;
+  }
+ }finally{
+  watchBatch4144=false;voiceMute461--;const pending=watchBatchPending584;watchBatchPending584=false;
+  if(live&&pending)drawWatch();
+ }
+}
 const skipWatch4144=skipWatch;skipWatch=function(){if(live&&watchMilestones4144.length)return batchWatch4144(false);return skipWatch4144();};
 const inningWatch4144=inningWatch;inningWatch=function(){if(live&&watchMilestones4144.length)return batchWatch4144(true);return inningWatch4144();};
 
@@ -4342,7 +4354,7 @@ function farewellHTML583(items,final=false){
 function placeFarewell583(host,items,final=false){
  if(!host||!items.length)return false;
  host.querySelectorAll('.farewellCard583,.farewellScene4161').forEach(el=>el.remove());
- if(final)host.querySelectorAll('.farewell4134').forEach(el=>el.remove());
+ if(final)host.querySelectorAll('.farewellSchedule584').forEach(el=>el.remove());
  const anchor=host.querySelector(final?'.finishScene580':'.watchNotices4156')||host.querySelector('.watchSituation4156');
  if(anchor)anchor.insertAdjacentHTML('afterend',farewellHTML583(items,final));
  else host.insertAdjacentHTML('afterbegin',farewellHTML583(items,final));
@@ -4408,8 +4420,8 @@ const stop4165=stopWatch;stopWatch=function(){focusEpoch4165++;focusActive4165=f
 function focusStart4165(){
  stopWatch();if(!live||!focus4165||focus4165.game!==live)return;
  if(watchNear4144().length){pauseWatch4144();drawWatch();return;}
- focusActive4165=true;const epoch=focusEpoch4165;
- function queue(){if(epoch!==focusEpoch4165||!live||!focusActive4165)return;const ms=focusDelay4165(live.frame,focus4165.id);timer=setTimeout(()=>{if(epoch!==focusEpoch4165||!live||document.hidden){stopWatch();return;}if(watchNear4144().length){pauseWatch4144();drawWatch();return;}if(audioUtterance460){queue();return;}voiceMode461=ms===150?'fast':'normal';speed257=ms;stepWatch();queue();},ms);}
+ focusActive4165=true;const epoch=focusEpoch4165,session=live;
+ function queue(){if(epoch!==focusEpoch4165||!live||!focusActive4165)return;const ms=focusDelay4165(live.frame,focus4165.id);timer=setTimeout(()=>{if(epoch!==focusEpoch4165)return;if(live!==session||document.hidden){stopWatch();return;}if(watchNear4144().length){pauseWatch4144();drawWatch();return;}if(audioUtterance460){queue();return;}voiceMode461=ms===150?'fast':'normal';speed257=ms;stepWatch();queue();},ms);}
  unlock462();drawWatch();queue();
 }
 const draw4165=drawWatch;drawWatch=function(){const r=draw4165();if(!live){focus4165=null;return r;}const root=$('results'),controls=root?.querySelector('.watchControls4156');if(!controls)return r;
@@ -4765,7 +4777,7 @@ economyDay=wrap4206('経営日次',economyDay);farmDay=wrap4206('二軍日次',f
 render=wrap4206('画面更新要求（省略含む）',render);persist271=wrap4206('保存準備要求',persist271);
 const write4206=write271;write271=async function(raw){const d=diag4206,t=performance.now();try{return await write4206(raw);}catch(e){if(d&&diag4206===d)d.fail++;throw e;}finally{if(d&&diag4206===d){metric4206(d,'非同期保存（待ち時間含む）',performance.now()-t);d.chars=typeof raw==='string'||isPrepared4227(raw)?raw.length:0;}}};
 function startPerf4206(){if(!devMode41135||!s||!idle4113())return;diag4206={rows:{},fail:0,chars:0,year:s.year,day:s.day,start:performance.now(),skipped:autoDraw485.skipped,full:autoDraw485.full,annualSkipped:annualPerf4207.skipped,annualChecked:annualPerf4207.checked,hashHits:annualPerf481.hits,hashMisses:annualPerf481.misses,hashHitChars:annualPerf481.hitChars,hashMissChars:annualPerf481.missChars,viewSkipped4213:viewPerf4213.skipped,viewOpened4213:viewPerf4213.opened,colorBuilt:colorPerf4211.built,colorReused:colorPerf4211.reused};$('perfReport4206').value='計測開始：'+s.year+'年 '+s.day+'試合日';$('perfMsg4206').textContent='通常の進行を行ってください。';}
-function reportPerf4206(capacity){const out=$('perfReport4206'),d=diag4206;if(!devMode41135||!s||!idle4113()){out.value='進行・保存終了後に実行してください。';return;}if(!d){out.value='先に計測開始を押してください。';return;}const lines=['Ver.5.0.83 長期処理負荷診断',`${s.teams.length}球団 / ${d.year}年 ${d.day}日 → ${s.year}年 ${s.day}日`,`保存済み年度 ${(s.history||[]).length} / 経過 ${(performance.now()-d.start).toFixed(0)}ms（操作待ち含む）`];for(const [k,a] of Object.entries(d.rows))lines.push(`${k}：${a.calls}回 / 合計 ${a.total.toFixed(1)}ms / 平均 ${(a.total/a.calls).toFixed(1)}ms / 最大 ${a.max.toFixed(1)}ms${a.units!==a.calls?' / '+a.units+'試合日 / 日平均 '+(a.total/a.units).toFixed(1)+'ms':''}`);lines.push(`保存失敗 ${d.fail}回 / 直近保存JSON ${d.chars.toLocaleString()}文字`,`全描画省略 ${autoDraw485.skipped-d.skipped}回 / 全描画要求 ${autoDraw485.full-d.full}回`);lines.push(`年度記録の再読込省略 ${annualPerf4207.skipped-d.annualSkipped}件 / 照合対象 ${annualPerf4207.checked-d.annualChecked}件`);lines.push(`年度ハッシュ再利用 ${annualPerf481.hits-d.hashHits}件 / 新規計算 ${annualPerf481.misses-d.hashMisses}件`);lines.push(`年度ハッシュ再利用文字数 ${(annualPerf481.hitChars-d.hashHitChars).toLocaleString()} / 新規計算文字数 ${(annualPerf481.missChars-d.hashMissChars).toLocaleString()} / キャッシュ保持 ${(annualPerf481.chars).toLocaleString()}文字`);lines.push(`色分け索引作成 ${colorPerf4211.built-d.colorBuilt}回 / 再利用 ${colorPerf4211.reused-d.colorReused}回`);lines.push(`個別画面描画省略 ${viewPerf4213.skipped-d.viewSkipped4213}回 / 閲覧時更新 ${viewPerf4213.opened-d.viewOpened4213}回`);if(capacity){try{const t=performance.now();for(const h of s.history||[])lines.push(`${h.year}年 年度記録 ${(new Blob([JSON.stringify(h)]).size/1024).toFixed(1)} KiB`);lines.push(`容量集計 ${(performance.now()-t).toFixed(1)}ms（進行計測外）`);}catch(e){lines.push('容量集計失敗：'+e.message);}}lines.push('各処理は入れ子のため合算不可。温度・実メモリ・CPU使用率は未計測。セーブ内容の変更なし。');out.value=lines.join('\n');$('perfMsg4206').textContent='集計完了';}
+function reportPerf4206(capacity){const out=$('perfReport4206'),d=diag4206;if(!devMode41135||!s||!idle4113()){out.value='進行・保存終了後に実行してください。';return;}if(!d){out.value='先に計測開始を押してください。';return;}const lines=['Ver.5.0.84 長期処理負荷診断',`${s.teams.length}球団 / ${d.year}年 ${d.day}日 → ${s.year}年 ${s.day}日`,`保存済み年度 ${(s.history||[]).length} / 経過 ${(performance.now()-d.start).toFixed(0)}ms（操作待ち含む）`];for(const [k,a] of Object.entries(d.rows))lines.push(`${k}：${a.calls}回 / 合計 ${a.total.toFixed(1)}ms / 平均 ${(a.total/a.calls).toFixed(1)}ms / 最大 ${a.max.toFixed(1)}ms${a.units!==a.calls?' / '+a.units+'試合日 / 日平均 '+(a.total/a.units).toFixed(1)+'ms':''}`);lines.push(`保存失敗 ${d.fail}回 / 直近保存JSON ${d.chars.toLocaleString()}文字`,`全描画省略 ${autoDraw485.skipped-d.skipped}回 / 全描画要求 ${autoDraw485.full-d.full}回`);lines.push(`年度記録の再読込省略 ${annualPerf4207.skipped-d.annualSkipped}件 / 照合対象 ${annualPerf4207.checked-d.annualChecked}件`);lines.push(`年度ハッシュ再利用 ${annualPerf481.hits-d.hashHits}件 / 新規計算 ${annualPerf481.misses-d.hashMisses}件`);lines.push(`年度ハッシュ再利用文字数 ${(annualPerf481.hitChars-d.hashHitChars).toLocaleString()} / 新規計算文字数 ${(annualPerf481.missChars-d.hashMissChars).toLocaleString()} / キャッシュ保持 ${(annualPerf481.chars).toLocaleString()}文字`);lines.push(`色分け索引作成 ${colorPerf4211.built-d.colorBuilt}回 / 再利用 ${colorPerf4211.reused-d.colorReused}回`);lines.push(`個別画面描画省略 ${viewPerf4213.skipped-d.viewSkipped4213}回 / 閲覧時更新 ${viewPerf4213.opened-d.viewOpened4213}回`);if(capacity){try{const t=performance.now();for(const h of s.history||[])lines.push(`${h.year}年 年度記録 ${(new Blob([JSON.stringify(h)]).size/1024).toFixed(1)} KiB`);lines.push(`容量集計 ${(performance.now()-t).toFixed(1)}ms（進行計測外）`);}catch(e){lines.push('容量集計失敗：'+e.message);}}lines.push('各処理は入れ子のため合算不可。温度・実メモリ・CPU使用率は未計測。セーブ内容の変更なし。');out.value=lines.join('\n');$('perfMsg4206').textContent='集計完了';}
 async function copyPerf4206(){const out=$('perfReport4206');try{await navigator.clipboard.writeText(out.value);$('perfMsg4206').textContent='コピーしました。';}catch(e){out.focus();out.select();$('perfMsg4206').textContent='選択した内容をコピーしてください。';}}
 
 // 4.20.7.1: restore test backups into a new, isolated recovery namespace.
@@ -4860,7 +4872,7 @@ function saveReport42151(){
   ...(a.rows==null?[]:['年度記録 '+a.rows+'件 / 新規書込 '+(a.writes??'未確定')+'件 / 現在部分 '+a.currentChars.toLocaleString()+'文字']),
   ...a.attempts.map(x=>x.stage+'：'+x.error.name+' / '+x.error.message)
  ];};
- return ['Ver.5.0.83 保存状態・エラー診断',
+ return ['Ver.5.0.84 保存状態・エラー診断',
   s? s.year+'年 '+s.day+'試合日 / '+s.teams.length+'球団 / 保存済み年度 '+(s.history||[]).length:'データ未読込',
   '保存状態：'+(saveFailed291?'失敗・停止':saveBusy291||saveJob291?'保存中':'待機')+' / IndexedDB '+(db271?'利用可':'利用不可'),
   'メイン保存結果：'+primaryStatus3014,'年度別保存結果：'+deltaStatus3015,
@@ -7056,7 +7068,7 @@ const initBefore42312=init;init=function(){
  const h=$('japanHistoryPanel342');if(h){h.hidden=false;const el=h.querySelector('summary');if(el)el.textContent='歴代世界一・ワールドシリーズMVP';}
 };
 function majorLiveAudit42312(w){
- const time=performance.now(),lines=['Ver.5.0.83 メジャー版実進行診断',w.year+'年 / '+w.day+'試合日 / '+w.teams.length+'球団'],check=(v,k)=>{lines.push(k+'：'+(v?'正常':'要確認'));if(!v)throw Error(k);};
+ const time=performance.now(),lines=['Ver.5.0.84 メジャー版実進行診断',w.year+'年 / '+w.day+'試合日 / '+w.teams.length+'球団'],check=(v,k)=>{lines.push(k+'：'+(v?'正常':'要確認'));if(!v)throw Error(k);};
  try{
   if(!majorWorld42312(w)){lines.push('旧セーブは保護されています。メジャー版独立検証枠で実行してください。');return lines.join('\n');}
   check(majorMode42312&&saveKey41126()===(majorRecovery42322?standardSlot534('major').key:majorRecovery42321?'baseball-major42321-recovery':'baseball-major42312')&&expandedDB41128()===majorDbName42321()&&(!db271||db271.name===activeDB534()),'独立保存枠');
@@ -7324,7 +7336,7 @@ function majorBalanceData42316(w){
  return {years,current,agesGrowth,typeGrowth,draftDup,draftMissing};
 }
 function majorBalanceReport42316(w){
- const d=majorBalanceData42316(w),fmt=balFmt42316,money=balMoney42316,c=d.current,lines=['Ver.5.0.83 メジャー版 長期バランス実測診断',w.year+'年 '+w.day+'試合日 / 30球団 / 保存済み '+d.years.length+'年度','【現在の保有戦力】', '保有 '+c.count+'人（球団 '+c.min+'〜'+c.max+'人） / 一軍 '+c.first+'人 / 平均年齢 '+fmt(c.avgAge,1)+'歳 / 24歳以下 '+c.young+'人 / 35歳以上 '+c.old+'人 / 40歳以上 '+c.age40+'人','平均能力（球速除外）野手 '+fmt(c.abilityBat)+' / 投手 '+fmt(c.abilityPit)+' / 有効 '+c.abilityN+'/'+c.count+'人 / 現在故障 '+c.injured+'人','平均総年俸 '+money(c.pay)+'億円（'+c.payN+'球団） / 平均資金 '+money(c.finance.cash)+'億円 / 資金最少 '+money(c.finance.min)+'億円 / 最大 '+money(c.finance.max)+'億円','成長タイプ '+Object.entries(c.types).map(([k,v])=>k+' '+v+'人').join(' / '),'【保存済み年度：公式戦実績・年齢】'];
+ const d=majorBalanceData42316(w),fmt=balFmt42316,money=balMoney42316,c=d.current,lines=['Ver.5.0.84 メジャー版 長期バランス実測診断',w.year+'年 '+w.day+'試合日 / 30球団 / 保存済み '+d.years.length+'年度','【現在の保有戦力】', '保有 '+c.count+'人（球団 '+c.min+'〜'+c.max+'人） / 一軍 '+c.first+'人 / 平均年齢 '+fmt(c.avgAge,1)+'歳 / 24歳以下 '+c.young+'人 / 35歳以上 '+c.old+'人 / 40歳以上 '+c.age40+'人','平均能力（球速除外）野手 '+fmt(c.abilityBat)+' / 投手 '+fmt(c.abilityPit)+' / 有効 '+c.abilityN+'/'+c.count+'人 / 現在故障 '+c.injured+'人','平均総年俸 '+money(c.pay)+'億円（'+c.payN+'球団） / 平均資金 '+money(c.finance.cash)+'億円 / 資金最少 '+money(c.finance.min)+'億円 / 最大 '+money(c.finance.max)+'億円','成長タイプ '+Object.entries(c.types).map(([k,v])=>k+' '+v+'人').join(' / '),'【保存済み年度：公式戦実績・年齢】'];
  for(const y of d.years){const a=y.stats;lines.push(y.year+'年：'+y.days+'試合日 / 打率 '+fmt(a.avg,3)+' / 出塁率 '+fmt(a.obp,3)+' / OPS '+fmt(a.ops,3)+' / 防御率 '+fmt(a.era)+' / WHIP '+fmt(a.whip)+' / 得点 '+fmt(a.runs)+' / HR '+fmt(a.hr)+' / SB '+fmt(a.sb)+' / 失策 '+fmt(a.err),
  '  3割 '+a.avg300+'/'+a.qualifiedBat+'人 / 30HR '+a.hr30+'人 / 30SB '+a.sb30+'人 / 防御率2未満 '+a.era2+'/'+a.qualifiedPit+'人 / 勝率 '+fmt(a.rateMin,3)+'〜'+fmt(a.rateMax,3)+' / 平均年齢 '+fmt(a.avgAge,1)+'歳 / 35歳以上 '+a.old+'人 / 選手記録 '+a.roster+'人 / 世界一 '+(y.champion||'—'));}
  lines.push('【年度末能力・世代交代】');
@@ -7451,7 +7463,7 @@ function persistentSaveErrorLines42319(){
 }
 function longMemoryAudit42319(w){
  if(!majorWorld42312(w))throw Error('メジャー版独立保存枠で実行してください。');
- const started=performance.now(),lines=['Ver.5.0.83 メジャー版 長期総合検証',w.year+'年 '+w.day+'試合日 / 30球団 / 保存済み '+w.history.length+'年度','【保存と進行】'];
+ const started=performance.now(),lines=['Ver.5.0.84 メジャー版 長期総合検証',w.year+'年 '+w.day+'試合日 / 30球団 / 保存済み '+w.history.length+'年度','【保存と進行】'];
  let errors=0;const check=(label,ok)=>{lines.push(label+'：'+(ok?'正常':'要確認'));if(!ok)errors++;};
  check('現役・過年度・PS保存形式',validMajorLive42312(w));
  check('年度連続・重複なし',w.history.length===w.year-2027&&w.history.every((h,i)=>h.year===2027+i));
@@ -7634,7 +7646,7 @@ async function restoreMajorRecovery42321(file,db,progress=()=>{}){
 function recoveryLanding42321(){
  const main=document.querySelector('main');main.hidden=true;
  const panel=document.createElement('section'),heading=document.createElement('h2'),desc=document.createElement('p'),input=document.createElement('input'),out=document.createElement('p');
- panel.className='card';heading.textContent='Ver.5.0.83 メジャー版・保存復元専用枠'+(majorRecovery42322?' v2':' v1（旧方式）');
+ panel.className='card';heading.textContent='Ver.5.0.84 メジャー版・保存復元専用枠'+(majorRecovery42322?' v2':' v1（旧方式）');
  desc.textContent=blocked271?'復元専用枠の読込を確認できません。既存データを上書きしません。':'保存済みのバックアップ（JSON）を選んでください。旧メジャー版・日本版・24球団の保存は変更しません。';
  input.type='file';input.accept='.json,application/json';input.disabled=blocked271||!db271||!majorRecovery42322;
  out.setAttribute('role','status');out.textContent='バックアップの復元前は試合進行できません。';
@@ -7655,7 +7667,7 @@ function recoveryLanding42321(){
  const newer=document.createElement('a');newer.href=majorRecoveryURL42321();newer.textContent='新しい復元専用枠 v2 を開く';
  panel.append(heading,desc,input,out,diagnostic,back);if(!majorRecovery42322)panel.append(newer);
  if(majorRecovery42322){
-  heading.textContent='Ver.5.0.83 '+qualifiedSlot534();
+  heading.textContent='Ver.5.0.84 '+qualifiedSlot534();
   desc.textContent=blocked271?'保存枠を読み込めません。既存データを保護するため新規開始・復元を停止しています。':'この保存枠は未作成です。30球団で新規開始するか、既存のバックアップを復元してください。旧メジャー版・日本版には影響しません。';
   const group=document.createElement('div'),label=document.createElement('label'),club=document.createElement('select'),start=document.createElement('button'),help=document.createElement('p');
   group.className='releaseStart42329';label.textContent='担当球団';club.setAttribute('aria-label','担当球団');
@@ -7701,7 +7713,7 @@ function compareAccept42323(w,n){
  return n===12?withJapanNames42324(()=>legacyValid41126(w)):validExpansion4111(w);
 }
 function compareModes42323(world){
- const start=performance.now(),lines=['Ver.5.0.83 日本版・メジャー版 最終比較診断',world.year+'年 / '+world.day+'試合日 / 現役'+world.teams.length+'球団'];
+ const start=performance.now(),lines=['Ver.5.0.84 日本版・メジャー版 最終比較診断',world.year+'年 / '+world.day+'試合日 / 現役'+world.teams.length+'球団'];
  let checks=0,stage='初期化';
  const check=(v,label)=>{if(!v)throw Error(label);checks++;};
  const refs=[world.teams,world.history,world.schedule,world.cs330,world.year,world.day,world.club],original=s,originalNames=names.slice();
@@ -7796,7 +7808,7 @@ function resetPay42327(){paySort401='salary';payFilter401='all';payroll401();}
 function resetScout42327(){scoutKind549='all';scoutFilter430='all';scoutStatus4123='all';scoutSort434='original';scoutWatch434=false;filters433={kind:'all',region:'all',source:'all'};scoutView430();}
 // 4.23.29: read-only release checklist; no simulation, repairs, saves or DB writes.
 function releaseAudit42328(w){
- const start=performance.now(),lines=['Ver.5.0.83 総合点検'],counts={ok:0,warn:0,skip:0};
+ const start=performance.now(),lines=['Ver.5.0.84 総合点検'],counts={ok:0,warn:0,skip:0};
  const check=(label,ok,detail='')=>{
   const k=ok===null?'skip':ok?'ok':'warn';counts[k]++;
   lines.push(label+'：'+({ok:'正常',warn:'要確認',skip:'未記録・対象外'})[k]+(detail?' / '+detail:''));
@@ -7993,7 +8005,7 @@ async function createJapanSlot501(n,club,db){
 function japanSlotLanding501(){
  document.querySelector('main').hidden=true;
  const n=expandedSize41128,panel=document.createElement('section'),heading=document.createElement('h2'),desc=document.createElement('p'),group=document.createElement('div'),label=document.createElement('label'),club=document.createElement('select'),start=document.createElement('button'),out=document.createElement('p'),back=document.createElement('button');
- panel.className='card leagueSlot501';heading.textContent='Ver.5.0.83 '+qualifiedSlot534();
+ panel.className='card leagueSlot501';heading.textContent='Ver.5.0.84 '+qualifiedSlot534();
  desc.textContent=blocked271||!db271?'保存枠を読み込めません。既存データを保護するため新規開始を停止しています。':'保存済みデータが見つかりません。空の保存枠のみ新規開始できます。';
  group.className='releaseStart42329';label.textContent='担当球団';club.setAttribute('aria-label','担当球団');
  const candidates=[...leagueConfig.teamNames,...expansionCandidates492.slice(0,n-12).map(t=>t[0])].map((name,id)=>({name,id}));
@@ -10212,7 +10224,7 @@ drawWatch=function(...args){
  controls.insertAdjacentHTML('beforebegin',live?pitchPanel565(live):replayPitchPanel579(replay));
  if(replay&&replay.i>=replay.g.logs.length)return r;
  if(replay)controls.classList.add('watchLive573');
- controls.insertAdjacentHTML('afterbegin','<button class="primary watchStep573" type="button" onclick="onePitch565()">一球進める</button><button class="watchStep573 watchAutoPitch576" type="button" aria-pressed="false" onclick="autoPitch576()">一球自動</button>');
+ controls.insertAdjacentHTML('afterbegin','<button class="primary watchStep573" type="button" onclick="onePitch565()" title="投球記録のない場面は次のプレーへ進みます">一球進める</button><button class="watchStep573 watchAutoPitch576" type="button" aria-pressed="false" onclick="autoPitch576()">一球自動</button>');
  const next=Array.from(controls.querySelectorAll('button')).find(b=>b.textContent==='次のプレー');
  if(next)next.textContent=replay?'次のプレー':'1打席進める';
  return r;
@@ -11342,6 +11354,88 @@ result266=function(...args){
  const games=s.results266||[],g=games[resultIndex266]||games.at(-1)||s.last?.find(x=>x.h===s.club||x.a===s.club);
  placeFarewell583($('result266'),farewellFinal583(g),true);
  return r;
+};
+
+// 5.0.84 — coordinated watch controls, safe timer transitions and silent batch navigation.
+// All of this is transient UI state. Match outcomes, historical storage and save keys are unchanged.
+let watchAuto584=null,watchEpoch584=0,watchBatchPending584=false;
+function watchMode584(){
+ const session=live||replay;if(!session||replayDone580(replay))return 'pause';
+ if(autoPitchSession576===session)return 'pitch';
+ if(focusActive4165&&live&&focus4165?.game===live)return 'focus';
+ if(watchAuto584?.session===session&&timer!==null)return watchAuto584.mode;
+ return 'pause';
+}
+function syncWatchMode584(){
+ const controls=$('results')?.querySelector?.('.watchControls4156');if(!controls)return;
+ const mode=watchMode584();
+ for(const [key,rest,on] of [['normal','通常自動','通常自動中'],['fast','高速自動','高速自動中'],['pause','一時停止','停止中']]){
+  const b=controls.querySelector?.('[data-watch-mode584="'+key+'"]');if(!b)continue;
+  const active=mode===key;b.setAttribute('aria-pressed',String(active));b.textContent=active?on:rest;
+ }
+}
+const stopBefore584=stopWatch;
+stopWatch=function(...args){
+ watchAuto584=null;watchEpoch584++;
+ const r=stopBefore584.apply(this,args);syncWatchMode584();return r;
+};
+autoWatch=function(ms){
+ if(ms!==900&&ms!==150)return false;
+ const session=live||replay,mode=ms===900?'normal':'fast';
+ if(!session||document.hidden||auto156!==null||replayDone580(replay))return false;
+ if(watchAuto584?.session===session&&watchAuto584.mode===mode&&timer!==null){stopWatch();return false;}
+ stopWatch();
+ if(live&&watchNear4144().length){pauseWatch4144();drawWatch();return false;}
+ const epoch=watchEpoch584;watchAuto584={session,mode};speed257=ms;voiceMode461=mode;
+ if(mode==='normal')unlock462();
+ timer=setInterval(()=>{
+  if(epoch!==watchEpoch584)return;
+  if(session!==(live||replay)||document.hidden||auto156!==null||replayDone580(replay)){stopWatch();return;}
+  if(live&&watchNear4144().length){pauseWatch4144();drawWatch();return;}
+  if(mode==='normal'&&audioUtterance460)return;
+  try{stepWatch();}catch(error){stopWatch();throw error;}
+ },ms);
+ syncWatchMode584();return true;
+};
+const autoPitchBefore584=autoPitch576;
+autoPitch576=function(...args){const r=autoPitchBefore584.apply(this,args);syncWatchMode584();return r;};
+const focusBefore584=focusStart4165;
+focusStart4165=function(...args){const r=focusBefore584.apply(this,args);syncWatchMode584();return r;};
+// The original batch loop still calls the actual game generator and checks every PA.
+// Intermediate ordinary frames are not painted; milestone/achievement and substitution
+// frames continue through the original rendering chain before the final visible frame.
+function deferWatchPaint584(){
+ if(!watchBatch4144||!live||watchNear4144().length||achievementLive4145?.latest?.length)return false;
+ const logs=live.frame?.logs;if(!Array.isArray(logs))return false;
+ const from=logs===subLogs4153?Math.min(subCount4153,logs.length):0;
+ return !logs.slice(from).some(x=>/交代|代打|代走/.test(x?.event||''));
+}
+const drawBefore584=drawWatch;
+drawWatch=function(...args){
+ if(deferWatchPaint584()){watchBatchPending584=true;return;}
+ watchBatchPending584=false;
+ const r=drawBefore584.apply(this,args);syncWatchMode584();return r;
+};
+// A replay's half-inning jump needs only its next revealed index, not a new simulation.
+// Keep the final scoreboard/return action available in both regular/PS replays.
+function replayHalfTarget584(session){
+ const logs=session?.g?.logs,i=session?.i;
+ if(!Array.isArray(logs)||!Number.isInteger(i)||i<0||i>=logs.length)return null;
+ const x=logs[i];if(!x)return null;let end=i+1;
+ while(end<logs.length&&logs[end]?.inn===x.inn&&logs[end]?.side===x.side)end++;
+ return end;
+}
+const inningBefore584=inningWatch;
+inningWatch=function(...args){
+ if(live||!replay)return inningBefore584.apply(this,args);
+ const session=replay,to=replayHalfTarget584(session);stopWatch();
+ if(to===null)return false;
+ session.pitch579=null;session.i=to;drawWatch();return true;
+};
+const skipBefore584=skipWatch;
+skipWatch=function(...args){
+ if(!live&&replay&&!replay.post4216){resultIndex266=-1;postState4216().kind='regular';}
+ return skipBefore584.apply(this,args);
 };
 
 if(isLeagueEntry501()){

@@ -173,3 +173,8 @@ main{padding:10px;min-width:0}section{min-width:0;overflow-wrap:anywhere}button,
 #results .watchCompact573.watchLive573>.watchStep573{grid-column:span 2}
 #results .watchCompact573>.watchAutoPitch576{background:#e3f0f5;color:#1d5163;border-color:#a8c8d5;font-weight:700}
 #results .watchCompact573>.watchAutoPitch576[aria-pressed="true"]{background:#225e73;color:white;border-color:#225e73}
+
+/* 5.0.84: distinguish automatic playback from pause without an extra row. */
+#results .watchCompact573>.watchSpeed573[data-watch-mode584="normal"][aria-pressed="true"],
+#results .watchCompact573>.watchSpeed573[data-watch-mode584="fast"][aria-pressed="true"]{background:#225e73;color:#fff;border-color:#225e73;font-weight:750}
+#results .watchCompact573>.watchSpeed573[data-watch-mode584="pause"][aria-pressed="true"]{background:#e7ebef;color:#263b4f;border-color:#9eafbd;font-weight:750}
