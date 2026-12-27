@@ -645,3 +645,17 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 @media(prefers-reduced-motion:reduce){#results .watchPlay574.sceneAnimate574{animation:none}}
 
 #results .watchScene574 .sceneSteal574.failed574{color:#52647c}
+
+/* 5.0.75: compact pitching change, in-flow and independent of watch timing. */
+#results .watchChange575{min-width:0;padding:5px 7px;border:1px solid #a8c8d5;border-left:4px solid #287c8a;border-radius:6px;background:#e8f5f7;color:#244b59;line-height:1.3;overflow-wrap:anywhere}
+#results .changeHead575{display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap}
+#results .changeHead575 strong{font-size:.83rem}
+#results .changeHead575 span{font-size:.69rem;color:#426575;white-space:nowrap}
+#results .changeNames575{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:5px;font-size:.85rem;margin-top:2px}
+#results .changeNames575 span{color:#426575;text-align:right}
+#results .changeNames575 b{color:#287c8a}
+#results .changeNames575 strong{color:#174b5e}
+#results .watchChange575 small{display:block;font-size:.68rem;color:#426575;margin-top:2px;text-align:center}
+#results .watchChange575.changeNew575{animation:change575 .32s ease-out both}
+@keyframes change575{from{opacity:.62;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#results .watchChange575.changeNew575{animation:none}}
