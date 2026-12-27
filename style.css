@@ -672,3 +672,12 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 #results .watchScene574.sceneAnimate574 .stealRoute576{animation:stealRoute576 .38s ease-out both}
 @keyframes stealRoute576{from{opacity:.4;transform:translateX(-3px)}to{opacity:1;transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){#results .watchScene574.sceneAnimate574 .stealRoute576{animation:none}}
+
+/* 5.0.77: compact last-ball summary and schematic fielding/throw routes. */
+#results .watchBall577{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px;padding:4px 6px;border:1px solid #c5d4e2;border-radius:6px;background:#f6f9fc;color:#263f57;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+#results .watchBall577 small{font-size:.69rem;color:#506578}
+#results .watchBall577 strong{font-size:.82rem}
+#results .watchBall577 .ballDefense577{font-size:.73rem;flex-basis:100%;color:#365872}
+#results .watchScene574 .ballDefense577{font-size:.71rem;flex-basis:100%;color:#365872;text-align:center}
+#results .fieldCaption577{padding:5px 2px;font-size:.85rem;font-weight:700;overflow-wrap:anywhere}
+#results .fieldCaption577 small{display:block;color:#506578;font-size:.71rem;font-weight:500;margin-top:2px}
