@@ -659,3 +659,16 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 #results .watchChange575.changeNew575{animation:change575 .32s ease-out both}
 @keyframes change575{from{opacity:.62;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#results .watchChange575.changeNew575{animation:none}}
+
+/* 5.0.76: occupied bases show actual runner names, including on small screens. */
+#results .baseCell567.hasName576{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;gap:1px 4px;text-align:center}
+#results .baseCell567 .runnerName576{grid-column:1/-1;font-size:.73rem;color:#382b0f;line-height:1.25;font-weight:700;overflow-wrap:anywhere;min-width:0}
+#results .watchScene574 .stealRoute576{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;flex-basis:100%;font-size:.7rem;color:#255d3b}
+#results .stealRoute576>span{border:1px solid currentColor;border-radius:4px;padding:1px 4px}
+#results .stealRoute576>strong{background:#255d3b;color:white;padding:1px 5px;border-radius:4px;font-size:.7rem}
+#results .stealRoute576.caught576{color:#52647c}
+#results .stealRoute576.caught576>strong{background:#52647c}
+#results .stealRoute576 small{font-size:.67rem;font-weight:500}
+#results .watchScene574.sceneAnimate574 .stealRoute576{animation:stealRoute576 .38s ease-out both}
+@keyframes stealRoute576{from{opacity:.4;transform:translateX(-3px)}to{opacity:1;transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){#results .watchScene574.sceneAnimate574 .stealRoute576{animation:none}}

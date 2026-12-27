@@ -168,3 +168,8 @@ main{padding:10px;min-width:0}section{min-width:0;overflow-wrap:anywhere}button,
 #results .watchCompact573>button{min-height:44px;padding:5px 4px;line-height:1.25;font-size:.84rem;overflow-wrap:anywhere}
 #results .watchCompact573>.watchSpeed573{background:#f0f4f8;font-size:.79rem;font-weight:600}
 #results .watchBoard567 .watchSituation4156 .watchSeason573{display:block;color:#dce8f4;font-size:.75rem;line-height:1.35;font-weight:500;letter-spacing:0;margin:2px 0 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+
+/* 5.0.76: keep the three ways to step together; other watch controls unchanged. */
+#results .watchCompact573.watchLive573>.watchStep573{grid-column:span 2}
+#results .watchCompact573>.watchAutoPitch576{background:#e3f0f5;color:#1d5163;border-color:#a8c8d5;font-weight:700}
+#results .watchCompact573>.watchAutoPitch576[aria-pressed="true"]{background:#225e73;color:white;border-color:#225e73}
