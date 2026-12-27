@@ -681,3 +681,20 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 #results .watchScene574 .ballDefense577{font-size:.71rem;flex-basis:100%;color:#365872;text-align:center}
 #results .fieldCaption577{padding:5px 2px;font-size:.85rem;font-weight:700;overflow-wrap:anywhere}
 #results .fieldCaption577 small{display:block;color:#506578;font-size:.71rem;font-weight:500;margin-top:2px}
+
+/* 5.0.78: active inning / lead in the existing three-row scoreboard. */
+#results .watchInnings567 .currentInning578{background:#f3d38b;color:#382b0f;border-radius:3px;font-weight:800}
+#results .watchInnings567 .battingTeam578{color:#f3d38b;font-weight:800;box-shadow:inset 2px 0 #f3d38b}
+#results .watchInnings567 .activeHalf578{background:#ffffff20;color:#fff7dd}
+#results .watchInnings567 .inningRun578{font-weight:800}
+#results .watchInnings567 .lastRun578{color:#f3d38b;text-decoration:underline;text-underline-offset:2px}
+#results .watchInnings567 .leadingTotal578{color:#f3d38b;font-weight:900}
+#results .scoreHistory578{max-height:216px;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;margin:0 0 6px;border:1px solid #c8d4e2;border-radius:6px;background:white}
+#results .scoreHistoryRow578{padding:6px 7px;border-bottom:1px solid #e1e7ed;font-size:.78rem;color:#263f57;overflow-wrap:anywhere}
+#results .scoreHistoryRow578:last-child{border-bottom:0}
+#results .scoreHistoryHead578{display:flex;align-items:baseline;gap:3px 7px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+#results .scoreGain578{font-weight:700;color:#795313;white-space:nowrap}
+#results .scoreChange578{margin-left:auto;color:#315578;white-space:nowrap}
+#results .scoreHistoryPlay578{font-size:.73rem;margin-top:2px}
+#results .scoreHistoryPlay578 strong{color:#795313}
+#results .scoreHistoryNote578{font-size:.75rem;color:#506578;margin:0;padding:8px}
