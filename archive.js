@@ -281,6 +281,13 @@ async function readAnnualBatch482(db,keys){
 }
 // Session-only verification cache. No persistent format changes.
 const verifiedAnnual4207=new WeakMap();
+// A backup restore must not rotate a damaged primary into the backup slot.
+// Keep just the primary revision observed at recovery, scoped to this connection.
+const recoveryRevision595=new WeakMap();
+function rememberRecovery595(db,primary,fromBackup){
+ if(fromBackup)recoveryRevision595.set(db,{stamp:primary?.stamp,hash:primary?.hash});
+ else recoveryRevision595.delete(db);
+}
 const annualPerf4207={skipped:0,checked:0};
 async function stageAnnualRows42322(db,rows,fields,stage){
  // Content-addressed rows are never made authoritative by these transactions.
@@ -326,7 +333,8 @@ async function saveAnnual3016(raw,db,validate=valid,trace=null){
  const {fields,blobs}=await wait(annualPack3016(prepared?raw.rows:p.archives,prepared),"年度記録のハッシュ計算"),writes=[];
  if(trace){trace.rows=blobs.size;trace.currentChars=c.length;trace.prepared4227=prepared;trace.archiveChars4227=prepared?raw.archiveChars:0;}
  stage("最新保存の読込");
- const keepPrevious=!recoveredPrimary3014;
+ const recovery=recoveryRevision595.get(db);
+ const keepPrevious=!recovery&&!recoveredPrimary3014;
  const prior=keepPrevious?await wait(getArchiveRecord3015(db,'standalone3013'),"最新保存の読込"):null;
  if(trace?.requireEmpty42321&&prior!=null)throw Error('復元専用枠に既存保存があります');
  const cached=verifiedAnnual4207.get(db);
@@ -356,7 +364,8 @@ async function saveAnnual3016(raw,db,validate=valid,trace=null){
   if(safe)watchdog=setTimeout(()=>{cause=timeoutError42320(trace?.stage||'IndexedDB書込');stage('書込タイムアウト・中止確認待ち');try{tx.abort();}catch(_){}},SAVE_TIMEOUT42320);
   const put=(value,key,label)=>{const req=st.put(value,key);req.onerror=()=>{if(!cause){cause=req.error;if(trace)stageSave42320(trace,label);}};};
   r.onsuccess=()=>{try{
-   if(keepPrevious&&(r.result?.stamp!==prior?.stamp||r.result?.hash!==prior?.hash)){cause=Error('別画面から保存が更新されました');cause.name='SaveConflictError';tx.abort();return;}
+   const expected=recovery||prior;
+   if((keepPrevious||recovery)&&(r.result?.stamp!==expected?.stamp||r.result?.hash!==expected?.hash)){cause=Error('別画面から保存が更新されました');cause.name='SaveConflictError';tx.abort();return;}
    if(previous!=null){stage("予備保存の書込");put(previous,'standalone3014-previous',"予備保存の書込");}
    stage("年度記録の書込");if(!textMode)for(const [k,v] of writes)put(v,k,"年度記録の書込");
    stage("最新保存の書込");put(record,'standalone3013',"最新保存の書込");stage("書込完了待ち");
@@ -365,6 +374,7 @@ async function saveAnnual3016(raw,db,validate=valid,trace=null){
   tx.onerror=e=>{if(!cause)cause=e.target?.error||tx.error;};
   tx.oncomplete=()=>finish(resolve);tx.onabort=()=>finish(()=>reject(cause||tx.error||Error('Annual save failed')));
  });stage("完了");
+ recoveryRevision595.delete(db);
  verifiedAnnual4207.set(db,{stamp:record.stamp,hash:record.hash,keys:new Set(blobs.keys())});
  recoveredPrimary3014=false;deltaStatus3015=`年度別保存成功（新規・変更 ${writes.length}件／再利用 ${blobs.size-writes.length}件）`;
  return {stamp:record.stamp,hash:record.hash};
@@ -387,6 +397,7 @@ async function readAnnual3016(db,validate){
  candidates.sort((a,b)=>b.world.savedAt271-a.world.savedAt271);
  recoveredPrimary3014=candidates[0]?.i===1;
  if(!candidates.length&&records.some(r=>r!=null))throw Error('No valid annual snapshot');
+ rememberRecovery595(db,records[0],recoveredPrimary3014);
  return candidates[0]?.world||null;
 }
 
@@ -445,6 +456,7 @@ async function readAnnualFast3018(db,validate){
  const order=records.map((record,i)=>({record,i})).filter(x=>x.record!=null).sort((a,b)=>(Number(b.record.stamp)||0)-(Number(a.record.stamp)||0));
  let attempts=0;const reasons=[];
  for(const {record,i} of order){attempts++;try{const world=await unpackAnnual3016(record,db,validate);recoveredPrimary3014=i===1;
+  rememberRecovery595(db,records[0],recoveredPrimary3014);
   // Only a fully verified primary can prime the existing connection-local cache.
   // The next save also checks the primary stamp and hash before reusing any row.
   if(i===0&&record.format===3){
