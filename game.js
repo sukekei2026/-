@@ -1,4 +1,8 @@
-const releaseVersion563='5122';
+const releaseVersion563='5123';
+// Public build. Discard the entire developer route before choosing any save slot.
+if(new URLSearchParams(location.search).get('dev')==='1'){
+ history.replaceState(null,'',location.pathname);
+}
 function farewellSub4132(f,l,used,slot,bases,positions){if(slot<0||used.has(f.p))return false;const old=l[slot];l[slot]=f.p;used.add(f.p);f.p.g++;if(positions[slot]==='DH')f.p.dh244=(f.p.dh244||0)+1;if(bases)for(let i=0;i<bases.length;i++)if(bases[i]===old)bases[i]=f.p;f.done=true;return true;}
 const $=id=>document.getElementById(id);let s;const rand=n=>Math.floor(Math.random()*n),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),normal=()=>Array.from({length:6},()=>Math.random()).reduce((a,b)=>a+b,0)-3;const ability=(bias)=>clamp(Math.round(50+normal()*19+bias),1,100);const surn=['高瀬','藤原','神谷','佐伯','小林','松田','山本','黒川','大野','森川','石田','水野','岡崎','三浦','岸本','杉浦','相沢','川瀬','村井','早川','坂口','長谷川','北村','安藤'];const given=['蓮','悠斗','大輝','颯太','直樹','拓海','健太','翔','一樹','陽介','亮','陸','和也','誠','隼人','航','修平','蒼','隆志','駿'];
 function create(){let used=new Set();let teams=names.map((name,t)=>{let bias=normal()*5;let players=Array.from({length:30},(_,i)=>{let n;do{n=surn[rand(surn.length)]+' '+given[rand(given.length)]}while(used.has(n));used.add(n);let p=i>=18;let a=Array.from({length:p?7:8},()=>ability(bias));return {id:t*30+i,name:n,age:18+rand(21),pos:p?'投':['捕','一','二','三','遊','左','中','右','外'][i%9],a,est:a.map(x=>clamp(x+rand(15)-7,1,100)),pa:0,ab:0,h:0,hr:0,bb:0,k:0,rbi:0,tb:0,outs:0,er:0,pk:0,pbb:0,ph:0,g:0,w:0,l:0};});return {name,players,w:0,l:0,d:0,rf:0,ra:0};});return {version:1,day:0,club:0,teams,schedule:schedule(),last:[]};}
@@ -3996,6 +4000,7 @@ async function auditBoot41125(){
 
 // 4.11.26: actual page startup in a separate opt-in save namespace.
 const testParams4133=new URLSearchParams(location.search);
+testParams4133.delete('dev');
 const majorMode42312=testParams4133.get('major')==='1'&&!['three','district','expanded','test','recovery'].some(k=>testParams4133.has(k));
 const publicMajor42329=majorMode42312&&testParams4133.get('dev')!=='1';
 // Explicit recovery URL, stable independent database. No automatic migration.
@@ -4115,7 +4120,7 @@ function balanceAudit41133(){const out=$('balanceAudit41133');try{if(!expandedBo
 const init41134=init;
 init=function(){init41134();if(!s||document.querySelector('main').hidden)return;$('size41128').value=String(expandedSize41128||12);selectSize41128();$('sizeClub41128').value=String(s.club);};
 // 4.11.35: presentation-only developer mode; same save routing.
-const devMode41135=new URL(location.href).searchParams.get('dev')==='1';
+const devMode41135=false;
 document.documentElement.classList.toggle('public41135',!devMode41135);
 const init41135=init;
 init=function(){init41135();const host=$('settings276');if(!host)return;for(const d of host.querySelectorAll('details')){if(d.querySelector('summary')?.textContent==='処理速度診断')d.classList.add('dev41135');}const label=$('mode41135');if(label)label.textContent=devMode41135?'開発モード（診断機能表示）':'通常プレイ';};
@@ -4947,7 +4952,7 @@ const guidePages4190=[
   '試合・オートを停止し、自動保存の完了を確認します。',
   '「球団・セーブ設定」の「バックアップを保存（JSON）」から書き出し、端末のファイルアプリで確認します。',
   '復元は現在の保存枠を上書きします。先に現在のバックアップを別途保管してください。',
-  '通常プレイ用と開発用の標準保存枠は別々です。同じ球団数のJSONバックアップを復元することで、必要なデータを移せます。']]
+  'リーグごとに保存枠が分かれています。同じ球団数のJSONバックアップを復元することで、必要なデータを移せます。']]
 ];
 let guideIndex4190=0;
 function guideDraw4190(){
@@ -8401,7 +8406,7 @@ init=function(...args){
  const result=init501.apply(this,args);
  if(!document.querySelector('main')?.hidden&&s){
   for(const n of [16,20]){const b=$('publicJapan'+n+'501');if(b){b.disabled=!majorMode42312&&!testSize4133&&expandedSize41128===n;b.textContent='日本版'+n+'球団'+(b.disabled?'（現在）':'（開始・再開）');}}
-  const note=$('majorSlotNote42323');if(note)note.textContent='開発用・通常プレイ用は別々の保存枠です。従来の標準セーブは通常プレイ用に残ります。';
+  const note=$('majorSlotNote42323');if(note)note.textContent='リーグごとに保存枠が分かれています。従来の標準セーブも引き続き利用できます。';
  }else if(document.querySelector('main')?.hidden&&!majorRecovery42322){
   const section=document.querySelector('body > section:last-child');
   if(section){const back=document.createElement('button');back.type='button';back.textContent='リーグ選択へ戻る';back.onclick=()=>location.href=publicLeagueURL42329('entry');section.append(back);}
