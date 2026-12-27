@@ -195,13 +195,19 @@ async function restoreStorage307(input){
  try{
   status('ファイルの読み込み・保存形式を確認中…');
   const x=await parseBackup41123(file,restoreValid507);
+  await checkRestoreRevision5100(db271);
   if(!unchanged()||restoreBlock507())throw Error('現在の状態が変わりました。進行・保存終了後に選び直してください。');
   if(!confirm(restoreConfirm507(old,x))){status('復元を中止しました。現在のデータは変更していません。');return;}
+  await checkRestoreRevision5100(db271);
   if(!unchanged()||restoreBlock507())throw Error('現在の状態が変わりました。進行・保存終了後に選び直してください。');
   // Only the confirmed, same-format snapshot reaches the existing save path.
   blocked271=false;s=x;committed=true;s.clubLocked??=true;draftCache2955=null;$('viewClub').value=s.club;save();render();
   status('復元データを反映しました。自動保存済みの表示を確認してください。保存失敗時はバックアップを保持してください。');
  }catch(e){
+  if(!committed&&e?.name==='SaveConflictError'){
+   const warning='別画面で保存が更新されたため、復元を中止しました。この画面の進行は変更していません。必要ならバックアップしてから再読み込みしてください。';
+   status(warning);fail291(warning);showConflict599();return;
+  }
   const msg=committed?'復元データの反映後に処理が停止しました。保存状態を確認してください。':'復元できません：'+(e.message||e)+'。現在のデータは変更していません。';
   status(msg);alert(msg);
  }finally{if(main)main.inert=prior;input.disabled=disabled;restoreBusy507=false;}

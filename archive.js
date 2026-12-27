@@ -307,6 +307,13 @@ function rememberPrimary598(db,record){
 function changedPrimary598(expected,record){
  return expected.stamp!==record?.stamp||expected.hash!==record?.hash;
 }
+// Compare the boot/commit revision without updating it or decoding the world.
+async function checkRestoreRevision5100(db){
+ const expected=primaryRevision598.get(db);
+ if(!expected)return;
+ const current=await getArchiveRecord3015(db,'standalone3013');
+ if(changedPrimary598(expected,current))throw saveConflict598();
+}
 function saveConflict598(){
  const error=Error('別画面から保存が更新されました');
  error.name='SaveConflictError';
