@@ -171,7 +171,20 @@ let restoreBusy507=false;
 let restoreStage5101=null;
 // Use the normal synchronous save hooks (roster, career, slot checks) to
 // prepare the candidate. Never expose it to the UI across an await.
-async function writeRestore5101(candidate){
+function writeLocalRestore5107(raw,previous){
+ const key=saveKey41126();
+ if(localStorage.getItem(key)!==previous)throw saveConflict598();
+ const a=beginSave42151(raw);
+ a.stage='localStorage書込';
+ try{localStorage.setItem(key,raw);}
+ catch(e){
+  a.attempts.push({stage:a.stage,error:error42151(e)});
+  finishSave42151(a,'失敗');
+  throw e;
+ }
+ finishSave42151(a,'成功');
+}
+async function writeRestore5101(candidate,previous){
  const old=s,stamp=stamp271,blocked=blocked271,cache=draftCache2955;
  const stage={world:candidate,raw:null};
  restoreStage5101=stage;
@@ -186,7 +199,8 @@ async function writeRestore5101(candidate){
   saveBusy291=true;
   try{
    status271('復元データを保存中…');
-   await write271(stage.raw);
+   if(db271)await write271(stage.raw);
+   else writeLocalRestore5107(stage.raw,previous);
   }catch(e){
    if(e?.name!=='SaveConflictError')status271('復元に失敗しました。元の画面を保持しています。');
    throw e;
@@ -241,6 +255,7 @@ async function restoreStorage307(input){
  restoreBusy507=true;input.disabled=true;if(main)main.inert=true;
  try{
   status('ファイルの読み込み・保存形式を確認中…');
+  const target=db271,previous=target?null:localStorage.getItem(saveKey41126());
   const x=await parseBackup41123(file,restoreValid507);
   await checkRestoreRevision5100(db271);
   if(!unchanged()||restoreBlock507())throw Error('現在の状態が変わりました。進行・保存終了後に選び直してください。');
@@ -248,20 +263,22 @@ async function restoreStorage307(input){
   await checkRestoreRevision5100(db271);
   if(!unchanged()||restoreBlock507())throw Error('現在の状態が変わりました。進行・保存終了後に選び直してください。');
   x.clubLocked??=true;
-  if(db271){
-   status('復元データを保存中です。完了までこの画面を開いたままにしてください。');
-   await writeRestore5101(x);
-   stamp271=x.savedAt271;saveFailed291=false;
-  }
+  if(target!==db271)throw Error('保存先が変わりました。ファイルを選び直してください');
+  status('復元データを保存中です。完了までこの画面を開いたままにしてください。');
+  await writeRestore5101(x,previous);
+  stamp271=x.savedAt271;saveFailed291=false;
   blocked271=false;s=x;committed=true;draftCache2955=null;$('viewClub').value=s.club;
-  if(!db271)save();
-  else status271('端末内に自動保存済み（大容量保存）');
+  status271(db271?'端末内に自動保存済み（大容量保存）':'端末内に自動保存済み');
   render();
   status(saveFailed291?'復元データの保存に失敗しました。バックアップを保持してください。':'復元データを保存しました。');
  }catch(e){
   if(!committed&&e?.name==='SaveConflictError'){
    const warning='別画面で保存が更新されたため、復元を中止しました。この画面の進行は変更していません。必要ならバックアップしてから再読み込みしてください。';
    status(warning);fail291(warning);showConflict599();return;
+  }
+  if(!committed&&e?.name==='QuotaExceededError'){
+   const warning='復元できません：保存容量が不足しています。現在のデータは変更していません。バックアップを残し、サイトデータを削除せずに空き容量を確認してください。';
+   status(warning);alert(warning);return;
   }
   const msg=committed?'復元データの反映後に処理が停止しました。保存状態を確認してください。':'復元できません：'+(e.message||e)+'。現在のデータは変更していません。';
   status(msg);alert(msg);
