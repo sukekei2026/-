@@ -97,10 +97,32 @@ async function decode298(value){
  throw Error('Unsupported save format');
 }
 
-function showConflict599(){
+function showConflict599(){showSaveWarning5106();}
+function failedWrite5106(error){
+ if(error?.name==='SaveConflictError'){
+  fail291('別画面で保存が更新されたため、上書きを停止しました。この画面の進行は未保存です。必要ならバックアップしてから再読み込みしてください。');
+  showConflict599();
+  return;
+ }
+ const quota=error?.name==='QuotaExceededError';
+ const title=quota?'保存容量が不足しています':'端末に保存できませんでした';
+ fail291(title+'。この画面を閉じずにバックアップしてください。');
+ showSaveWarning5106(title,quota);
+}
+function showSaveWarning5106(title,quota){
  const panel=$('conflict599');
  if(!panel||panel.open||typeof panel.showModal!=='function')return;
  const result=$('result599'),button=$('export599');
+ const fields=[$('conflictTitle599'),$('conflictInfo599'),$('saveHint5106')];
+ for(const el of fields){
+  if(el.dataset.original===undefined)el.dataset.original=el.textContent;
+  else el.textContent=el.dataset.original;
+ }
+ if(title){
+  fields[0].textContent=title;
+  fields[1].textContent='現在の進行は未保存です。再読み込みやページを閉じる前にバックアップを書き出し、ファイルアプリで保存を確認してください。';
+  fields[2].textContent=(quota?'サイトデータは削除せず、端末の空き容量を確認してください。':'')+'バックアップ後、「保存状態・エラー診断」の「保存のみ再試行」で試合を進めずに保存できます。';
+ }
  result.textContent='';
  button.onclick=()=>{
   if(live||auto156!==null){result.textContent='観戦・自動進行を停止してから書き出してください。';return;}
@@ -111,16 +133,14 @@ function showConflict599(){
 }
 
 // v307: active storage operations; game state and lifecycle wiring remain in game.js.
-async function drainStorage307(){if(saveBusy291)return;saveBusy291=true;try{while(saveJob291){let job=saveJob291;saveJob291=null;try{await write271(job.raw);saveFailed291=false;if(job.stamp===stamp271)status271('端末内に自動保存済み（大容量保存）');}catch(e){if(!job.local){saveJob291=null;fail291(e?.name==='SaveConflictError'
-  ?'別画面で保存が更新されたため、上書きを停止しました。この画面の進行は未保存です。必要ならバックアップしてから再読み込みしてください。'
-  :'保存失敗：自動進行を停止しました。バックアップしてください');if(e?.name==='SaveConflictError')showConflict599();break;}}}}finally{saveBusy291=false;}}
+async function drainStorage307(){if(saveBusy291)return;saveBusy291=true;try{while(saveJob291){let job=saveJob291;saveJob291=null;try{await write271(job.raw);saveFailed291=false;if(job.stamp===stamp271)status271('端末内に自動保存済み（大容量保存）');}catch(e){if(!job.local){saveJob291=null;failedWrite5106(e);break;}}}}finally{saveBusy291=false;}}
 function persistStorage307(){
  if(restoreStage5101&&s!==restoreStage5101.world)return;
  if(blocked271){fail291('保存停止：旧データの復元または新規開始を選択してください');return;}
  let raw;try{s.savedAt271=stamp271=Math.max(Date.now(),stamp271+1);raw=serialize2961(s);}catch(e){failSave42151('データ変換',e);fail291('保存失敗：データ変換エラー');return;}
  if(restoreStage5101){restoreStage5101.raw=raw;return;}
  if(db271){saveJob291={raw,stamp:stamp271,local:false};status271('端末内に保存中…');drain291();return;}
- const a=beginSave42151(raw);a.stage='localStorage書込';try{localStorage.setItem(saveKey41126(),raw);saveFailed291=false;finishSave42151(a,'成功');status271('端末内に自動保存済み');}catch(e){a.attempts.push({stage:a.stage,error:error42151(e)});finishSave42151(a,'失敗');fail291('保存不可：バックアップしてください');}
+ const a=beginSave42151(raw);a.stage='localStorage書込';try{localStorage.setItem(saveKey41126(),raw);saveFailed291=false;finishSave42151(a,'成功');status271('端末内に自動保存済み');}catch(e){a.attempts.push({stage:a.stage,error:error42151(e)});finishSave42151(a,'失敗');failedWrite5106(e);}
 }
 async function writeStorage307(raw){let value=await encode298(raw);return new Promise((resolve,reject)=>{let tx=db271.transaction('world','readwrite'),store=tx.objectStore('world'),r=store.get('current');r.onsuccess=()=>{if(r.result!=null)store.put(r.result,'previous');store.put(value,'current');};tx.oncomplete=()=>resolve();tx.onabort=tx.onerror=()=>reject(tx.error||Error('保存失敗'));});}
 async function readStorage307(){let found=false;for(let key of ['current','previous']){let value=await new Promise((resolve,reject)=>{let r=db271.transaction('world','readonly').objectStore('world').get(key);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});if(value==null)continue;found=true;try{let raw=await decode298(value);if(valid(JSON.parse(raw)))return raw;}catch(e){}}return found?'UNREADABLE_SAVE':null;}
