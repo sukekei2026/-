@@ -251,13 +251,22 @@ async function annualPack3016(archives,prepared=false){
  refreshAnnualHash4209(blobs);
  return {fields,blobs};
 }
-async function unpackAnnual3016(record,db,validate){
+// Only the boot path opts in. A freshly decoded row has no references to
+// current players. Keep its verified digest only for exact JSON round trips.
+function sealRestored596(row,raw,hash,year){
+ if(!Number.isSafeInteger(row?.year)||row.year>=year||Array.isArray(row))return;
+ if(JSON.stringify(row)!==raw)return;
+ freezeAnnual4229(row);
+ sealedAnnual4229.set(row,{year:row.year,length:raw.length,hash});
+ annualPerf4229.sealed++;
+}
+async function unpackAnnual3016(record,db,validate,sealPast=false){
  if(record?.format!==3)return unpackDelta3015(record,db,validate);
  if(!Number.isSafeInteger(record.stamp)||record.stamp<=0||!record.fields||typeof record.fields!=='object')throw Error('Invalid annual snapshot');
  let c;try{c=await decode298(record.current);}catch(e){throw Error('現役データ展開失敗：'+(e?.message||e));}
  if(await digest3013(JSON.stringify([c,record.fields]))!==record.hash)throw Error('現役・管理情報ハッシュ不一致');
  // v3024: allocate final arrays first and decode only a bounded batch of raw rows.
- const archives={},targets=new Map();
+ const current=JSON.parse(c),archives={},targets=new Map();
  for(const [field,refs] of Object.entries(record.fields)){
   if(!archiveFields308.includes(field)||!Array.isArray(refs))throw Error('Invalid annual field');
   archives[field]=new Array(refs.length);
@@ -270,9 +279,14 @@ async function unpackAnnual3016(record,db,validate){
   await Promise.all(group.map(async (hash,index)=>{
   const where=targets.get(hash).map(t=>t.field+' '+t.year).join(' / '),blob=blobs[index];if(blob==null)throw Error('年度記録欠損：'+where);
   let raw;try{raw=await decode298(blob);}catch(e){throw Error('年度展開失敗：'+where+' / '+(e?.message||e));}if(await digest3013(raw)!==hash)throw Error('年度ハッシュ不一致：'+where);
-  for(const target of targets.get(hash)){const row=JSON.parse(raw);if((Number.isSafeInteger(row?.year)?row.year:null)!==target.year)throw Error('Annual year mismatch');archives[target.field][target.index]=row;}
+  for(const target of targets.get(hash)){
+   const row=JSON.parse(raw);
+   if((Number.isSafeInteger(row?.year)?row.year:null)!==target.year)throw Error('Annual year mismatch');
+   if(sealPast&&Number.isSafeInteger(current.year))sealRestored596(row,raw,hash,current.year);
+   archives[target.field][target.index]=row;
+  }
  }));}
- const world=joinArchive308({format:1,current:JSON.parse(c),archives});if(world.savedAt271!==record.stamp)throw Error('保存時刻不一致');if(!validate(world))throw Error('復元後のゲーム形式検証不合格');return world;
+ const world=joinArchive308({format:1,current,archives});if(world.savedAt271!==record.stamp)throw Error('保存時刻不一致');if(!validate(world))throw Error('復元後のゲーム形式検証不合格');return world;
 }
 // Batch historical reads in a single readonly transaction per group.
 const annualIO482={reads:0,batches:0,reused:0};
@@ -347,7 +361,7 @@ async function saveAnnual3016(raw,db,validate=valid,trace=null){
   for(const item of batch)if(item)writes.push(item);
  }
  stage("最新データの圧縮・管理情報作成");
- const current=textMode?await wait(encodeText42322(c),"現役データ分割圧縮"):packed?await wait(encodeBytes42321(c),"現役データ圧縮"):safe?c:await encode298(c);
+ const current=textMode?await wait(encodeText42322(c,trusted?prior.current:null),"現役データ分割圧縮"):packed?await wait(encodeBytes42321(c),"現役データ圧縮"):safe?c:await encode298(c);
  const record={format:3,stamp:world.savedAt271,current,fields,hash:await wait(digest3013(JSON.stringify([c,fields])),"最新保存ハッシュ")};
  if(trace&&packed){if(textMode)trace.textChars42322=current.length;else trace.packedBytes42321=current.bytes.byteLength;}
  if(trace)trace.writes=writes.length;
@@ -450,12 +464,12 @@ async function currentDirectory3029(db,expectedStamp){
 
 // v3018: try newest snapshot first; do not decode the redundant previous world on success.
 let bootArchive3018='未実行';
-async function readAnnualFast3018(db,validate){
+async function readAnnualFast3018(db,validate,sealPast=false){
  verifiedAnnual4207.delete(db);
  const records=await readAnnualBatch482(db,['standalone3013','standalone3014-previous']);
  const order=records.map((record,i)=>({record,i})).filter(x=>x.record!=null).sort((a,b)=>(Number(b.record.stamp)||0)-(Number(a.record.stamp)||0));
  let attempts=0;const reasons=[];
- for(const {record,i} of order){attempts++;try{const world=await unpackAnnual3016(record,db,validate);recoveredPrimary3014=i===1;
+ for(const {record,i} of order){attempts++;try{const world=await unpackAnnual3016(record,db,validate,sealPast);recoveredPrimary3014=i===1;
   rememberRecovery595(db,records[0],recoveredPrimary3014);
   // Only a fully verified primary can prime the existing connection-local cache.
   // The next save also checks the primary stamp and hash before reusing any row.

@@ -52,14 +52,30 @@ async function decodeTextPart42322(text){
  const bytes=bytesFromBase6442322(text);
  const buffer=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(buffer);
 }
-async function encodeText42322(raw){
+async function encodeText42322(raw,previous){
  if(typeof CompressionStream!=='function'||typeof DecompressionStream!=='function')throw Error('圧縮APIが利用できません');
  const parts=[];
+ // Align gzip members with postseason history even when the roster changes size.
+ // Only current-world saves pass a second argument. Keep the existing wire format.
+ const anchor=previous!==undefined&&raw.length>4000000?raw.indexOf('"cs330":{'):-1;
+ const prior=anchor>=0&&textPacked42322(previous)?previous.slice(TEXT_GZIP42322.length).split('.'):null;
  for(let i=0;i<raw.length;){
   let end=Math.min(i+2000000,raw.length);
+  if(i<anchor&&anchor<end)end=anchor;
   // Do not cut a Unicode surrogate pair between chunks.
   if(end<raw.length&&raw.charCodeAt(end-1)>=0xd800&&raw.charCodeAt(end-1)<=0xdbff&&raw.charCodeAt(end)>=0xdc00&&raw.charCodeAt(end)<=0xdfff)end--;
-  const part=raw.slice(i,end),gzip=await encodeBytes42321(part),encoded=base64Bytes42322(gzip.bytes);
+  const part=raw.slice(i,end);
+  const candidate=prior&&i>=anchor&&part.length>=1999999?prior[parts.length]:null;
+  if(candidate){
+   // Never trust a matching position alone. A failed comparison or damaged
+   // member falls back to fresh compression and the usual round-trip check.
+   try{
+    if(await decodeTextPart42322(candidate)===part){
+     parts.push(candidate);i=end;continue;
+    }
+   }catch(e){}
+  }
+  const gzip=await encodeBytes42321(part),encoded=base64Bytes42322(gzip.bytes);
   if(await decodeTextPart42322(encoded)!==part)throw Error('圧縮文字列の事前照合不一致（分割 '+(parts.length+1)+'）');
   parts.push(encoded);i=end;
  }
