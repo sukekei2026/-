@@ -98,7 +98,9 @@ async function decode298(value){
 }
 
 // v307: active storage operations; game state and lifecycle wiring remain in game.js.
-async function drainStorage307(){if(saveBusy291)return;saveBusy291=true;try{while(saveJob291){let job=saveJob291;saveJob291=null;try{await write271(job.raw);saveFailed291=false;if(job.stamp===stamp271)status271('端末内に自動保存済み（大容量保存）');}catch(e){if(!job.local){saveJob291=null;fail291('保存失敗：自動進行を停止しました。バックアップしてください');break;}}}}finally{saveBusy291=false;}}
+async function drainStorage307(){if(saveBusy291)return;saveBusy291=true;try{while(saveJob291){let job=saveJob291;saveJob291=null;try{await write271(job.raw);saveFailed291=false;if(job.stamp===stamp271)status271('端末内に自動保存済み（大容量保存）');}catch(e){if(!job.local){saveJob291=null;fail291(e?.name==='SaveConflictError'
+  ?'別画面で保存が更新されたため、上書きを停止しました。この画面の進行は未保存です。必要ならバックアップしてから再読み込みしてください。'
+  :'保存失敗：自動進行を停止しました。バックアップしてください');break;}}}}finally{saveBusy291=false;}}
 function persistStorage307(){
  if(blocked271){fail291('保存停止：旧データの復元または新規開始を選択してください');return;}
  let raw;try{s.savedAt271=stamp271=Math.max(Date.now(),stamp271+1);raw=serialize2961(s);}catch(e){failSave42151('データ変換',e);fail291('保存失敗：データ変換エラー');return;}

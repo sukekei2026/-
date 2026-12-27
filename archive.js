@@ -298,6 +298,20 @@ const verifiedAnnual4207=new WeakMap();
 // A backup restore must not rotate a damaged primary into the backup slot.
 // Keep just the primary revision observed at recovery, scoped to this connection.
 const recoveryRevision595=new WeakMap();
+// Only boot and a committed save advance this connection's revision.
+// Diagnostic reads must not authorize writes from an older tab.
+const primaryRevision598=new WeakMap();
+function rememberPrimary598(db,record){
+ primaryRevision598.set(db,{stamp:record?.stamp,hash:record?.hash});
+}
+function changedPrimary598(expected,record){
+ return expected.stamp!==record?.stamp||expected.hash!==record?.hash;
+}
+function saveConflict598(){
+ const error=Error('別画面から保存が更新されました');
+ error.name='SaveConflictError';
+ return error;
+}
 function rememberRecovery595(db,primary,fromBackup){
  if(fromBackup)recoveryRevision595.set(db,{stamp:primary?.stamp,hash:primary?.hash});
  else recoveryRevision595.delete(db);
@@ -351,6 +365,8 @@ async function saveAnnual3016(raw,db,validate=valid,trace=null){
  const keepPrevious=!recovery&&!recoveredPrimary3014;
  const prior=keepPrevious?await wait(getArchiveRecord3015(db,'standalone3013'),"最新保存の読込"):null;
  if(trace?.requireEmpty42321&&prior!=null)throw Error('復元専用枠に既存保存があります');
+ const expected=recovery||primaryRevision598.get(db)||prior;
+ if(keepPrevious&&expected&&changedPrimary598(expected,prior))throw saveConflict598();
  const cached=verifiedAnnual4207.get(db);
  const trusted=keepPrevious&&prior?.format===3&&cached&&cached.stamp===prior.stamp&&cached.hash===prior.hash?cached.keys:null;
  const entries=[...blobs].filter(([hash])=>{if(trusted?.has(hash)){annualPerf4207.skipped++;return false;}annualPerf4207.checked++;return true;});
@@ -378,8 +394,10 @@ async function saveAnnual3016(raw,db,validate=valid,trace=null){
   if(safe)watchdog=setTimeout(()=>{cause=timeoutError42320(trace?.stage||'IndexedDB書込');stage('書込タイムアウト・中止確認待ち');try{tx.abort();}catch(_){}},SAVE_TIMEOUT42320);
   const put=(value,key,label)=>{const req=st.put(value,key);req.onerror=()=>{if(!cause){cause=req.error;if(trace)stageSave42320(trace,label);}};};
   r.onsuccess=()=>{try{
-   const expected=recovery||prior;
-   if((keepPrevious||recovery)&&(r.result?.stamp!==expected?.stamp||r.result?.hash!==expected?.hash)){cause=Error('別画面から保存が更新されました');cause.name='SaveConflictError';tx.abort();return;}
+   // Recheck atomically, including a first save into an empty slot.
+   if((expected||keepPrevious)&&changedPrimary598(expected||{},r.result)){
+    cause=saveConflict598();tx.abort();return;
+   }
    if(previous!=null){stage("予備保存の書込");put(previous,'standalone3014-previous',"予備保存の書込");}
    stage("年度記録の書込");if(!textMode)for(const [k,v] of writes)put(v,k,"年度記録の書込");
    stage("最新保存の書込");put(record,'standalone3013',"最新保存の書込");stage("書込完了待ち");
@@ -389,6 +407,7 @@ async function saveAnnual3016(raw,db,validate=valid,trace=null){
   tx.oncomplete=()=>finish(resolve);tx.onabort=()=>finish(()=>reject(cause||tx.error||Error('Annual save failed')));
  });stage("完了");
  recoveryRevision595.delete(db);
+ if(primaryRevision598.has(db))rememberPrimary598(db,record);
  verifiedAnnual4207.set(db,{stamp:record.stamp,hash:record.hash,keys:new Set(blobs.keys())});
  recoveredPrimary3014=false;deltaStatus3015=`年度別保存成功（新規・変更 ${writes.length}件／再利用 ${blobs.size-writes.length}件）`;
  return {stamp:record.stamp,hash:record.hash};
@@ -464,9 +483,10 @@ async function currentDirectory3029(db,expectedStamp){
 
 // v3018: try newest snapshot first; do not decode the redundant previous world on success.
 let bootArchive3018='未実行';
-async function readAnnualFast3018(db,validate,sealPast=false){
+async function readAnnualFast3018(db,validate,sealPast=false,onBootRead=null){
  verifiedAnnual4207.delete(db);
  const records=await readAnnualBatch482(db,['standalone3013','standalone3014-previous']);
+ if(onBootRead)onBootRead(db,records[0]);
  const order=records.map((record,i)=>({record,i})).filter(x=>x.record!=null).sort((a,b)=>(Number(b.record.stamp)||0)-(Number(a.record.stamp)||0));
  let attempts=0;const reasons=[];
  for(const {record,i} of order){attempts++;try{const world=await unpackAnnual3016(record,db,validate,sealPast);recoveredPrimary3014=i===1;
