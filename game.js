@@ -1,4 +1,4 @@
-const releaseVersion563='581';
+const releaseVersion563='582';
 function farewellSub4132(f,l,used,slot,bases,positions){if(slot<0||used.has(f.p))return false;const old=l[slot];l[slot]=f.p;used.add(f.p);f.p.g++;if(positions[slot]==='DH')f.p.dh244=(f.p.dh244||0)+1;if(bases)for(let i=0;i<bases.length;i++)if(bases[i]===old)bases[i]=f.p;f.done=true;return true;}
 const $=id=>document.getElementById(id);let s;const rand=n=>Math.floor(Math.random()*n),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),normal=()=>Array.from({length:6},()=>Math.random()).reduce((a,b)=>a+b,0)-3;const ability=(bias)=>clamp(Math.round(50+normal()*19+bias),1,100);const surn=['高瀬','藤原','神谷','佐伯','小林','松田','山本','黒川','大野','森川','石田','水野','岡崎','三浦','岸本','杉浦','相沢','川瀬','村井','早川','坂口','長谷川','北村','安藤'];const given=['蓮','悠斗','大輝','颯太','直樹','拓海','健太','翔','一樹','陽介','亮','陸','和也','誠','隼人','航','修平','蒼','隆志','駿'];
 function create(){let used=new Set();let teams=names.map((name,t)=>{let bias=normal()*5;let players=Array.from({length:30},(_,i)=>{let n;do{n=surn[rand(surn.length)]+' '+given[rand(given.length)]}while(used.has(n));used.add(n);let p=i>=18;let a=Array.from({length:p?7:8},()=>ability(bias));return {id:t*30+i,name:n,age:18+rand(21),pos:p?'投':['捕','一','二','三','遊','左','中','右','外'][i%9],a,est:a.map(x=>clamp(x+rand(15)-7,1,100)),pa:0,ab:0,h:0,hr:0,bb:0,k:0,rbi:0,tb:0,outs:0,er:0,pk:0,pbb:0,ph:0,g:0,w:0,l:0};});return {name,players,w:0,l:0,d:0,rf:0,ra:0};});return {version:1,day:0,club:0,teams,schedule:schedule(),last:[]};}
@@ -4321,14 +4321,12 @@ const draw4162=drawWatch;drawWatch=function(){const r=draw4162();if(replay&&repl
 const result4162=result266;result266=function(){const r=result4162();const games=s.results266||[],g=games[resultIndex266]||games.at(-1)||s.last.find(x=>x.h===s.club||x.a===s.club);const x=walkoff4162(g?.logs,g?.logs?.length);if(x)$('result266')?.prepend(walkoffCard4162(g,x));return r;};
 
 // 4.16.3: use existing official clinch events, scoped to the selected game day.
-function leagueScenes4163(world,g){
- if(!g||g.postNames4216||!world.magic320||world.magic320.year!==g.year)return [];
- return (world.magic320.events||[]).filter(e=>e.day===g.day&&e.text==='リーグ優勝決定！').filter((e,i,a)=>a.findIndex(x=>x.team===e.team)===i);
-}
+function leagueScenes4163(world,g){return titleLeagueEvents582(world,g);}
 function leagueCard4163(world,g,events){
- const card=document.createElement('div');card.className='celebration4160 leagueScene4163';card.setAttribute('role','status');
- for(const e of events){const i=world.teams.findIndex(t=>t.name===e.team);const item=document.createElement('div');item.className='celebrationItem4160';
- for(const [cls,txt] of [['celebrationLabel4160',g.year+'年 第'+g.day+'試合日'],['celebrationRecord4160','リーグ優勝決定！'],['celebrationName4160',e.team],['celebrationLabel4160',i===world.club?'優勝おめでとう！':'リーグ制覇']]){const el=document.createElement('div');el.className=cls;el.textContent=txt;item.append(el);}card.append(item);}return card;
+ const m=titleLeagueModel582(world,g,events),card=document.createElement('div');
+ card.className='leagueScene4163';
+ card.innerHTML=titleHTML582(m,false);
+ return card;
 }
 const result4163=result266;result266=function(){const r=result4163();const root=$('result266'),games=s.results266||[],g=games[resultIndex266]||games.at(-1);if(!root)return r;root.querySelectorAll('.leagueScene4163').forEach(x=>x.remove());const events=leagueScenes4163(s,g);if(events.length)root.prepend(leagueCard4163(s,g,events));return r;};
 const draw4163=drawWatch;drawWatch=function(){const r=draw4163();if(!live&&replay&&replay.i===replay.g.logs.length){const events=leagueScenes4163(s,replay.g),root=$('results');if(events.length&&root&&!root.querySelector('.leagueScene4163')){const anchor=root.querySelector('.walkoff4162')||root.querySelector('.watchSituation4156');const card=leagueCard4163(s,replay.g,events);if(anchor)anchor.after(card);else root.prepend(card);stopWatch();}}return r;};
@@ -4711,7 +4709,7 @@ economyDay=wrap4206('経営日次',economyDay);farmDay=wrap4206('二軍日次',f
 render=wrap4206('画面更新要求（省略含む）',render);persist271=wrap4206('保存準備要求',persist271);
 const write4206=write271;write271=async function(raw){const d=diag4206,t=performance.now();try{return await write4206(raw);}catch(e){if(d&&diag4206===d)d.fail++;throw e;}finally{if(d&&diag4206===d){metric4206(d,'非同期保存（待ち時間含む）',performance.now()-t);d.chars=typeof raw==='string'||isPrepared4227(raw)?raw.length:0;}}};
 function startPerf4206(){if(!devMode41135||!s||!idle4113())return;diag4206={rows:{},fail:0,chars:0,year:s.year,day:s.day,start:performance.now(),skipped:autoDraw485.skipped,full:autoDraw485.full,annualSkipped:annualPerf4207.skipped,annualChecked:annualPerf4207.checked,hashHits:annualPerf481.hits,hashMisses:annualPerf481.misses,hashHitChars:annualPerf481.hitChars,hashMissChars:annualPerf481.missChars,viewSkipped4213:viewPerf4213.skipped,viewOpened4213:viewPerf4213.opened,colorBuilt:colorPerf4211.built,colorReused:colorPerf4211.reused};$('perfReport4206').value='計測開始：'+s.year+'年 '+s.day+'試合日';$('perfMsg4206').textContent='通常の進行を行ってください。';}
-function reportPerf4206(capacity){const out=$('perfReport4206'),d=diag4206;if(!devMode41135||!s||!idle4113()){out.value='進行・保存終了後に実行してください。';return;}if(!d){out.value='先に計測開始を押してください。';return;}const lines=['Ver.5.0.81 長期処理負荷診断',`${s.teams.length}球団 / ${d.year}年 ${d.day}日 → ${s.year}年 ${s.day}日`,`保存済み年度 ${(s.history||[]).length} / 経過 ${(performance.now()-d.start).toFixed(0)}ms（操作待ち含む）`];for(const [k,a] of Object.entries(d.rows))lines.push(`${k}：${a.calls}回 / 合計 ${a.total.toFixed(1)}ms / 平均 ${(a.total/a.calls).toFixed(1)}ms / 最大 ${a.max.toFixed(1)}ms${a.units!==a.calls?' / '+a.units+'試合日 / 日平均 '+(a.total/a.units).toFixed(1)+'ms':''}`);lines.push(`保存失敗 ${d.fail}回 / 直近保存JSON ${d.chars.toLocaleString()}文字`,`全描画省略 ${autoDraw485.skipped-d.skipped}回 / 全描画要求 ${autoDraw485.full-d.full}回`);lines.push(`年度記録の再読込省略 ${annualPerf4207.skipped-d.annualSkipped}件 / 照合対象 ${annualPerf4207.checked-d.annualChecked}件`);lines.push(`年度ハッシュ再利用 ${annualPerf481.hits-d.hashHits}件 / 新規計算 ${annualPerf481.misses-d.hashMisses}件`);lines.push(`年度ハッシュ再利用文字数 ${(annualPerf481.hitChars-d.hashHitChars).toLocaleString()} / 新規計算文字数 ${(annualPerf481.missChars-d.hashMissChars).toLocaleString()} / キャッシュ保持 ${(annualPerf481.chars).toLocaleString()}文字`);lines.push(`色分け索引作成 ${colorPerf4211.built-d.colorBuilt}回 / 再利用 ${colorPerf4211.reused-d.colorReused}回`);lines.push(`個別画面描画省略 ${viewPerf4213.skipped-d.viewSkipped4213}回 / 閲覧時更新 ${viewPerf4213.opened-d.viewOpened4213}回`);if(capacity){try{const t=performance.now();for(const h of s.history||[])lines.push(`${h.year}年 年度記録 ${(new Blob([JSON.stringify(h)]).size/1024).toFixed(1)} KiB`);lines.push(`容量集計 ${(performance.now()-t).toFixed(1)}ms（進行計測外）`);}catch(e){lines.push('容量集計失敗：'+e.message);}}lines.push('各処理は入れ子のため合算不可。温度・実メモリ・CPU使用率は未計測。セーブ内容の変更なし。');out.value=lines.join('\n');$('perfMsg4206').textContent='集計完了';}
+function reportPerf4206(capacity){const out=$('perfReport4206'),d=diag4206;if(!devMode41135||!s||!idle4113()){out.value='進行・保存終了後に実行してください。';return;}if(!d){out.value='先に計測開始を押してください。';return;}const lines=['Ver.5.0.82 長期処理負荷診断',`${s.teams.length}球団 / ${d.year}年 ${d.day}日 → ${s.year}年 ${s.day}日`,`保存済み年度 ${(s.history||[]).length} / 経過 ${(performance.now()-d.start).toFixed(0)}ms（操作待ち含む）`];for(const [k,a] of Object.entries(d.rows))lines.push(`${k}：${a.calls}回 / 合計 ${a.total.toFixed(1)}ms / 平均 ${(a.total/a.calls).toFixed(1)}ms / 最大 ${a.max.toFixed(1)}ms${a.units!==a.calls?' / '+a.units+'試合日 / 日平均 '+(a.total/a.units).toFixed(1)+'ms':''}`);lines.push(`保存失敗 ${d.fail}回 / 直近保存JSON ${d.chars.toLocaleString()}文字`,`全描画省略 ${autoDraw485.skipped-d.skipped}回 / 全描画要求 ${autoDraw485.full-d.full}回`);lines.push(`年度記録の再読込省略 ${annualPerf4207.skipped-d.annualSkipped}件 / 照合対象 ${annualPerf4207.checked-d.annualChecked}件`);lines.push(`年度ハッシュ再利用 ${annualPerf481.hits-d.hashHits}件 / 新規計算 ${annualPerf481.misses-d.hashMisses}件`);lines.push(`年度ハッシュ再利用文字数 ${(annualPerf481.hitChars-d.hashHitChars).toLocaleString()} / 新規計算文字数 ${(annualPerf481.missChars-d.hashMissChars).toLocaleString()} / キャッシュ保持 ${(annualPerf481.chars).toLocaleString()}文字`);lines.push(`色分け索引作成 ${colorPerf4211.built-d.colorBuilt}回 / 再利用 ${colorPerf4211.reused-d.colorReused}回`);lines.push(`個別画面描画省略 ${viewPerf4213.skipped-d.viewSkipped4213}回 / 閲覧時更新 ${viewPerf4213.opened-d.viewOpened4213}回`);if(capacity){try{const t=performance.now();for(const h of s.history||[])lines.push(`${h.year}年 年度記録 ${(new Blob([JSON.stringify(h)]).size/1024).toFixed(1)} KiB`);lines.push(`容量集計 ${(performance.now()-t).toFixed(1)}ms（進行計測外）`);}catch(e){lines.push('容量集計失敗：'+e.message);}}lines.push('各処理は入れ子のため合算不可。温度・実メモリ・CPU使用率は未計測。セーブ内容の変更なし。');out.value=lines.join('\n');$('perfMsg4206').textContent='集計完了';}
 async function copyPerf4206(){const out=$('perfReport4206');try{await navigator.clipboard.writeText(out.value);$('perfMsg4206').textContent='コピーしました。';}catch(e){out.focus();out.select();$('perfMsg4206').textContent='選択した内容をコピーしてください。';}}
 
 // 4.20.7.1: restore test backups into a new, isolated recovery namespace.
@@ -4806,7 +4804,7 @@ function saveReport42151(){
   ...(a.rows==null?[]:['年度記録 '+a.rows+'件 / 新規書込 '+(a.writes??'未確定')+'件 / 現在部分 '+a.currentChars.toLocaleString()+'文字']),
   ...a.attempts.map(x=>x.stage+'：'+x.error.name+' / '+x.error.message)
  ];};
- return ['Ver.5.0.81 保存状態・エラー診断',
+ return ['Ver.5.0.82 保存状態・エラー診断',
   s? s.year+'年 '+s.day+'試合日 / '+s.teams.length+'球団 / 保存済み年度 '+(s.history||[]).length:'データ未読込',
   '保存状態：'+(saveFailed291?'失敗・停止':saveBusy291||saveJob291?'保存中':'待機')+' / IndexedDB '+(db271?'利用可':'利用不可'),
   'メイン保存結果：'+primaryStatus3014,'年度別保存結果：'+deltaStatus3015,
@@ -7002,7 +7000,7 @@ const initBefore42312=init;init=function(){
  const h=$('japanHistoryPanel342');if(h){h.hidden=false;const el=h.querySelector('summary');if(el)el.textContent='歴代世界一・ワールドシリーズMVP';}
 };
 function majorLiveAudit42312(w){
- const time=performance.now(),lines=['Ver.5.0.81 メジャー版実進行診断',w.year+'年 / '+w.day+'試合日 / '+w.teams.length+'球団'],check=(v,k)=>{lines.push(k+'：'+(v?'正常':'要確認'));if(!v)throw Error(k);};
+ const time=performance.now(),lines=['Ver.5.0.82 メジャー版実進行診断',w.year+'年 / '+w.day+'試合日 / '+w.teams.length+'球団'],check=(v,k)=>{lines.push(k+'：'+(v?'正常':'要確認'));if(!v)throw Error(k);};
  try{
   if(!majorWorld42312(w)){lines.push('旧セーブは保護されています。メジャー版独立検証枠で実行してください。');return lines.join('\n');}
   check(majorMode42312&&saveKey41126()===(majorRecovery42322?standardSlot534('major').key:majorRecovery42321?'baseball-major42321-recovery':'baseball-major42312')&&expandedDB41128()===majorDbName42321()&&(!db271||db271.name===activeDB534()),'独立保存枠');
@@ -7270,7 +7268,7 @@ function majorBalanceData42316(w){
  return {years,current,agesGrowth,typeGrowth,draftDup,draftMissing};
 }
 function majorBalanceReport42316(w){
- const d=majorBalanceData42316(w),fmt=balFmt42316,money=balMoney42316,c=d.current,lines=['Ver.5.0.81 メジャー版 長期バランス実測診断',w.year+'年 '+w.day+'試合日 / 30球団 / 保存済み '+d.years.length+'年度','【現在の保有戦力】', '保有 '+c.count+'人（球団 '+c.min+'〜'+c.max+'人） / 一軍 '+c.first+'人 / 平均年齢 '+fmt(c.avgAge,1)+'歳 / 24歳以下 '+c.young+'人 / 35歳以上 '+c.old+'人 / 40歳以上 '+c.age40+'人','平均能力（球速除外）野手 '+fmt(c.abilityBat)+' / 投手 '+fmt(c.abilityPit)+' / 有効 '+c.abilityN+'/'+c.count+'人 / 現在故障 '+c.injured+'人','平均総年俸 '+money(c.pay)+'億円（'+c.payN+'球団） / 平均資金 '+money(c.finance.cash)+'億円 / 資金最少 '+money(c.finance.min)+'億円 / 最大 '+money(c.finance.max)+'億円','成長タイプ '+Object.entries(c.types).map(([k,v])=>k+' '+v+'人').join(' / '),'【保存済み年度：公式戦実績・年齢】'];
+ const d=majorBalanceData42316(w),fmt=balFmt42316,money=balMoney42316,c=d.current,lines=['Ver.5.0.82 メジャー版 長期バランス実測診断',w.year+'年 '+w.day+'試合日 / 30球団 / 保存済み '+d.years.length+'年度','【現在の保有戦力】', '保有 '+c.count+'人（球団 '+c.min+'〜'+c.max+'人） / 一軍 '+c.first+'人 / 平均年齢 '+fmt(c.avgAge,1)+'歳 / 24歳以下 '+c.young+'人 / 35歳以上 '+c.old+'人 / 40歳以上 '+c.age40+'人','平均能力（球速除外）野手 '+fmt(c.abilityBat)+' / 投手 '+fmt(c.abilityPit)+' / 有効 '+c.abilityN+'/'+c.count+'人 / 現在故障 '+c.injured+'人','平均総年俸 '+money(c.pay)+'億円（'+c.payN+'球団） / 平均資金 '+money(c.finance.cash)+'億円 / 資金最少 '+money(c.finance.min)+'億円 / 最大 '+money(c.finance.max)+'億円','成長タイプ '+Object.entries(c.types).map(([k,v])=>k+' '+v+'人').join(' / '),'【保存済み年度：公式戦実績・年齢】'];
  for(const y of d.years){const a=y.stats;lines.push(y.year+'年：'+y.days+'試合日 / 打率 '+fmt(a.avg,3)+' / 出塁率 '+fmt(a.obp,3)+' / OPS '+fmt(a.ops,3)+' / 防御率 '+fmt(a.era)+' / WHIP '+fmt(a.whip)+' / 得点 '+fmt(a.runs)+' / HR '+fmt(a.hr)+' / SB '+fmt(a.sb)+' / 失策 '+fmt(a.err),
  '  3割 '+a.avg300+'/'+a.qualifiedBat+'人 / 30HR '+a.hr30+'人 / 30SB '+a.sb30+'人 / 防御率2未満 '+a.era2+'/'+a.qualifiedPit+'人 / 勝率 '+fmt(a.rateMin,3)+'〜'+fmt(a.rateMax,3)+' / 平均年齢 '+fmt(a.avgAge,1)+'歳 / 35歳以上 '+a.old+'人 / 選手記録 '+a.roster+'人 / 世界一 '+(y.champion||'—'));}
  lines.push('【年度末能力・世代交代】');
@@ -7397,7 +7395,7 @@ function persistentSaveErrorLines42319(){
 }
 function longMemoryAudit42319(w){
  if(!majorWorld42312(w))throw Error('メジャー版独立保存枠で実行してください。');
- const started=performance.now(),lines=['Ver.5.0.81 メジャー版 長期総合検証',w.year+'年 '+w.day+'試合日 / 30球団 / 保存済み '+w.history.length+'年度','【保存と進行】'];
+ const started=performance.now(),lines=['Ver.5.0.82 メジャー版 長期総合検証',w.year+'年 '+w.day+'試合日 / 30球団 / 保存済み '+w.history.length+'年度','【保存と進行】'];
  let errors=0;const check=(label,ok)=>{lines.push(label+'：'+(ok?'正常':'要確認'));if(!ok)errors++;};
  check('現役・過年度・PS保存形式',validMajorLive42312(w));
  check('年度連続・重複なし',w.history.length===w.year-2027&&w.history.every((h,i)=>h.year===2027+i));
@@ -7580,7 +7578,7 @@ async function restoreMajorRecovery42321(file,db,progress=()=>{}){
 function recoveryLanding42321(){
  const main=document.querySelector('main');main.hidden=true;
  const panel=document.createElement('section'),heading=document.createElement('h2'),desc=document.createElement('p'),input=document.createElement('input'),out=document.createElement('p');
- panel.className='card';heading.textContent='Ver.5.0.81 メジャー版・保存復元専用枠'+(majorRecovery42322?' v2':' v1（旧方式）');
+ panel.className='card';heading.textContent='Ver.5.0.82 メジャー版・保存復元専用枠'+(majorRecovery42322?' v2':' v1（旧方式）');
  desc.textContent=blocked271?'復元専用枠の読込を確認できません。既存データを上書きしません。':'保存済みのバックアップ（JSON）を選んでください。旧メジャー版・日本版・24球団の保存は変更しません。';
  input.type='file';input.accept='.json,application/json';input.disabled=blocked271||!db271||!majorRecovery42322;
  out.setAttribute('role','status');out.textContent='バックアップの復元前は試合進行できません。';
@@ -7601,7 +7599,7 @@ function recoveryLanding42321(){
  const newer=document.createElement('a');newer.href=majorRecoveryURL42321();newer.textContent='新しい復元専用枠 v2 を開く';
  panel.append(heading,desc,input,out,diagnostic,back);if(!majorRecovery42322)panel.append(newer);
  if(majorRecovery42322){
-  heading.textContent='Ver.5.0.81 '+qualifiedSlot534();
+  heading.textContent='Ver.5.0.82 '+qualifiedSlot534();
   desc.textContent=blocked271?'保存枠を読み込めません。既存データを保護するため新規開始・復元を停止しています。':'この保存枠は未作成です。30球団で新規開始するか、既存のバックアップを復元してください。旧メジャー版・日本版には影響しません。';
   const group=document.createElement('div'),label=document.createElement('label'),club=document.createElement('select'),start=document.createElement('button'),help=document.createElement('p');
   group.className='releaseStart42329';label.textContent='担当球団';club.setAttribute('aria-label','担当球団');
@@ -7647,7 +7645,7 @@ function compareAccept42323(w,n){
  return n===12?withJapanNames42324(()=>legacyValid41126(w)):validExpansion4111(w);
 }
 function compareModes42323(world){
- const start=performance.now(),lines=['Ver.5.0.81 日本版・メジャー版 最終比較診断',world.year+'年 / '+world.day+'試合日 / 現役'+world.teams.length+'球団'];
+ const start=performance.now(),lines=['Ver.5.0.82 日本版・メジャー版 最終比較診断',world.year+'年 / '+world.day+'試合日 / 現役'+world.teams.length+'球団'];
  let checks=0,stage='初期化';
  const check=(v,label)=>{if(!v)throw Error(label);checks++;};
  const refs=[world.teams,world.history,world.schedule,world.cs330,world.year,world.day,world.club],original=s,originalNames=names.slice();
@@ -7742,7 +7740,7 @@ function resetPay42327(){paySort401='salary';payFilter401='all';payroll401();}
 function resetScout42327(){scoutKind549='all';scoutFilter430='all';scoutStatus4123='all';scoutSort434='original';scoutWatch434=false;filters433={kind:'all',region:'all',source:'all'};scoutView430();}
 // 4.23.29: read-only release checklist; no simulation, repairs, saves or DB writes.
 function releaseAudit42328(w){
- const start=performance.now(),lines=['Ver.5.0.81 総合点検'],counts={ok:0,warn:0,skip:0};
+ const start=performance.now(),lines=['Ver.5.0.82 総合点検'],counts={ok:0,warn:0,skip:0};
  const check=(label,ok,detail='')=>{
   const k=ok===null?'skip':ok?'ok':'warn';counts[k]++;
   lines.push(label+'：'+({ok:'正常',warn:'要確認',skip:'未記録・対象外'})[k]+(detail?' / '+detail:''));
@@ -7939,7 +7937,7 @@ async function createJapanSlot501(n,club,db){
 function japanSlotLanding501(){
  document.querySelector('main').hidden=true;
  const n=expandedSize41128,panel=document.createElement('section'),heading=document.createElement('h2'),desc=document.createElement('p'),group=document.createElement('div'),label=document.createElement('label'),club=document.createElement('select'),start=document.createElement('button'),out=document.createElement('p'),back=document.createElement('button');
- panel.className='card leagueSlot501';heading.textContent='Ver.5.0.81 '+qualifiedSlot534();
+ panel.className='card leagueSlot501';heading.textContent='Ver.5.0.82 '+qualifiedSlot534();
  desc.textContent=blocked271||!db271?'保存枠を読み込めません。既存データを保護するため新規開始を停止しています。':'保存済みデータが見つかりません。空の保存枠のみ新規開始できます。';
  group.className='releaseStart42329';label.textContent='担当球団';club.setAttribute('aria-label','担当球団');
  const candidates=[...leagueConfig.teamNames,...expansionCandidates492.slice(0,n-12).map(t=>t[0])].map((name,id)=>({name,id}));
@@ -11042,7 +11040,7 @@ function watchVoice581(delta){
   return (p?pitchIntro581(p):'')+playText461(x,i,rows,p);
  });
  if(partial)words.push(partialVoice581(partial));
- if(final)words.push(resultText461(final));
+ if(final){words.push(resultText461(final));const title=titleVoice582(final);if(title)words.push(title);}
  return words.filter(Boolean).join(' ');
 }
 function replayPitchAudio581(row){
@@ -11122,6 +11120,156 @@ function startSound581(c,kind,delay=0){
   audioNodes460=audioNodes460.filter(n=>n!==src);for(const n of [src,f,g])try{n?.disconnect();}catch(e){}return false;
  }
 }
+
+// 5.0.82 — championships and series clinches from official records only.
+// No extra championships, simulation, music, RNG or persistent fields.
+function titleDay582(world,g){
+ if(!g||!world||g.postNames4216)return null;
+ if(Number.isSafeInteger(g.year)&&Number.isSafeInteger(g.day)&&g.day>0)return {year:g.year,day:g.day};
+ // s.last is the actual latest completed schedule date. Its game objects do
+ // not carry year/day, unlike results266. Do not date an arbitrary old game.
+ if(Number.isSafeInteger(world.year)&&Number.isSafeInteger(world.day)&&world.day>0&&Array.isArray(world.last)&&world.last.includes(g))return {year:world.year,day:world.day};
+ return null;
+}
+function titleLeagueEvents582(world,g){
+ const date=titleDay582(world,g),state=world?.magic320;
+ if(!date||state?.year!==date.year||!Array.isArray(state.events))return [];
+ const seen=new Set(),out=[];
+ for(const e of state.events){
+  if(!e||e.day!==date.day||!['リーグ優勝決定！','地区優勝決定！'].includes(e.text)||typeof e.team!=='string'||!e.team.trim())continue;
+  const id=titleEventClub582(world,e),key=(id!==null?'id:'+id:'name:'+e.team)+'|'+e.text;
+  if(seen.has(key))continue;seen.add(key);out.push(e);
+ }
+ return out;
+}
+function titleEventClub582(world,e){
+ if(Number.isSafeInteger(e?.club)&&e.club>=0)return e.club;
+ const ids=(Array.isArray(world?.teams)?world.teams:[]).flatMap((t,i)=>t?.name===e?.team?[i]:[]);
+ return ids.length===1?ids[0]:null;
+}
+function titleLeagueModel582(world,g,events=titleLeagueEvents582(world,g)){
+ const date=titleDay582(world,g);
+ if(!date||!Array.isArray(events)||!events.length)return null;
+ return {caption:date.year+'年 第'+date.day+'試合日・優勝確定',kind:'league',
+  items:events.map(e=>{const id=titleEventClub582(world,e);return {title:e.text,name:e.team,winner:id,own:id!==null&&id===world.club,sameGame:id!==null&&(id===g.h||id===g.a),detail:''};})};
+}
+function titleSeriesTrace582(ids,games,initial,target,limit=null){
+ if(!Array.isArray(ids)||ids.length!==2||ids[0]===ids[1]||ids.some(id=>!Number.isSafeInteger(id)||id<0)||!Array.isArray(games)||!games.length||
+  !Array.isArray(initial)||initial.length!==2||initial.some(v=>!Number.isSafeInteger(v)||v<0)||!Number.isSafeInteger(target)||target<1)return null;
+ const wins=initial.slice();let draws=0,ended=false;
+ for(let i=0;i<games.length;i++){
+  if(ended)return null;
+  const g=games[i];
+  if(!g||!ids.includes(g.h)||!ids.includes(g.a)||g.h===g.a||!scoreRuns578([g.ar,g.hr]))return null;
+  if(g.ar===g.hr)draws++;else wins[ids.indexOf(g.hr>g.ar?g.h:g.a)]++;
+  const played=i+1;
+  ended=Math.max(...wins)>=target||(limit!==null&&(played>=limit||wins[0]>=wins[1]+limit-played||wins[1]>wins[0]+limit-played));
+ }
+ if(!ended)return null;
+ const i=wins[1]>wins[0]?1:0;
+ return {winner:ids[i],index:i,wins,draws,game:games.length};
+}
+function titleSeriesModel582(row,club){
+ const c=row?.c,g=row?.g;if(!c||!g||!Number.isSafeInteger(c.year)||!Number.isInteger(row.index)||row.index<0)return null;
+ let q,ids,games,official,winner,target,limit=null,initial=[0,0],title='',caption='',mvp='',kind='',nameFor=id=>c.names?.[id],adv=false;
+ if(row.kind==='japan'){
+  q=c.japan340;if(q?.done!==true||q.games?.[row.index]!==g)return null;
+  ids=q.ids;games=q.games;official=q.w;winner=q.winner;target=4;title='日本一決定！';caption='日本シリーズ';kind='final';
+  if(typeof q.mvp342?.name==='string'&&(q.mvp342.team===winner||q.mvp342.team==null))mvp=q.mvp342.name;
+ }else if(row.kind==='playoff'){
+  q=(Array.isArray(c.playoff4222?.series)?c.playoff4222.series:[]).find(x=>x?.index===row.league);
+  if(q?.done!==true||q.games?.[row.index]!==g)return null;
+  ids=q.ids;games=q.games;official=q.w;winner=q.winner;target=3;title='日本シリーズ進出決定！';caption='プレーオフ 準決勝';kind='series';
+ }else if(row.kind==='cs'){
+  q=(Array.isArray(c.series)?c.series:[]).find(x=>x?.league===row.league);
+  if(!q||q.games?.[row.index]!==g||![1,2].includes(g.stage)||!Array.isArray(q.seeds)||q.seeds.length!==3)return null;
+  games=q.games.filter(x=>x.stage===g.stage);
+  if(g.stage===1){
+   if(![2,3].includes(q.stage)||q.first==null)return null;
+   ids=q.seeds.slice(1);official=q.firstWins;winner=q.first;target=2;limit=3;title='CS 1stステージ突破！';caption='クライマックスシリーズ 1st';kind='series';
+  }else{
+   if(q.stage!==3||q.winner==null)return null;
+   ids=[q.seeds[0],q.first];official=q.w;winner=q.winner;target=4;limit=6;initial=[1,0];adv=true;title='CS突破・日本シリーズ進出！';caption='クライマックスシリーズ Final';kind='series';
+  }
+ }else if(row.kind==='major'){
+  const p=c.majorPost42312,phase=Math.floor(row.league/10),card=row.league%10,r=p?.rounds?.[phase];
+  q=(Array.isArray(r?.series)?r.series:[]).find(x=>x?.index===card);
+  const kinds=['wc','ds','lcs','ws'],targets=[2,3,4,4];
+  if(!p||p.year!==c.year||!Number.isInteger(row.league)||row.league<0||r?.kind!==kinds[phase]||q?.done!==true||q.target!==targets[phase]||q.games?.[row.index]!==g)return null;
+  if(r.kind==='ws'&&(p.done!==true||p.winner!==q.winner))return null;
+  if(r.kind==='lcs'&&p.leagueWinners?.length&&!p.leagueWinners.includes(q.winner))return null;
+  ids=q.ids;games=q.games;official=q.w;winner=q.winner;target=q.target;caption=majorPostLabel42311(r.kind);
+  title=['ワイルドカード突破！','地区シリーズ突破！','リーグ制覇・ワールドシリーズ進出！','ワールドシリーズ制覇！'][phase];kind=r.kind==='ws'?'final':'series';
+  nameFor=id=>(Array.isArray(p.records)?p.records.find(t=>t?.id===id)?.name:undefined)??c.names?.[id];
+ }else return null;
+ // The deciding row is the last game within this series or CS stage, not the
+ // last game of a later stage. The actual winning franchise may have drawn or
+ // lost that game under CS rules; the stored series winner is authoritative.
+ if(!Array.isArray(games)||games.at(-1)!==g)return null;
+ const trace=titleSeriesTrace582(ids,games,initial,target,limit);
+ if(!trace||trace.winner!==winner||!scoreRuns578(official)||trace.wins.some((v,i)=>v!==official[i]))return null;
+ const name=nameFor(winner),opponent=nameFor(ids[1-trace.index]);
+ if(typeof name!=='string'||!name.trim())return null;
+ const detail=(typeof opponent==='string'&&opponent.trim()?opponent+' に ':'')+trace.wins[trace.index]+'勝 '+trace.wins[1-trace.index]+'敗'+(trace.draws?' '+trace.draws+'分':'')+(adv?'（1勝アドバンテージ込み）':'');
+ return {kind,caption:c.year+'年 '+caption+' 第'+trace.game+'戦',items:[{title,name,winner,own:club===winner,detail,mvp}]};
+}
+function titleHTML582(m,animate=false){
+ if(!m?.items?.length)return '';
+ const e=escape252,own=m.items.some(x=>x.own);
+ const rows=m.items.map(x=>'<div class="titleItem582'+(x.own?' titleOwn582':'')+'"><div class="titleLine582"><strong class="celebrationRecord4160">'+e(x.title)+'</strong><b class="titleTeam582">'+e(x.name)+'</b>'+(x.own?'<span class="titleOwnMark582">自球団</span>':m.kind==='league'&&x.sameGame===false?'<span class="titleOwnMark582">同日確定</span>':'')+'</div>'+(x.detail?'<small class="titleDetail582">'+e(x.detail)+'</small>':'')+(x.mvp?'<small class="titleDetail582">シリーズMVP：'+e(x.mvp)+'</small>':'')+'</div>').join('');
+ return '<section class="titleCard582 '+(own?'titleGold582':'titleNeutral582')+(animate?' titleFlash582':'')+'"'+(animate?' role="status"':' aria-label="優勝・シリーズ結果"')+'><small class="titleCaption582">'+e(m.caption)+'</small>'+rows+'</section>';
+}
+function titleModelForFinal582(g){
+ if(!s||!g)return null;
+ if(replay?.post4216&&replay.g===g&&replayDone580(replay))return titleSeriesModel582(replay.post4216,s.club);
+ if(g.postNames4216)return null;
+ return titleLeagueModel582(s,g);
+}
+function titleVoice582(g){
+ const m=titleModelForFinal582(g);if(!m)return '';
+ return (m.kind==='league'&&m.items.some(x=>!x.sameGame)?'同日の優勝確定情報。':'')+m.items.map(x=>x.name+'、'+x.title.replace(/！/g,'')+'！'+(x.own?'おめでとうございます！':'')).join(' ');
+}
+function placeTitle582(host,m,animate=false){
+ if(!host||!m)return false;
+ host.querySelectorAll('.titleCard582,.leagueScene4163,.japanScene4164').forEach(el=>el.remove());
+ const anchor=host.querySelector('.finishScene580');
+ if(anchor)anchor.insertAdjacentHTML('afterend',titleHTML582(m,animate));
+ else host.insertAdjacentHTML('afterbegin',titleHTML582(m,animate));
+ return true;
+}
+const titleReplays582=new WeakSet();
+const drawWatchBefore582=drawWatch;
+drawWatch=function(...args){
+ const r=drawWatchBefore582.apply(this,args),session=replay;
+ if(live||!replayDone580(session)||!s)return r;
+ const root=$('results'),m=session.post4216?titleSeriesModel582(session.post4216,s.club):titleLeagueModel582(s,session.g);
+ if(!root||!m)return r;
+ const animate=!titleReplays582.has(session);titleReplays582.add(session);
+ placeTitle582(root,m,animate);
+ return r;
+};
+const resultBefore582=result266;
+result266=function(...args){
+ const r=resultBefore582.apply(this,args);
+ if(!s||live||replay||currentTab!==1)return r;
+ const v=postState4216(),games=s.results266||[],row=v.kind==='regular'?null:postRows4216(s,v.year,v.kind)[v.index],
+  g=v.kind==='regular'?(games[resultIndex266]||games.at(-1)):row?.g,host=$(v.kind==='regular'?'result266':'postSelected551');
+ const m=row?titleSeriesModel582(row,s.club):titleLeagueModel582(s,g);
+ if(!m||!host)return r;
+ const animate=!!host.querySelector('.finishScene580.finishAnimate580');
+ if(row)$('result266')?.querySelectorAll('.japanScene4164').forEach(el=>el.remove());
+ placeTitle582(host,m,animate);return r;
+};
+// Show the final championship on the existing postseason home area as well.
+// No popups, no delays, and no repeated sound on redraw or automatic progression.
+const renderBefore582=render;
+render=function(...args){
+ const r=renderBefore582.apply(this,args);
+ if(!s||live||replay||autoScope41113||auto156!==null&&deferredRender2920||s.offStage||s.day!==seasonLength493(s.teams))return r;
+ const host=$('postHome331'),rows=postRows4216(s,s.year,'japan'),m=titleSeriesModel582(rows.at(-1),s.club);
+ if(host&&m?.kind==='final')placeTitle582(host,m,false);
+ return r;
+};
 
 if(isLeagueEntry501()){
  showLeagueEntry501();

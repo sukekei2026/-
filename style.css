@@ -719,3 +719,18 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 @keyframes finishEnter580{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 #results .watchCompact573>.finishReturn580{grid-column:1/-1}
 @media(prefers-reduced-motion:reduce){#results .finishAnimate580{animation:none}}
+
+/* 5.0.82: short, record-driven championship cards in the existing result flow. */
+.titleCard582{--title-bg:#eef4f8;--title-border:#a8bdcc;--title-fg:#263f54;--title-muted:#435f73;display:grid;gap:5px;min-width:0;box-sizing:border-box;margin:6px 0;padding:8px 10px;background:var(--title-bg);color:var(--title-fg);border:1px solid var(--title-border);border-left:4px solid var(--title-border);border-radius:7px;line-height:1.35;overflow-wrap:anywhere}
+.titleCard582.titleGold582{--title-bg:#fff4d8;--title-border:#ca963d;--title-fg:#67400c;--title-muted:#72521b;background:linear-gradient(112deg,#fff9e9,#ffebbc)}
+.titleCard582 .titleCaption582{font-size:.72rem;font-weight:700;color:var(--title-muted)}
+.titleCard582 .titleItem582{display:grid;gap:3px;min-width:0}
+.titleCard582 .titleItem582+.titleItem582{border-top:1px solid var(--title-border);padding-top:5px}
+.titleCard582 .titleLine582{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:baseline}
+.titleCard582 .titleLine582 .celebrationRecord4160{font-size:.97rem;font-weight:900;color:var(--title-fg)}
+.titleCard582 .titleTeam582{font-size:.88rem;font-weight:800;color:var(--title-fg)}
+.titleCard582 .titleOwnMark582{font-size:.68rem;font-weight:700;border:1px solid var(--title-border);border-radius:4px;padding:0 4px;background:#ffffff90;color:var(--title-fg)}
+.titleCard582 .titleDetail582{font-size:.75rem;color:var(--title-muted)}
+.titleCard582.titleFlash582{animation:titleEnter582 .55s ease-out both}
+@keyframes titleEnter582{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.titleCard582.titleFlash582{animation:none}}
