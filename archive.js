@@ -231,8 +231,31 @@ async function sealImportedHistory5108(world,onProgress){
  }
  onProgress?.(total,total);
 }
+// The prepared major validator reads only the keys and completion flags
+// for past postseasons. Keep this season intact. Never replace the JSON
+// used for the manifest, compression, custom validators or disk writes.
+function majorSnapshot5118(world){
+ const posts=world.cs330;
+ if(!world.majorLive42312||!Number.isSafeInteger(world.year)||!posts||
+    Object.getPrototypeOf(posts)!==Object.prototype||typeof posts.toJSON==='function'||
+    typeof world.toJSON==='function')return null;
+ const years=Object.keys(posts),summary=Object.create(null);
+ if(years.length<10)return null;
+ for(const y of years){
+  const row=Object.getOwnPropertyDescriptor(posts,y)?.value;
+  if(!/^\d{4,}$/.test(y)||Number(y)>world.year||!row||typeof row!=='object'||
+     Array.isArray(row)||typeof row.toJSON==='function')return null;
+  if(y===String(world.year)){summary[y]=row;continue;}
+  const done=Object.getOwnPropertyDescriptor(row,'done');
+  if(!done?.enumerable||typeof done.value!=='boolean')return null;
+  summary[y]={done:done.value};
+ }
+ const validation=JSON.stringify({...world,cs330:summary});
+ return {current:JSON.stringify(world),validation};
+}
 function prepareAnnual4227(world,sealCompleted=false){
- const p=splitArchive308(world), current=JSON.stringify(p.current), rows={};
+ const p=splitArchive308(world),snapshot=majorSnapshot5118(p.current);
+ const current=snapshot?.current??JSON.stringify(p.current),rows={};
  let length=current.length,archiveChars=0,hasCurrent=current.length>2,sealedChars=0,sealedCount=0;
  for(const [field,items] of Object.entries(p.archives)){
   // Array entries use the same null fallback as JSON.stringify(array), including holes.
@@ -268,7 +291,7 @@ function prepareAnnual4227(world,sealCompleted=false){
   hasCurrent=true;rows[field]=Object.freeze(values);
  }
  savePerf4227.prepared++;savePerf4227.archiveChars+=archiveChars;
- return Object.freeze({[preparedBrand4227]:true,current,rows:Object.freeze(rows),length,archiveChars});
+ return Object.freeze({[preparedBrand4227]:true,current,validation:snapshot?.validation,rows:Object.freeze(rows),length,archiveChars});
 }
 function fullRaw4227(raw){
  if(!isPrepared4227(raw))return raw;
@@ -400,7 +423,8 @@ async function saveAnnual3016(raw,db,validate=valid,trace=null){
  const prepared=isPrepared4227(raw);
  // The production slot validators inspect only current fields (teams, schedule, slot, year/day).
  // Explicit imports/diagnostic callers using complete JSON continue to validate the full world.
- let world=JSON.parse(prepared?raw.current:raw);
+ const compact=prepared&&majorMode42312&&validate===valid&&raw.validation;
+ let world=JSON.parse(compact||(prepared?raw.current:raw));
  const p=prepared?null:splitArchive308(world),c=prepared?raw.current:JSON.stringify(p.current);
  const ok=prepared&&majorMode42312&&world.majorLive42312&&validate===valid?validMajorLive42312(world,raw.rows.history||[]):validate(world);
  if(!ok||!Number.isSafeInteger(world.savedAt271)||world.savedAt271<=0)throw Error('Invalid world');
