@@ -31,14 +31,14 @@ function read271(){return new Promise((resolve,reject)=>{let r=db271.transaction
 function write271(raw){return new Promise((resolve,reject)=>{let t=db271.transaction('world','readwrite');t.objectStore('world').put(raw,'current');t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);});}
 async function encode298(raw){
  if(typeof CompressionStream!=='function')return raw;
- try{let stream=new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'));let blob=await new Response(stream).blob();return blob.size<raw.length?blob:raw;}catch(e){return raw;}
+ try{let stream=new Response(raw).body.pipeThrough(new CompressionStream('gzip'));let blob=await new Response(stream).blob();return blob.size<raw.length?blob:raw;}catch(e){return raw;}
 }
 // Recovery DB only: gzip in memory, persist inline byte arrays, not Blob files.
 // Format-3 manifests and archive hashes remain over the original JSON.
 function packedBytes42321(x){return x?.format==='gzip-bytes42321'&&ArrayBuffer.isView(x.bytes)&&Object.prototype.toString.call(x.bytes)==='[object Uint8Array]';}
 async function encodeBytes42321(raw){
  if(typeof CompressionStream!=='function'||typeof DecompressionStream!=='function')throw Error('復元用の圧縮APIが利用できません');
- const stream=new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'));
+ const stream=new Response(raw).body.pipeThrough(new CompressionStream('gzip'));
  const bytes=new Uint8Array(await new Response(stream).arrayBuffer());
  return {format:'gzip-bytes42321',bytes};
 }
@@ -337,4 +337,36 @@ async function restoreStorage307(input){
 }
 
 async function parseBackup41123(file,validator){const x=JSON.parse(await file.text());if(!validator(x)||!Number.isInteger(x.year)||!Number.isInteger(x.club)||x.club<0||x.club>=x.teams.length||x.teams.some(t=>t.players.some(p=>!p||!Array.isArray(p.a)||!Number.isFinite(p.id))))throw Error('保存形式または保存枠が一致しません（検証バックアップは安全復元を使用）');return x;}
-function backupBlob41123(w){return new Blob([JSON.stringify(w)],{type:'application/json'});}
+function backupBlob41123(w){
+ const options={type:'application/json'};
+ if(!Array.isArray(w?.history)||w.history.length<10||typeof w.toJSON==='function')
+  return new Blob([JSON.stringify(w)],options);
+ // Preserve JSON.stringify key order and array nulls. Encode each completed
+ // season immediately so the whole history never needs a single UTF-16 string.
+ const parts=['{'];
+ for(const key of Object.keys(w)){
+  if(key==='history'){
+   parts.push(parts.length>1?',':'','"history":[');
+   for(let i=0;i<w.history.length;i++){
+    if(i)parts.push(',');
+    parts.push(new Blob([JSON.stringify(w.history[i])??'null']));
+   }
+   parts.push(']');
+  }else if(key==='cs330'&&w.cs330&&Object.getPrototypeOf(w.cs330)===Object.prototype&&typeof w.cs330.toJSON!=='function'){
+   parts.push(parts.length>1?',':'','"cs330":{');
+   let comma='';
+   for(const year of Object.keys(w.cs330)){
+    const raw=JSON.stringify(w.cs330[year]);
+    if(raw===undefined)continue;
+    parts.push(comma,JSON.stringify(year),':',new Blob([raw]));
+    comma=',';
+   }
+   parts.push('}');
+  }else{
+   const raw=JSON.stringify(w[key]);
+   if(raw!==undefined)parts.push(parts.length>1?',':'',JSON.stringify(key),':',raw.length>1000000?new Blob([raw]):raw);
+  }
+ }
+ parts.push('}');
+ return new Blob(parts,options);
+}
