@@ -734,3 +734,13 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 .titleCard582.titleFlash582{animation:titleEnter582 .55s ease-out both}
 @keyframes titleEnter582{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.titleCard582.titleFlash582{animation:none}}
+
+/* 5.0.83 — compact farewell record, shared by live/replay/result. */
+.farewellCard583{margin:6px 0;padding:6px 9px;border:1px solid #af8852;border-radius:8px;background:#302b24;color:#fff1d0;line-height:1.35;font-size:.83rem;min-width:0;overflow-wrap:anywhere}
+.farewellHeading583{color:#f3c778;font-size:.72rem;font-weight:750;letter-spacing:.025em;margin-bottom:3px}
+.farewellRow583{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px;min-width:0}
+.farewellRow583+.farewellRow583{border-top:1px solid #856c493d;margin-top:4px;padding-top:4px}
+.farewellRow583 strong{font-size:.9rem;color:#fff3da}.farewellStatus583{color:#f5ca82;font-weight:700}
+.farewellDetail583{flex-basis:100%;color:#fff1d0}.farewellStat583{color:#ebd6b0;font-variant-numeric:tabular-nums}
+.farewellRow583 small{font-size:.7rem;color:#e7d6bb}
+@media(max-width:600px){.farewellCard583{padding:5px 7px;margin:4px 0}.farewellRow583{gap:1px 6px}}
