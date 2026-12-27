@@ -1,4 +1,4 @@
-const releaseVersion563='579';
+const releaseVersion563='580';
 function farewellSub4132(f,l,used,slot,bases,positions){if(slot<0||used.has(f.p))return false;const old=l[slot];l[slot]=f.p;used.add(f.p);f.p.g++;if(positions[slot]==='DH')f.p.dh244=(f.p.dh244||0)+1;if(bases)for(let i=0;i<bases.length;i++)if(bases[i]===old)bases[i]=f.p;f.done=true;return true;}
 const $=id=>document.getElementById(id);let s;const rand=n=>Math.floor(Math.random()*n),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),normal=()=>Array.from({length:6},()=>Math.random()).reduce((a,b)=>a+b,0)-3;const ability=(bias)=>clamp(Math.round(50+normal()*19+bias),1,100);const surn=['高瀬','藤原','神谷','佐伯','小林','松田','山本','黒川','大野','森川','石田','水野','岡崎','三浦','岸本','杉浦','相沢','川瀬','村井','早川','坂口','長谷川','北村','安藤'];const given=['蓮','悠斗','大輝','颯太','直樹','拓海','健太','翔','一樹','陽介','亮','陸','和也','誠','隼人','航','修平','蒼','隆志','駿'];
 function create(){let used=new Set();let teams=names.map((name,t)=>{let bias=normal()*5;let players=Array.from({length:30},(_,i)=>{let n;do{n=surn[rand(surn.length)]+' '+given[rand(given.length)]}while(used.has(n));used.add(n);let p=i>=18;let a=Array.from({length:p?7:8},()=>ability(bias));return {id:t*30+i,name:n,age:18+rand(21),pos:p?'投':['捕','一','二','三','遊','左','中','右','外'][i%9],a,est:a.map(x=>clamp(x+rand(15)-7,1,100)),pa:0,ab:0,h:0,hr:0,bb:0,k:0,rbi:0,tb:0,outs:0,er:0,pk:0,pbb:0,ph:0,g:0,w:0,l:0};});return {name,players,w:0,l:0,d:0,rf:0,ra:0};});return {version:1,day:0,club:0,teams,schedule:schedule(),last:[]};}
@@ -2756,10 +2756,10 @@ let voiceMode461='manual',voiceMute461=0;
 function speak461(text){if(!text||voiceMute461||voiceMode461==='fast'||document.hidden||!audioPrefs460.voice||!audioPrefs460.voiceVolume||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;try{if(audioUtterance460)window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.volume=audioPrefs460.voiceVolume/100;u.rate=audioRate465;audioUtterance460=u;u.onend=u.onerror=()=>{if(audioUtterance460===u)audioUtterance460=null;};window.speechSynthesis.speak(u);}catch(e){audioUtterance460=null;}}
 function watchLogs461(){return live?live.frame?.logs||[]:replay?replay.g.logs.slice(0,replay.i):[];}
 function playText461(x){if(!x)return '';const ev=x.event==='本塁打'?'ホームラン':x.event;return (x.batOrder461?x.batOrder461+'番、':'')+(x.b||'')+'、'+ev+'。'+(x.sc?x.sc+'点入りました。':'')+(x.outs>=3?' スリーアウト。'+x.inn+'回'+(x.side?'裏':'表')+'終了。':'');}
-function resultText461(g){return g?'試合終了。'+(g.postNames4216?.[g.a]??names[g.a])+'、'+g.ar+'対'+g.hr+'、'+(g.postNames4216?.[g.h]??names[g.h])+'。':'';}
+function resultText461(g){return finishVoice580(g);}
 const watchStart461=watchStart;watchStart=function(...a){const old=live;const r=watchStart461(...a);if(!old&&live){voiceMode461='manual';speak461('プレイボール。'+s.teams[live.pair[1]].name+'対'+s.teams[live.pair[0]].name+'。'+(live.frame?.batter?'先頭打者、'+live.frame.batter+'。':''));}return r;};
 const replayStart461=replayStart;replayStart=function(...a){const r=replayStart461(...a);if(replay){voiceMode461='manual';speak461('再観戦を開始します。プレイボール。');}return r;};
-const stepBase461=stepWatch;stepWatch=function(...a){const active=live||replay;if(!active)return stepBase461(...a);const before=watchLogs461().length,oldReplay=replay?.g,wasFast=voiceMode461==='fast';const r=stepBase461(...a);if(wasFast)return r;if(live||replay){const rows=watchLogs461().slice(before);if(rows.length)speak461([...rows.map(playText461),...(replay?.post4216&&replay.i===replay.g.logs.length?[resultText461(replay.g)]:[])].join(' '));}else{const g=oldReplay||s.last?.find(g=>g.h===s.club||g.a===s.club);const rows=g?.logs?.slice(before)||[];speak461([...rows.map(playText461),resultText461(g)].join(' '));}return r;};
+const stepBase461=stepWatch;stepWatch=function(...a){const active=live||replay;if(!active)return stepBase461(...a);const before=watchLogs461().length,oldReplay=replay?.g,wasFast=voiceMode461==='fast';const r=stepBase461(...a);if(wasFast)return r;if(live||replay){const rows=watchLogs461().slice(before);if(rows.length)speak461([...rows.map(playText461),...(replay&&replay.i===replay.g.logs.length?[resultText461(replay.g)]:[])].join(' '));}else{if(oldReplay&&before>=oldReplay.logs?.length)return r;const g=oldReplay||s.last?.find(g=>g.h===s.club||g.a===s.club);const rows=g?.logs?.slice(before)||[];speak461([...rows.map(playText461),resultText461(g)].join(' '));}return r;};
 const stopBase461=stopWatch;stopWatch=function(){stopBase461();audioStop460();voiceMode461='manual';};
 const autoBase461=autoWatch;autoWatch=function(ms){autoBase461(ms);voiceMode461=ms<500?'fast':'normal';if(voiceMode461==='normal'&&audioPrefs460.voice&&audioPrefs460.voiceVolume){clearInterval(timer);timer=setInterval(()=>{if(!document.hidden&&!audioUtterance460)stepWatch();},900);}};
 const skipBase461=skipWatch;skipWatch=function(...a){voiceMute461++;audioStop460();try{return skipBase461(...a);}finally{voiceMute461--;}};
@@ -2810,8 +2810,8 @@ playText461=function(x,index,rows){let text=playSpecialBase464(x,index,rows);if(
 };
 const resultSpecialBase464=resultText461;
 resultText461=function(g){let text=resultSpecialBase464(g);if(!g||!Array.isArray(g.box266)||g.box266.length!==2)return text;const boxes=g.box266;
- for(let i=0;i<2;i++){const own=i?g.ar:g.hr,opp=i?g.hr:g.ar,team=names[i?g.a:g.h],bat=boxes[i].filter(p=>p.pos!=='投'),other=boxes[1-i].filter(p=>p.pos!=='投'),pitch=boxes[i].filter(p=>p.pos==='投'&&p.outs>0);for(const p of bat)if(p.h>=3)text+=p.name+'、'+p.h+'安打、猛打賞です。';
- if(own>opp&&opp===0){const hits=other.reduce((n,p)=>n+(p.h||0),0),outs=pitch.reduce((n,p)=>n+p.outs,0);text+=team+'、完封勝利！';if(hits===0&&outs>=27&&pitch.length===1){const p=pitch[0],logs=g.logs||[],op=logs.filter(x=>x.side===(i?1:0));const reached=op.some(x=>x.bases?.some(Boolean)||/四球|死球|失策|振り逃げ/.test(x.event||''));const pa=other.reduce((n,p)=>n+(p.pa||0),0);text+=p.name+'、'+(!reached&&pa===outs?'完全試合':'ノーヒットノーラン')+'達成！';}}
+ for(let i=0;i<2;i++){const own=i?g.ar:g.hr,opp=i?g.hr:g.ar,team=finishNames580(g,null,i?g.a:g.h)??'球団名不明',bat=boxes[i].filter(p=>p.pos!=='投'),other=boxes[1-i].filter(p=>p.pos!=='投'),pitch=boxes[i].filter(p=>p.pos==='投'&&p.outs>0);for(const p of bat)if(p.h>=3)text+=p.name+'、'+p.h+'安打、猛打賞です。';
+ if(own>opp&&opp===0){const hits=other.reduce((n,p)=>n+(p.h||0),0),outs=pitch.reduce((n,p)=>n+p.outs,0);if(!text.includes('完封勝利'))text+=team+'、完封勝利！';if(hits===0&&outs>=27&&pitch.length===1){const p=pitch[0],logs=g.logs||[],op=logs.filter(x=>x.side===(i?1:0));const reached=op.some(x=>x.bases?.some(Boolean)||/四球|死球|失策|振り逃げ/.test(x.event||''));const pa=other.reduce((n,p)=>n+(p.pa||0),0);text+=p.name+'、'+(!reached&&pa===outs?'完全試合':'ノーヒットノーラン')+'達成！';}}
  }
  for(const p of g.farewell452||[])if(p.appeared)text+=p.name+'選手、引退試合。長年のご活躍、お疲れさまでした。';return text;
 };
@@ -4272,12 +4272,12 @@ function walkoff4162(logs,end){
  return x;
 }
 function walkoffCard4162(g,x){
- const card=document.createElement('div');card.className='celebration4160 walkoff4162 celebrationNew4160';card.setAttribute('role','status');
+ const card=document.createElement('div'),name=id=>finishNames580(g,null,id)??'球団名不明';card.className='celebration4160 walkoff4162 celebrationNew4160';card.setAttribute('role','status');
  const label=x.event==='本塁打'?'サヨナラ本塁打！':/安打|塁打/.test(x.event)?'サヨナラタイムリー！':'サヨナラ勝利！';
- for(const [cls,txt] of [['celebrationLabel4160',x.inn+'回裏・試合終了'],['celebrationRecord4160',label],['celebrationName4160',s.teams[g.h].name+' 勝利'],['celebrationLabel4160',x.b+' ／ '+x.event],['celebrationName4160',s.teams[g.a].name+' '+x.runs[0]+' − '+x.runs[1]+' '+s.teams[g.h].name]]){const el=document.createElement('div');el.className=cls;el.textContent=txt;card.append(el);}return card;
+ for(const [cls,txt] of [['celebrationLabel4160',x.inn+'回裏・試合終了'],['celebrationRecord4160',label],['celebrationName4160',name(g.h)+' 勝利'],['celebrationLabel4160',x.b+' ／ '+x.event],['celebrationName4160',name(g.a)+' '+x.runs[0]+' − '+x.runs[1]+' '+name(g.h)]]){const el=document.createElement('div');el.className=cls;el.textContent=txt;card.append(el);}return card;
 }
 // Result rendering owns the walk-off card; do not prepend a second card on finish.
-const draw4162=drawWatch;drawWatch=function(){const r=draw4162();if(replay){const x=walkoff4162(replay.g.logs,replay.i);const root=$('results');if(x&&root){const anchor=root.querySelector('.watchSituation4156');if(anchor)anchor.after(walkoffCard4162(replay.g,x));else root.prepend(walkoffCard4162(replay.g,x));stopWatch();}}return r;};
+const draw4162=drawWatch;drawWatch=function(){const r=draw4162();if(replay&&replay.i===replay.g.logs.length&&!replay.pitch579){const x=walkoff4162(replay.g.logs,replay.i);const root=$('results');if(x&&root){const anchor=root.querySelector('.watchSituation4156');if(anchor)anchor.after(walkoffCard4162(replay.g,x));else root.prepend(walkoffCard4162(replay.g,x));stopWatch();}}return r;};
 const result4162=result266;result266=function(){const r=result4162();const games=s.results266||[],g=games[resultIndex266]||games.at(-1)||s.last.find(x=>x.h===s.club||x.a===s.club);const x=walkoff4162(g?.logs,g?.logs?.length);if(x)$('result266')?.prepend(walkoffCard4162(g,x));return r;};
 
 // 4.16.3: use existing official clinch events, scoped to the selected game day.
@@ -4671,7 +4671,7 @@ economyDay=wrap4206('経営日次',economyDay);farmDay=wrap4206('二軍日次',f
 render=wrap4206('画面更新要求（省略含む）',render);persist271=wrap4206('保存準備要求',persist271);
 const write4206=write271;write271=async function(raw){const d=diag4206,t=performance.now();try{return await write4206(raw);}catch(e){if(d&&diag4206===d)d.fail++;throw e;}finally{if(d&&diag4206===d){metric4206(d,'非同期保存（待ち時間含む）',performance.now()-t);d.chars=typeof raw==='string'||isPrepared4227(raw)?raw.length:0;}}};
 function startPerf4206(){if(!devMode41135||!s||!idle4113())return;diag4206={rows:{},fail:0,chars:0,year:s.year,day:s.day,start:performance.now(),skipped:autoDraw485.skipped,full:autoDraw485.full,annualSkipped:annualPerf4207.skipped,annualChecked:annualPerf4207.checked,hashHits:annualPerf481.hits,hashMisses:annualPerf481.misses,hashHitChars:annualPerf481.hitChars,hashMissChars:annualPerf481.missChars,viewSkipped4213:viewPerf4213.skipped,viewOpened4213:viewPerf4213.opened,colorBuilt:colorPerf4211.built,colorReused:colorPerf4211.reused};$('perfReport4206').value='計測開始：'+s.year+'年 '+s.day+'試合日';$('perfMsg4206').textContent='通常の進行を行ってください。';}
-function reportPerf4206(capacity){const out=$('perfReport4206'),d=diag4206;if(!devMode41135||!s||!idle4113()){out.value='進行・保存終了後に実行してください。';return;}if(!d){out.value='先に計測開始を押してください。';return;}const lines=['Ver.5.0.79 長期処理負荷診断',`${s.teams.length}球団 / ${d.year}年 ${d.day}日 → ${s.year}年 ${s.day}日`,`保存済み年度 ${(s.history||[]).length} / 経過 ${(performance.now()-d.start).toFixed(0)}ms（操作待ち含む）`];for(const [k,a] of Object.entries(d.rows))lines.push(`${k}：${a.calls}回 / 合計 ${a.total.toFixed(1)}ms / 平均 ${(a.total/a.calls).toFixed(1)}ms / 最大 ${a.max.toFixed(1)}ms${a.units!==a.calls?' / '+a.units+'試合日 / 日平均 '+(a.total/a.units).toFixed(1)+'ms':''}`);lines.push(`保存失敗 ${d.fail}回 / 直近保存JSON ${d.chars.toLocaleString()}文字`,`全描画省略 ${autoDraw485.skipped-d.skipped}回 / 全描画要求 ${autoDraw485.full-d.full}回`);lines.push(`年度記録の再読込省略 ${annualPerf4207.skipped-d.annualSkipped}件 / 照合対象 ${annualPerf4207.checked-d.annualChecked}件`);lines.push(`年度ハッシュ再利用 ${annualPerf481.hits-d.hashHits}件 / 新規計算 ${annualPerf481.misses-d.hashMisses}件`);lines.push(`年度ハッシュ再利用文字数 ${(annualPerf481.hitChars-d.hashHitChars).toLocaleString()} / 新規計算文字数 ${(annualPerf481.missChars-d.hashMissChars).toLocaleString()} / キャッシュ保持 ${(annualPerf481.chars).toLocaleString()}文字`);lines.push(`色分け索引作成 ${colorPerf4211.built-d.colorBuilt}回 / 再利用 ${colorPerf4211.reused-d.colorReused}回`);lines.push(`個別画面描画省略 ${viewPerf4213.skipped-d.viewSkipped4213}回 / 閲覧時更新 ${viewPerf4213.opened-d.viewOpened4213}回`);if(capacity){try{const t=performance.now();for(const h of s.history||[])lines.push(`${h.year}年 年度記録 ${(new Blob([JSON.stringify(h)]).size/1024).toFixed(1)} KiB`);lines.push(`容量集計 ${(performance.now()-t).toFixed(1)}ms（進行計測外）`);}catch(e){lines.push('容量集計失敗：'+e.message);}}lines.push('各処理は入れ子のため合算不可。温度・実メモリ・CPU使用率は未計測。セーブ内容の変更なし。');out.value=lines.join('\n');$('perfMsg4206').textContent='集計完了';}
+function reportPerf4206(capacity){const out=$('perfReport4206'),d=diag4206;if(!devMode41135||!s||!idle4113()){out.value='進行・保存終了後に実行してください。';return;}if(!d){out.value='先に計測開始を押してください。';return;}const lines=['Ver.5.0.80 長期処理負荷診断',`${s.teams.length}球団 / ${d.year}年 ${d.day}日 → ${s.year}年 ${s.day}日`,`保存済み年度 ${(s.history||[]).length} / 経過 ${(performance.now()-d.start).toFixed(0)}ms（操作待ち含む）`];for(const [k,a] of Object.entries(d.rows))lines.push(`${k}：${a.calls}回 / 合計 ${a.total.toFixed(1)}ms / 平均 ${(a.total/a.calls).toFixed(1)}ms / 最大 ${a.max.toFixed(1)}ms${a.units!==a.calls?' / '+a.units+'試合日 / 日平均 '+(a.total/a.units).toFixed(1)+'ms':''}`);lines.push(`保存失敗 ${d.fail}回 / 直近保存JSON ${d.chars.toLocaleString()}文字`,`全描画省略 ${autoDraw485.skipped-d.skipped}回 / 全描画要求 ${autoDraw485.full-d.full}回`);lines.push(`年度記録の再読込省略 ${annualPerf4207.skipped-d.annualSkipped}件 / 照合対象 ${annualPerf4207.checked-d.annualChecked}件`);lines.push(`年度ハッシュ再利用 ${annualPerf481.hits-d.hashHits}件 / 新規計算 ${annualPerf481.misses-d.hashMisses}件`);lines.push(`年度ハッシュ再利用文字数 ${(annualPerf481.hitChars-d.hashHitChars).toLocaleString()} / 新規計算文字数 ${(annualPerf481.missChars-d.hashMissChars).toLocaleString()} / キャッシュ保持 ${(annualPerf481.chars).toLocaleString()}文字`);lines.push(`色分け索引作成 ${colorPerf4211.built-d.colorBuilt}回 / 再利用 ${colorPerf4211.reused-d.colorReused}回`);lines.push(`個別画面描画省略 ${viewPerf4213.skipped-d.viewSkipped4213}回 / 閲覧時更新 ${viewPerf4213.opened-d.viewOpened4213}回`);if(capacity){try{const t=performance.now();for(const h of s.history||[])lines.push(`${h.year}年 年度記録 ${(new Blob([JSON.stringify(h)]).size/1024).toFixed(1)} KiB`);lines.push(`容量集計 ${(performance.now()-t).toFixed(1)}ms（進行計測外）`);}catch(e){lines.push('容量集計失敗：'+e.message);}}lines.push('各処理は入れ子のため合算不可。温度・実メモリ・CPU使用率は未計測。セーブ内容の変更なし。');out.value=lines.join('\n');$('perfMsg4206').textContent='集計完了';}
 async function copyPerf4206(){const out=$('perfReport4206');try{await navigator.clipboard.writeText(out.value);$('perfMsg4206').textContent='コピーしました。';}catch(e){out.focus();out.select();$('perfMsg4206').textContent='選択した内容をコピーしてください。';}}
 
 // 4.20.7.1: restore test backups into a new, isolated recovery namespace.
@@ -4766,7 +4766,7 @@ function saveReport42151(){
   ...(a.rows==null?[]:['年度記録 '+a.rows+'件 / 新規書込 '+(a.writes??'未確定')+'件 / 現在部分 '+a.currentChars.toLocaleString()+'文字']),
   ...a.attempts.map(x=>x.stage+'：'+x.error.name+' / '+x.error.message)
  ];};
- return ['Ver.5.0.79 保存状態・エラー診断',
+ return ['Ver.5.0.80 保存状態・エラー診断',
   s? s.year+'年 '+s.day+'試合日 / '+s.teams.length+'球団 / 保存済み年度 '+(s.history||[]).length:'データ未読込',
   '保存状態：'+(saveFailed291?'失敗・停止':saveBusy291||saveJob291?'保存中':'待機')+' / IndexedDB '+(db271?'利用可':'利用不可'),
   'メイン保存結果：'+primaryStatus3014,'年度別保存結果：'+deltaStatus3015,
@@ -6962,7 +6962,7 @@ const initBefore42312=init;init=function(){
  const h=$('japanHistoryPanel342');if(h){h.hidden=false;const el=h.querySelector('summary');if(el)el.textContent='歴代世界一・ワールドシリーズMVP';}
 };
 function majorLiveAudit42312(w){
- const time=performance.now(),lines=['Ver.5.0.79 メジャー版実進行診断',w.year+'年 / '+w.day+'試合日 / '+w.teams.length+'球団'],check=(v,k)=>{lines.push(k+'：'+(v?'正常':'要確認'));if(!v)throw Error(k);};
+ const time=performance.now(),lines=['Ver.5.0.80 メジャー版実進行診断',w.year+'年 / '+w.day+'試合日 / '+w.teams.length+'球団'],check=(v,k)=>{lines.push(k+'：'+(v?'正常':'要確認'));if(!v)throw Error(k);};
  try{
   if(!majorWorld42312(w)){lines.push('旧セーブは保護されています。メジャー版独立検証枠で実行してください。');return lines.join('\n');}
   check(majorMode42312&&saveKey41126()===(majorRecovery42322?standardSlot534('major').key:majorRecovery42321?'baseball-major42321-recovery':'baseball-major42312')&&expandedDB41128()===majorDbName42321()&&(!db271||db271.name===activeDB534()),'独立保存枠');
@@ -7230,7 +7230,7 @@ function majorBalanceData42316(w){
  return {years,current,agesGrowth,typeGrowth,draftDup,draftMissing};
 }
 function majorBalanceReport42316(w){
- const d=majorBalanceData42316(w),fmt=balFmt42316,money=balMoney42316,c=d.current,lines=['Ver.5.0.79 メジャー版 長期バランス実測診断',w.year+'年 '+w.day+'試合日 / 30球団 / 保存済み '+d.years.length+'年度','【現在の保有戦力】', '保有 '+c.count+'人（球団 '+c.min+'〜'+c.max+'人） / 一軍 '+c.first+'人 / 平均年齢 '+fmt(c.avgAge,1)+'歳 / 24歳以下 '+c.young+'人 / 35歳以上 '+c.old+'人 / 40歳以上 '+c.age40+'人','平均能力（球速除外）野手 '+fmt(c.abilityBat)+' / 投手 '+fmt(c.abilityPit)+' / 有効 '+c.abilityN+'/'+c.count+'人 / 現在故障 '+c.injured+'人','平均総年俸 '+money(c.pay)+'億円（'+c.payN+'球団） / 平均資金 '+money(c.finance.cash)+'億円 / 資金最少 '+money(c.finance.min)+'億円 / 最大 '+money(c.finance.max)+'億円','成長タイプ '+Object.entries(c.types).map(([k,v])=>k+' '+v+'人').join(' / '),'【保存済み年度：公式戦実績・年齢】'];
+ const d=majorBalanceData42316(w),fmt=balFmt42316,money=balMoney42316,c=d.current,lines=['Ver.5.0.80 メジャー版 長期バランス実測診断',w.year+'年 '+w.day+'試合日 / 30球団 / 保存済み '+d.years.length+'年度','【現在の保有戦力】', '保有 '+c.count+'人（球団 '+c.min+'〜'+c.max+'人） / 一軍 '+c.first+'人 / 平均年齢 '+fmt(c.avgAge,1)+'歳 / 24歳以下 '+c.young+'人 / 35歳以上 '+c.old+'人 / 40歳以上 '+c.age40+'人','平均能力（球速除外）野手 '+fmt(c.abilityBat)+' / 投手 '+fmt(c.abilityPit)+' / 有効 '+c.abilityN+'/'+c.count+'人 / 現在故障 '+c.injured+'人','平均総年俸 '+money(c.pay)+'億円（'+c.payN+'球団） / 平均資金 '+money(c.finance.cash)+'億円 / 資金最少 '+money(c.finance.min)+'億円 / 最大 '+money(c.finance.max)+'億円','成長タイプ '+Object.entries(c.types).map(([k,v])=>k+' '+v+'人').join(' / '),'【保存済み年度：公式戦実績・年齢】'];
  for(const y of d.years){const a=y.stats;lines.push(y.year+'年：'+y.days+'試合日 / 打率 '+fmt(a.avg,3)+' / 出塁率 '+fmt(a.obp,3)+' / OPS '+fmt(a.ops,3)+' / 防御率 '+fmt(a.era)+' / WHIP '+fmt(a.whip)+' / 得点 '+fmt(a.runs)+' / HR '+fmt(a.hr)+' / SB '+fmt(a.sb)+' / 失策 '+fmt(a.err),
  '  3割 '+a.avg300+'/'+a.qualifiedBat+'人 / 30HR '+a.hr30+'人 / 30SB '+a.sb30+'人 / 防御率2未満 '+a.era2+'/'+a.qualifiedPit+'人 / 勝率 '+fmt(a.rateMin,3)+'〜'+fmt(a.rateMax,3)+' / 平均年齢 '+fmt(a.avgAge,1)+'歳 / 35歳以上 '+a.old+'人 / 選手記録 '+a.roster+'人 / 世界一 '+(y.champion||'—'));}
  lines.push('【年度末能力・世代交代】');
@@ -7357,7 +7357,7 @@ function persistentSaveErrorLines42319(){
 }
 function longMemoryAudit42319(w){
  if(!majorWorld42312(w))throw Error('メジャー版独立保存枠で実行してください。');
- const started=performance.now(),lines=['Ver.5.0.79 メジャー版 長期総合検証',w.year+'年 '+w.day+'試合日 / 30球団 / 保存済み '+w.history.length+'年度','【保存と進行】'];
+ const started=performance.now(),lines=['Ver.5.0.80 メジャー版 長期総合検証',w.year+'年 '+w.day+'試合日 / 30球団 / 保存済み '+w.history.length+'年度','【保存と進行】'];
  let errors=0;const check=(label,ok)=>{lines.push(label+'：'+(ok?'正常':'要確認'));if(!ok)errors++;};
  check('現役・過年度・PS保存形式',validMajorLive42312(w));
  check('年度連続・重複なし',w.history.length===w.year-2027&&w.history.every((h,i)=>h.year===2027+i));
@@ -7540,7 +7540,7 @@ async function restoreMajorRecovery42321(file,db,progress=()=>{}){
 function recoveryLanding42321(){
  const main=document.querySelector('main');main.hidden=true;
  const panel=document.createElement('section'),heading=document.createElement('h2'),desc=document.createElement('p'),input=document.createElement('input'),out=document.createElement('p');
- panel.className='card';heading.textContent='Ver.5.0.79 メジャー版・保存復元専用枠'+(majorRecovery42322?' v2':' v1（旧方式）');
+ panel.className='card';heading.textContent='Ver.5.0.80 メジャー版・保存復元専用枠'+(majorRecovery42322?' v2':' v1（旧方式）');
  desc.textContent=blocked271?'復元専用枠の読込を確認できません。既存データを上書きしません。':'保存済みのバックアップ（JSON）を選んでください。旧メジャー版・日本版・24球団の保存は変更しません。';
  input.type='file';input.accept='.json,application/json';input.disabled=blocked271||!db271||!majorRecovery42322;
  out.setAttribute('role','status');out.textContent='バックアップの復元前は試合進行できません。';
@@ -7561,7 +7561,7 @@ function recoveryLanding42321(){
  const newer=document.createElement('a');newer.href=majorRecoveryURL42321();newer.textContent='新しい復元専用枠 v2 を開く';
  panel.append(heading,desc,input,out,diagnostic,back);if(!majorRecovery42322)panel.append(newer);
  if(majorRecovery42322){
-  heading.textContent='Ver.5.0.79 '+qualifiedSlot534();
+  heading.textContent='Ver.5.0.80 '+qualifiedSlot534();
   desc.textContent=blocked271?'保存枠を読み込めません。既存データを保護するため新規開始・復元を停止しています。':'この保存枠は未作成です。30球団で新規開始するか、既存のバックアップを復元してください。旧メジャー版・日本版には影響しません。';
   const group=document.createElement('div'),label=document.createElement('label'),club=document.createElement('select'),start=document.createElement('button'),help=document.createElement('p');
   group.className='releaseStart42329';label.textContent='担当球団';club.setAttribute('aria-label','担当球団');
@@ -7607,7 +7607,7 @@ function compareAccept42323(w,n){
  return n===12?withJapanNames42324(()=>legacyValid41126(w)):validExpansion4111(w);
 }
 function compareModes42323(world){
- const start=performance.now(),lines=['Ver.5.0.79 日本版・メジャー版 最終比較診断',world.year+'年 / '+world.day+'試合日 / 現役'+world.teams.length+'球団'];
+ const start=performance.now(),lines=['Ver.5.0.80 日本版・メジャー版 最終比較診断',world.year+'年 / '+world.day+'試合日 / 現役'+world.teams.length+'球団'];
  let checks=0,stage='初期化';
  const check=(v,label)=>{if(!v)throw Error(label);checks++;};
  const refs=[world.teams,world.history,world.schedule,world.cs330,world.year,world.day,world.club],original=s,originalNames=names.slice();
@@ -7702,7 +7702,7 @@ function resetPay42327(){paySort401='salary';payFilter401='all';payroll401();}
 function resetScout42327(){scoutKind549='all';scoutFilter430='all';scoutStatus4123='all';scoutSort434='original';scoutWatch434=false;filters433={kind:'all',region:'all',source:'all'};scoutView430();}
 // 4.23.29: read-only release checklist; no simulation, repairs, saves or DB writes.
 function releaseAudit42328(w){
- const start=performance.now(),lines=['Ver.5.0.79 総合点検'],counts={ok:0,warn:0,skip:0};
+ const start=performance.now(),lines=['Ver.5.0.80 総合点検'],counts={ok:0,warn:0,skip:0};
  const check=(label,ok,detail='')=>{
   const k=ok===null?'skip':ok?'ok':'warn';counts[k]++;
   lines.push(label+'：'+({ok:'正常',warn:'要確認',skip:'未記録・対象外'})[k]+(detail?' / '+detail:''));
@@ -7899,7 +7899,7 @@ async function createJapanSlot501(n,club,db){
 function japanSlotLanding501(){
  document.querySelector('main').hidden=true;
  const n=expandedSize41128,panel=document.createElement('section'),heading=document.createElement('h2'),desc=document.createElement('p'),group=document.createElement('div'),label=document.createElement('label'),club=document.createElement('select'),start=document.createElement('button'),out=document.createElement('p'),back=document.createElement('button');
- panel.className='card leagueSlot501';heading.textContent='Ver.5.0.79 '+qualifiedSlot534();
+ panel.className='card leagueSlot501';heading.textContent='Ver.5.0.80 '+qualifiedSlot534();
  desc.textContent=blocked271||!db271?'保存枠を読み込めません。既存データを保護するため新規開始を停止しています。':'保存済みデータが見つかりません。空の保存枠のみ新規開始できます。';
  group.className='releaseStart42329';label.textContent='担当球団';club.setAttribute('aria-label','担当球団');
  const candidates=[...leagueConfig.teamNames,...expansionCandidates492.slice(0,n-12).map(t=>t[0])].map((name,id)=>({name,id}));
@@ -10794,11 +10794,153 @@ function stepReplayPitch579(session){
  // Non-PA events, missing records, intentional walks and the last pitch
  // advance exactly one real log entry; the original replay owns the result.
  session.pitch579=null;stepWatch();
- if(replay===session&&session.i>=session.g.logs.length)stopWatch();
+ if(replay===session&&session.i>=session.g.logs.length&&timer!==null)stopWatch();
  return true;
 }
 const stepWatchBefore579=stepWatch;
 stepWatch=function(...args){if(replay)replay.pitch579=null;return stepWatchBefore579.apply(this,args);};
+
+// 5.0.80 — compact final-score presentation. All outcomes come from completed
+// game records; no additional simulation, random calls, save properties or delays.
+function finishRuns580(logs,runs){
+ if(!Array.isArray(logs)||!logs.length||!scoreRuns578(runs))return null;
+ let prev=[0,0],trailing=[false,false],goAhead=null;
+ const winner=runs[0]===runs[1]?null:runs[0]>runs[1]?0:1;
+ for(let i=0;i<logs.length;i++){
+  const x=logs[i];
+  if(!x||!scoreRuns578(x.runs)||!Number.isInteger(x.inn)||x.inn<1||![0,1].includes(x.side))return null;
+  const sc=x.sc??0;
+  if(!Number.isSafeInteger(sc)||sc<0||x.runs[x.side]!==prev[x.side]+sc||x.runs[1-x.side]!==prev[1-x.side])return null;
+  if(winner!==null&&sc>0&&x.side===winner&&prev[winner]<=prev[1-winner]&&x.runs[winner]>x.runs[1-winner])goAhead={x,index:i};
+  if(x.runs[0]<x.runs[1])trailing[0]=true;
+  if(x.runs[1]<x.runs[0])trailing[1]=true;
+  prev=x.runs;
+ }
+ if(prev[0]!==runs[0]||prev[1]!==runs[1])return null;
+ if(winner!==null&&!goAhead)return null;
+ // A walk-off must be the final scoring play in the bottom of the ninth or later.
+ // Only non-play records for retirement/substitution may follow it.
+ const walkoff=winner===1&&!!goAhead&&goAhead.x.inn>=9&&goAhead.x.outs<3&&
+  logs.slice(goAhead.index+1).every(x=>x.side===1&&x.inn===goAhead.x.inn&&
+   (x.sc??0)===0&&/^(引退試合・交代|守備交代|代走|代打)$/.test(x.event||'')&&x.bid==null);
+ return {comeback:winner!==null&&trailing[winner],walkoff,goAhead};
+}
+// An older archive may lack some earlier scoring rows but still have an
+// explicitly recorded final walk-off. Verify its own score transition instead
+// of requiring the whole trace; never infer a comeback from incomplete logs.
+function finishWalkoff580(g){
+ const logs=g?.logs;if(!Array.isArray(logs)||!logs.length||!(g.hr>g.ar))return null;
+ let i=logs.length-1;
+ while(i>=0&&/^(引退試合・交代|守備交代|代走|代打)$/.test(logs[i]?.event||'')&&logs[i]?.bid==null&&(logs[i]?.sc??0)===0)i--;
+ const x=logs[i],t=scoreTransition578(x);
+ if(!t||x.side!==1||x.inn<9||x.outs>=3||t.after[0]!==g.ar||t.after[1]!==g.hr||t.before[1]>t.before[0]||t.after[1]<=t.after[0])return null;
+ if(logs.slice(i+1).some(q=>q.side!==1||q.inn!==x.inn||!scoreRuns578(q.runs)||q.runs[0]!==g.ar||q.runs[1]!==g.hr))return null;
+ return x;
+}
+function finishModel580(g,club,nameFor){
+ if(!g||!Number.isSafeInteger(g.a)||!Number.isSafeInteger(g.h)||g.a<0||g.h<0||g.a===g.h||!scoreRuns578([g.ar,g.hr]))return null;
+ const runs=[g.ar,g.hr],winner=runs[0]===runs[1]?null:runs[0]>runs[1]?0:1,teams=[g.a,g.h],own=teams.indexOf(club);
+ const names580=teams.map(id=>{const n=nameFor(id);return typeof n==='string'&&n.trim()?n:'球団名不明';});
+ const outcome=winner===null?'draw':own<0?'neutral':winner===own?'win':'loss';
+ const title=outcome==='draw'?'引き分け':outcome==='win'?'自球団勝利！':outcome==='loss'?'自球団敗戦':names580[winner]+' 勝利！';
+ const tags=[],trace=finishRuns580(g.logs,runs),walkoff=finishWalkoff580(g);
+ const innings=Array.isArray(g.innings)?g.innings:null;
+ if(innings&&innings.length>9&&innings.every(scoreRuns578)&&innings.reduce((sum,v)=>sum+v[0],0)===runs[0]&&innings.reduce((sum,v)=>sum+v[1],0)===runs[1])tags.push('延長'+innings.length+'回');
+ let note='';
+ if(winner!==null){
+  if(walkoff){
+   const x=walkoff,kind=x.event==='本塁打'?'サヨナラ本塁打':/^(安打|二塁打|三塁打)$/.test(x.event||'')?'サヨナラタイムリー':'サヨナラ勝利';
+   tags.push(kind);
+   note=x.inn+'回裏'+(typeof x.b==='string'&&x.b?'　'+x.b:'')+(x.event?' ／ '+playLabel572(x):'');
+  }else{
+   if(trace?.comeback)tags.push('逆転勝利');
+   if(runs[1-winner]===0)tags.push('完封勝利');
+   // If older data lacks a complete scoring trace, neither a comeback nor a
+   // decisive play is guessed. Only the independently known final score is used.
+   if(trace?.goAhead&&trace.comeback){
+    const x=trace.goAhead.x;
+    if(typeof x.b==='string'&&x.b&&typeof x.event==='string'&&x.event)note='勝ち越し：'+x.inn+'回'+(x.side?'裏':'表')+' '+x.b+' ／ '+playLabel572(x);
+   }
+  }
+ }
+ return {runs,winner,names:names580,outcome,title,tags,note};
+}
+function finishNames580(g,c,id){
+ if(c)return c.names?.[id]??g?.postNames4216?.[id];
+ if(g?.postNames4216)return g.postNames4216[id];
+ return s?.teams?.[id]?.name;
+}
+function finishVoice580(g){
+ const m=finishModel580(g,s?.club,id=>finishNames580(g,null,id));
+ if(!m)return '';
+ return '試合終了。'+m.names[0]+'、'+m.runs[0]+'対'+m.runs[1]+'、'+m.names[1]+'。'+(m.winner===null?'引き分けです。':m.names[m.winner]+'の'+(m.tags.find(t=>t.startsWith('サヨナラ'))||m.tags.find(t=>t==='完封勝利'||t==='逆転勝利')||'勝利')+'です。');
+}
+function finishHTML580(m,animate=false,inWatch=false){
+ if(!m)return '';
+ const e=escape252;
+ const level=m.outcome==='win'||m.outcome==='neutral'?'win':m.outcome;
+ const victor=m.winner===null?'':m.names[m.winner];
+ const heading=m.title;
+ const score=inWatch?(victor?'<span class="finishWinner580">'+e(victor)+' 勝利</span>':''):
+  '<div class="finishScore580"><span class="'+(m.winner===0?'finishWinning580':'')+'">'+e(m.names[0])+'</span><b>'+m.runs[0]+' − '+m.runs[1]+'</b><span class="'+(m.winner===1?'finishWinning580':'')+'">'+e(m.names[1])+'</span></div>';
+ // The replay board already contains the final score. Do not repeat it here.
+ const sub=inWatch&&m.outcome==='neutral'?'':score;
+ const tags=m.tags.length?'<div class="finishTags580">'+m.tags.map(t=>'<span>'+e(t)+'</span>').join('')+'</div>':'';
+ return '<section class="finishScene580 finish'+level+'580'+(animate?' finishAnimate580':'')+'"'+(animate?' role="status"':' aria-label="試合終了"')+'><div class="finishHead580"><small>試合終了</small><strong>'+e(heading)+'</strong>'+(inWatch?sub:'')+'</div>'+(!inWatch?score:'')+tags+(m.note?'<div class="finishNote580">'+e(m.note)+'</div>':'')+'</section>';
+}
+function replayDone580(session){
+ return !!session&&Array.isArray(session.g?.logs)&&session.g.logs.length>0&&session.i===session.g.logs.length&&!session.pitch579;
+}
+let finishPending580=null;
+const completedReplays580=new WeakSet();
+function finishRegularReplay580(){
+ if(!replay||replay.post4216||!replayDone580(replay))return false;
+ resultIndex266=-1;postState4216().kind='regular';
+ stopWatch();stepWatch();return true;
+}
+// Keep the latest watched game selected even if the user was previously reviewing
+// an older result. This affects only the transient result selector.
+const finishWatchBefore580=finishWatch;
+finishWatch=function(g){
+ const old=finishPending580;finishPending580=g;resultIndex266=-1;
+ try{return finishWatchBefore580.apply(this,arguments);}finally{finishPending580=old;}
+};
+const resultWatchBefore580=result266;
+result266=function(...args){
+ const r=resultWatchBefore580.apply(this,args);
+ if(!s||live||replay||currentTab!==1)return r;
+ const v=postState4216(),row=v.kind==='regular'?null:postRows4216(s,v.year,v.kind)[v.index];
+ const games=s.results266||[],g=v.kind==='regular'?games[resultIndex266]||games.at(-1):row?.g;
+ const host=$(v.kind==='regular'?'result266':'postSelected551');
+ const m=finishModel580(g,s.club,id=>finishNames580(g,row?.c,id));
+ if(!host||!m)return r;
+ // Retain the walk-off facts but consolidate the old duplicate result card.
+ // League-title, farewell, achievement, and series championship cards remain.
+ host.querySelectorAll('.finishScene580,.walkoff4162').forEach(el=>el.remove());
+ const animate=!!finishPending580&&!!g&&(finishPending580===g||finishPending580.logs===g.logs);
+ if(animate)finishPending580=null;
+ const header=host.querySelector('h3');
+ if(header)header.insertAdjacentHTML('afterend',finishHTML580(m,animate));
+ else host.insertAdjacentHTML('afterbegin',finishHTML580(m,animate));
+ return r;
+};
+const drawWatchBefore580=drawWatch;
+drawWatch=function(...args){
+ const r=drawWatchBefore580.apply(this,args),session=replay;
+ if(live||!replayDone580(session))return r;
+ const root=$('results'),m=finishModel580(session.g,s?.club,id=>finishNames580(session.g,session.post4216?.c,id));
+ if(!root||!m)return r;
+ const first=!completedReplays580.has(session);
+ if(first){completedReplays580.add(session);stopWatch();}
+ root.querySelectorAll('.finishScene580,.walkoff4162').forEach(el=>el.remove());
+ const anchor=root.querySelector('.watchSituation4156'),controls=root.querySelector('.watchControls4156');
+ if(anchor)anchor.insertAdjacentHTML('afterend',finishHTML580(m,first,true));
+ else root.insertAdjacentHTML('afterbegin',finishHTML580(m,first,true));
+ // Postseason already owns its detail-return action. Give regular replay the
+ // same compact final action without discarding the final scoreboard.
+ if(controls&&!session.post4216)controls.innerHTML='<button class="primary finishReturn580" type="button" onclick="finishRegularReplay580()">試合結果詳細へ</button>';
+ return r;
+};
 
 if(isLeagueEntry501()){
  showLeagueEntry501();

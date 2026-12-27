@@ -698,3 +698,24 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 #results .scoreHistoryPlay578{font-size:.73rem;margin-top:2px}
 #results .scoreHistoryPlay578 strong{color:#795313}
 #results .scoreHistoryNote578{font-size:.75rem;color:#506578;margin:0;padding:8px}
+
+/* 5.0.80 — a compact final-score card, independent of the match engine. */
+#results .finishScene580{--finish-fg:#293e55;--finish-muted:#52677b;--finish-border:#b9c9d9;--finish-bg:#f2f6fa;min-width:0;box-sizing:border-box;display:grid;gap:4px;margin:6px 0;padding:8px 10px;border:1px solid var(--finish-border);border-left:4px solid var(--finish-border);border-radius:7px;background:var(--finish-bg);color:var(--finish-fg);overflow-wrap:anywhere;line-height:1.35}
+#results .watchBoard567 .finishScene580{margin:0}
+#results .finishwin580{--finish-fg:#69400d;--finish-muted:#76551d;--finish-border:#cf9c42;--finish-bg:#fff6dd;background:linear-gradient(110deg,#fff9e9,#ffedc2)}
+#results .finishloss580{--finish-fg:#344c64;--finish-muted:#546a7e;--finish-border:#869bb0;--finish-bg:#edf2f7}
+#results .finishdraw580{--finish-fg:#344d59;--finish-muted:#4c6672;--finish-border:#9fb9c3;--finish-bg:#eff6f7}
+#results .finishHead580{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 8px;min-width:0}
+#results .finishHead580 small{font-size:.69rem;font-weight:700;color:var(--finish-muted);white-space:nowrap}
+#results .finishHead580 strong{font-size:1.05rem;font-weight:900;color:var(--finish-fg)}
+#results .finishWinner580{font-size:.77rem;font-weight:650;color:var(--finish-muted)}
+#results .finishScore580{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:7px;text-align:center;font-size:.85rem;font-weight:600}
+#results .finishScore580>b{font-size:1.32rem;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+#results .finishWinning580{color:var(--finish-fg);font-weight:900}
+#results .finishTags580{display:flex;flex-wrap:wrap;gap:4px}
+#results .finishTags580 span{border:1px solid var(--finish-border);border-radius:4px;padding:1px 5px;background:#ffffff90;font-size:.72rem;font-weight:700;color:var(--finish-fg)}
+#results .finishNote580{font-size:.76rem;color:var(--finish-muted)}
+#results .finishAnimate580{animation:finishEnter580 .42s ease-out both}
+@keyframes finishEnter580{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+#results .watchCompact573>.finishReturn580{grid-column:1/-1}
+@media(prefers-reduced-motion:reduce){#results .finishAnimate580{animation:none}}
