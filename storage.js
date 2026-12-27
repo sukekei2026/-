@@ -1,7 +1,7 @@
 // 4.21.5.1: bounded, session-only save diagnostics (no player data).
 const saveDiag42151={latest:null,lastFailure:null,failures:0};
 function error42151(e){return {name:String(e?.name||'Error').slice(0,100),message:String(e?.message||e||'詳細なし').slice(0,400)};}
-function beginSave42151(raw){const a={year:s?.year,day:s?.day,stage:'保存準備',chars:typeof raw==='string'||isPrepared4227(raw)?raw.length:0,attempts:[],result:'処理中',started:Date.now(),stageSince:Date.now()};saveDiag42151.latest=a;if(majorMode42312)markSave42320(a);return a;}
+function beginSave42151(raw){const world=restoreStage5101?.world??s;const a={year:world?.year,day:world?.day,stage:'保存準備',chars:typeof raw==='string'||isPrepared4227(raw)?raw.length:0,attempts:[],result:'処理中',started:Date.now(),stageSince:Date.now()};saveDiag42151.latest=a;if(majorMode42312)markSave42320(a);return a;}
 // Separate, small diagnostics only; never stores or changes player data.
 let interruptedSave42320=null,markerLoaded42320=false;
 function markerKey42320(){return 'baseball-save-pending42320:'+saveKey41126();}
@@ -115,8 +115,10 @@ async function drainStorage307(){if(saveBusy291)return;saveBusy291=true;try{whil
   ?'別画面で保存が更新されたため、上書きを停止しました。この画面の進行は未保存です。必要ならバックアップしてから再読み込みしてください。'
   :'保存失敗：自動進行を停止しました。バックアップしてください');if(e?.name==='SaveConflictError')showConflict599();break;}}}}finally{saveBusy291=false;}}
 function persistStorage307(){
+ if(restoreStage5101&&s!==restoreStage5101.world)return;
  if(blocked271){fail291('保存停止：旧データの復元または新規開始を選択してください');return;}
  let raw;try{s.savedAt271=stamp271=Math.max(Date.now(),stamp271+1);raw=serialize2961(s);}catch(e){failSave42151('データ変換',e);fail291('保存失敗：データ変換エラー');return;}
+ if(restoreStage5101){restoreStage5101.raw=raw;return;}
  if(db271){saveJob291={raw,stamp:stamp271,local:false};status271('端末内に保存中…');drain291();return;}
  const a=beginSave42151(raw);a.stage='localStorage書込';try{localStorage.setItem(saveKey41126(),raw);saveFailed291=false;finishSave42151(a,'成功');status271('端末内に自動保存済み');}catch(e){a.attempts.push({stage:a.stage,error:error42151(e)});finishSave42151(a,'失敗');fail291('保存不可：バックアップしてください');}
 }
@@ -146,6 +148,31 @@ function exportStorage307(){
 // 5.0.7: validate the JSON contents, then compare before committing a replacement.
 // The file name is informational only. Old major / recovery v2 share a JSON format.
 let restoreBusy507=false;
+let restoreStage5101=null;
+// Use the normal synchronous save hooks (roster, career, slot checks) to
+// prepare the candidate. Never expose it to the UI across an await.
+async function writeRestore5101(candidate){
+ const old=s,stamp=stamp271,blocked=blocked271,cache=draftCache2955;
+ const stage={world:candidate,raw:null};
+ restoreStage5101=stage;
+ try{
+  try{
+   s=candidate;blocked271=false;draftCache2955=null;
+   save();
+  }finally{
+   s=old;stamp271=stamp;blocked271=blocked;draftCache2955=cache;
+  }
+  if(!stage.raw)throw Error('復元用の保存データを作成できませんでした。');
+  saveBusy291=true;
+  try{
+   status271('復元データを保存中…');
+   await write271(stage.raw);
+  }catch(e){
+   if(e?.name!=='SaveConflictError')status271('復元に失敗しました。元の画面を保持しています。');
+   throw e;
+  }finally{saveBusy291=false;}
+ }finally{restoreStage5101=null;}
+}
 function restoreType507(w){
  if(w?.majorLive42312||w?.majorRoster4238)return 'major';
  if(w?.districtTrial4236||w?.threeLeague4223?.mode==='district4235')return 'district';
@@ -200,9 +227,17 @@ async function restoreStorage307(input){
   if(!confirm(restoreConfirm507(old,x))){status('復元を中止しました。現在のデータは変更していません。');return;}
   await checkRestoreRevision5100(db271);
   if(!unchanged()||restoreBlock507())throw Error('現在の状態が変わりました。進行・保存終了後に選び直してください。');
-  // Only the confirmed, same-format snapshot reaches the existing save path.
-  blocked271=false;s=x;committed=true;s.clubLocked??=true;draftCache2955=null;$('viewClub').value=s.club;save();render();
-  status('復元データを反映しました。自動保存済みの表示を確認してください。保存失敗時はバックアップを保持してください。');
+  x.clubLocked??=true;
+  if(db271){
+   status('復元データを保存中です。完了までこの画面を開いたままにしてください。');
+   await writeRestore5101(x);
+   stamp271=x.savedAt271;saveFailed291=false;
+  }
+  blocked271=false;s=x;committed=true;draftCache2955=null;$('viewClub').value=s.club;
+  if(!db271)save();
+  else status271('端末内に自動保存済み（大容量保存）');
+  render();
+  status(saveFailed291?'復元データの保存に失敗しました。バックアップを保持してください。':'復元データを保存しました。');
  }catch(e){
   if(!committed&&e?.name==='SaveConflictError'){
    const warning='別画面で保存が更新されたため、復元を中止しました。この画面の進行は変更していません。必要ならバックアップしてから再読み込みしてください。';
