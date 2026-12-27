@@ -744,3 +744,11 @@ span.name273{display:inline-block;vertical-align:baseline;line-height:1.4;max-wi
 .farewellDetail583{flex-basis:100%;color:#fff1d0}.farewellStat583{color:#ebd6b0;font-variant-numeric:tabular-nums}
 .farewellRow583 small{font-size:.7rem;color:#e7d6bb}
 @media(max-width:600px){.farewellCard583{padding:5px 7px;margin:4px 0}.farewellRow583{gap:1px 6px}}
+
+#conflict599:not([open]){display:none}
+#conflict599{box-sizing:border-box;width:min(92vw,26rem);max-height:85vh;overflow:auto;padding:1rem;border:0;border-radius:16px;background:#fff;color:#19334a;line-height:1.55;overflow-wrap:anywhere}
+#conflict599::backdrop{background:rgba(9,25,43,.65)}
+#conflict599 h2{font-size:1.12rem;margin:0}
+#conflict599 button{width:100%;min-height:46px;white-space:normal}
+#conflict599 #export599{background:#175481;color:white}
+#result599{font-size:.9rem;color:#175481}
