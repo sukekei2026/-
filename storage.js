@@ -266,6 +266,25 @@ function restoreConfirm507(old,x){
  if(x.club!==old.club||x.teams[x.club].name!==old.teams?.[old.club]?.name)notes.push('担当球団が変わります。');
  return '【上書き先：'+qualifiedSlot534()+'】\n\n【現在のデータ】\n'+restoreSummary507(old,current)+'\n\n【復元するデータ】\n'+restoreSummary507(x,incoming)+'\n\n保存形式：一致（JSONの内容で確認）'+(notes.length?'\n\n注意：'+notes.join('\n'):'')+'\n\n現在の保存枠を上書きします。先に現在のバックアップを別途保存してください。\nこの内容で復元しますか？';
 }
+// Check the imported roster only. IDs may recur in past seasons.
+function checkRestoreData5113(world){
+ const ids=new Set();
+ for(const [i,team] of world.teams.entries()){
+  for(const [j,p] of team.players.entries()){
+   const location=(i+1)+'球団目・選手一覧の'+(j+1)+'人目';
+   if(!Number.isSafeInteger(p.id)||ids.has(p.id))
+    throw Error(location+'の選手IDが不正または重複しています');
+   ids.add(p.id);
+   if(indices221(p).some(k=>!Number.isFinite(p.a[k])))
+    throw Error(location+'の能力値に欠損または不正な値があります');
+  }
+ }
+ if(world.history!=null){
+  if(!Array.isArray(world.history))throw Error('年度記録の形式が不正です');
+  const bad=world.history.findIndex(row=>!row||typeof row!=='object'||Array.isArray(row));
+  if(bad>=0)throw Error('年度記録の'+(bad+1)+'件目が破損しています');
+ }
+}
 async function restoreStorage307(input){
  const file=input.files?.[0];input.value='';if(!file)return;
  const main=document.querySelector('main'),out=$('restoreResult507');
@@ -281,6 +300,7 @@ async function restoreStorage307(input){
   status('バックアップ'+size+'を読み込み中です。画面を閉じないでください。');
   const target=db271,previous=target?null:localStorage.getItem(saveKey41126());
   const x=await parseBackup41123(file,restoreValid507);
+  checkRestoreData5113(x);
   await checkRestoreRevision5100(db271);
   if(!unchanged()||restoreBlock507())throw Error('現在の状態が変わりました。進行・保存終了後に選び直してください。');
   if(!confirm(restoreConfirm507(old,x))){status('復元を中止しました。現在のデータは変更していません。');return;}
