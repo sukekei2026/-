@@ -301,7 +301,9 @@ async function restoreStorage307(input){
   const size=Number.isFinite(file.size)?'（'+(file.size/1048576).toFixed(1)+' MiB）':'';
   status('バックアップ'+size+'を読み込み中です。画面を閉じないでください。');
   const target=db271,previous=target?null:localStorage.getItem(saveKey41126());
-  const x=await parseBackup41123(file,restoreValid507);
+  const x=await parseBackup41123(file,restoreValid507,(done,total)=>{
+   status('バックアップ'+size+'を読み込み中（'+Math.floor(done*100/total)+'%）。画面を閉じないでください。');
+  });
   checkRestoreData5113(x);
   await checkRestoreRevision5100(db271);
   if(!unchanged()||restoreBlock507())throw Error('現在の状態が変わりました。進行・保存終了後に選び直してください。');
@@ -338,7 +340,84 @@ async function restoreStorage307(input){
  }finally{if(main)main.inert=prior;input.disabled=disabled;restoreBusy507=false;}
 }
 
-async function parseBackup41123(file,validator){const x=JSON.parse(await file.text());if(!validator(x)||!Number.isInteger(x.year)||!Number.isInteger(x.club)||x.club<0||x.club>=x.teams.length||x.teams.some(t=>t.players.some(p=>!p||!Array.isArray(p.a)||!Number.isFinite(p.id))))throw Error('保存形式または保存枠が一致しません（検証バックアップは安全復元を使用）');return x;}
+// Split only at commas between complete JSON members. Native JSON.parse still
+// validates each group. Keep large yearly arrays/maps out of a full-file string.
+async function readBackup5117(file,onProgress){
+ const chunk=2*1024*1024;
+ if(!(file.size>=8*chunk)||typeof TextDecoder==='undefined'||typeof file.slice!=='function'||typeof file.arrayBuffer!=='function')
+  return JSON.parse(await file.text());
+ const decoder=new TextDecoder(),world={},stack=[];
+ let quoted=false,escape=false,pending='',target=null,finished=false,afterGroup=false;
+ const invalid=()=>{throw new SyntaxError('バックアップのJSON形式が不正です');};
+ const merge=(dest,part)=>{
+  if(Array.isArray(dest)){for(const item of part)dest.push(item);}
+  else Object.defineProperties(dest,Object.getOwnPropertyDescriptors(part));
+ };
+ // A large top-level array or object can span multiple groups. The first
+ // group contains the field name; the following groups contain only entries.
+ function flush(text,more){
+  const end=stack[1];
+  if(target){
+   const part=JSON.parse((end===']'?'[':'{')+text+end);
+   if(!(Array.isArray(part)?part.length:Object.keys(part).length))invalid();
+   merge(target,part);
+   if(!more)target=null;
+  }else{
+   const part=JSON.parse('{'+text+(more?end:'')+'}'),keys=Object.keys(part);
+   if(!keys.length)invalid();
+   merge(world,part);
+   if(more){
+    target=part[keys[0]];
+    if(!(Array.isArray(target)?target.length:Object.keys(target).length))invalid();
+   }
+  }
+ }
+ for(let offset=0;offset<file.size;offset+=chunk){
+  const limit=Math.min(offset+chunk,file.size);
+  const text=decoder.decode(await file.slice(offset,limit).arrayBuffer(),{stream:limit<file.size});
+  let start=0;
+  for(let i=0;i<text.length;i++){
+   const c=text[i];
+   if(quoted){
+    if(escape)escape=false;
+    else if(c==='\\')escape=true;
+    else if(c==='"')quoted=false;
+    continue;
+   }
+   if(!stack.length){
+    if(c===' '||c==='\n'||c==='\t'||c==='\r')continue;
+    if(finished||c!=='{')invalid();
+    stack.push('}');start=i+1;continue;
+   }
+   if(afterGroup){
+    if(c===' '||c==='\n'||c==='\t'||c==='\r')continue;
+    if(c===','){afterGroup=false;pending='';start=i+1;continue;}
+    if(c!=='}')invalid();
+   }
+   if(c==='"')quoted=true;
+   else if(c==='['||c==='{')stack.push(c==='['?']':'}');
+   else if(c===','&&(stack.length===1||stack.length===2&&pending.length+i-start>=chunk)){
+    flush(pending+text.slice(start,i),stack.length===2);
+    pending='';start=i+1;
+   }else if(c==='}'||c===']'){
+    if(stack[stack.length-1]!==c)invalid();
+    if(stack.length===2&&target){
+     flush(pending+text.slice(start,i),false);afterGroup=true;
+     pending='';start=i+1;
+    }else if(stack.length===1){
+     if(!afterGroup)flush(pending+text.slice(start,i),false);
+     finished=true;
+    }
+    stack.pop();
+   }
+  }
+  if(!finished&&stack.length&&!afterGroup)pending+=text.slice(start);
+  onProgress?.(limit,file.size);
+ }
+ if(!finished)invalid();
+ return world;
+}
+async function parseBackup41123(file,validator,onProgress){const x=await readBackup5117(file,onProgress);if(!validator(x)||!Number.isInteger(x.year)||!Number.isInteger(x.club)||x.club<0||x.club>=x.teams.length||x.teams.some(t=>t.players.some(p=>!p||!Array.isArray(p.a)||!Number.isFinite(p.id))))throw Error('保存形式または保存枠が一致しません（検証バックアップは安全復元を使用）');return x;}
 function backupBlob41123(w){
  const options={type:'application/json'};
  if(!Array.isArray(w?.history)||w.history.length<10||typeof w.toJSON==='function')
