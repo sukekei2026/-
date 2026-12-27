@@ -268,6 +268,8 @@ function restoreConfirm507(old,x){
 }
 // Check the imported roster only. IDs may recur in past seasons.
 function checkRestoreData5113(world){
+ const issue=scheduleIssue5116(world.schedule,world.teams.length,seasonLength493(world.teams));
+ if(issue)throw Error(issue);
  const ids=new Set();
  for(const [i,team] of world.teams.entries()){
   for(const [j,p] of team.players.entries()){

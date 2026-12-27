@@ -287,3 +287,24 @@ function auditMajorSchedule4239(teams,layout,rounds){
  if(crossGames!==720||crossOnlyDays!==34)throw Error('交流戦総数異常');
  return {counts,audit:{clubs:30,days:162,games:2430,crossDays:162,crossOnlyDays,crossGames,minCross,maxCross,maxHomeAwayRun,maxOpponentRun}};
 }
+
+
+// Shared by the restore guard and the read-only release audit.
+// Check the saved pairings in place without regenerating legacy schedules.
+function scheduleIssue5116(rounds,clubs,days){
+ if(!Array.isArray(rounds)||rounds.length!==days)return '公式戦日程は'+days+'試合日分必要です';
+ for(let i=0;i<days;i++){
+  const games=rounds[i],seen=new Set();
+  const where='公式戦日程の第'+(i+1)+'試合日';
+  if(!Array.isArray(games)||games.length!==clubs/2)return where+'の試合数が不正です';
+  for(const pair of games){
+   if(!Array.isArray(pair)||pair.length!==2)return where+'の対戦カードが不正です';
+   for(const id of pair){
+    if(!Number.isInteger(id)||id<0||id>=clubs)return where+'の球団番号が不正です';
+    if(seen.has(id))return where+'に同じ球団が複数回登場します';
+    seen.add(id);
+   }
+  }
+ }
+ return '';
+}
