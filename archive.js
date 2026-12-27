@@ -91,6 +91,32 @@ async function readAutoArchive3012(db,validate){
 
 // v3013: independently verifiable snapshot, committed atomically in one record.
 async function digest3013(raw){const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');}
+// Encode the exact format-3 JSON pair without creating a second giant
+// escaped string. Keep the original path for small and unusual inputs.
+async function manifestDigest5108(current,fields){
+ const standard=()=>digest3013(JSON.stringify([current,fields]));
+ if(typeof current!=='string'||current.length<4000000||typeof TextEncoder.prototype.encodeInto!=='function')return standard();
+ const encoder=new TextEncoder();
+ const bytes=new Uint8Array(Math.ceil(current.length*1.5)+65536);
+ let used=0;
+ function append(text){
+  const {read,written}=encoder.encodeInto(text,bytes.subarray(used));
+  used+=written;
+  return read===text.length;
+ }
+ append('["');
+ for(let start=0;start<current.length;){
+  let end=Math.min(start+262144,current.length);
+  // Never separate a UTF-16 surrogate pair at a chunk boundary.
+  const last=current.charCodeAt(end-1);
+  if(end<current.length&&last>=0xd800&&last<=0xdbff)end--;
+  if(!append(JSON.stringify(current.slice(start,end)).slice(1,-1)))return standard();
+  start=end;
+ }
+ if(!append('",'+JSON.stringify(fields)+']'))return standard();
+ const hash=await crypto.subtle.digest('SHA-256',bytes.subarray(0,used));
+ return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
+}
 async function pack3013(raw){const world=JSON.parse(raw),p=splitArchive308(world);const c=JSON.stringify(p.current),a=JSON.stringify(p.archives);const [current,archives,hash]=await Promise.all([encode298(c),encode298(a),digest3013(JSON.stringify([c,a]))]);return {format:1,stamp:world.savedAt271,current,archives,hash};}
 async function unpack3013(record,validate){if(record?.format!==1||!Number.isSafeInteger(record.stamp)||record.stamp<=0)throw Error('Invalid snapshot');const [c,a]=await Promise.all([decode298(record.current),decode298(record.archives)]);if(typeof c!=='string'||typeof a!=='string'||await digest3013(JSON.stringify([c,a]))!==record.hash)throw Error('Checksum mismatch');const world=joinArchive308({format:1,current:JSON.parse(c),archives:JSON.parse(a)});if(world.savedAt271!==record.stamp||!validate(world))throw Error('Invalid world');return world;}
 async function saveStandalone3013(raw,db){const record=await pack3013(raw);await new Promise((resolve,reject)=>{const tx=db.transaction('world','readwrite'),store=tx.objectStore('world');tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error||Error('Standalone write failed'));store.put(record,'standalone3013');});}
@@ -187,6 +213,24 @@ function rawAnnual4229(entry){
  if(raw.length!==entry.length)throw Error('Sealed annual length mismatch');
  annualPerf4229.materialized++;annualPerf4229.serializedChars+=raw.length;return raw;
 }
+// Only for an accepted, freshly JSON-parsed backup. Historical rows cannot
+// alias the current roster. Retain the frozen row instead of a second full
+// history in string form. The ordinary hash and write checks still run.
+async function sealImportedHistory5108(world,onProgress){
+ if(!Array.isArray(world.history)||world.history.length<10)return;
+ const total=world.history.length;
+ for(let i=0;i<total;i++){
+  if(i&&i%5===0)onProgress?.(i,total);
+  const row=world.history[i];
+  if(!Number.isSafeInteger(row?.year)||row.year>=world.year||Array.isArray(row))continue;
+  const raw=JSON.stringify(row);
+  freezeAnnual4229(row);
+  const hash=await digest3013(raw);
+  sealedAnnual4229.set(row,{year:row.year,length:raw.length,hash});
+  annualPerf4229.sealed++;
+ }
+ onProgress?.(total,total);
+}
 function prepareAnnual4227(world,sealCompleted=false){
  const p=splitArchive308(world), current=JSON.stringify(p.current), rows={};
  let length=current.length,archiveChars=0,hasCurrent=current.length>2,sealedChars=0,sealedCount=0;
@@ -264,15 +308,16 @@ async function unpackAnnual3016(record,db,validate,sealPast=false){
  if(record?.format!==3)return unpackDelta3015(record,db,validate);
  if(!Number.isSafeInteger(record.stamp)||record.stamp<=0||!record.fields||typeof record.fields!=='object')throw Error('Invalid annual snapshot');
  let c;try{c=await decode298(record.current);}catch(e){throw Error('現役データ展開失敗：'+(e?.message||e));}
- if(await digest3013(JSON.stringify([c,record.fields]))!==record.hash)throw Error('現役・管理情報ハッシュ不一致');
+ if(await manifestDigest5108(c,record.fields)!==record.hash)throw Error('現役・管理情報ハッシュ不一致');
  // v3024: allocate final arrays first and decode only a bounded batch of raw rows.
  const current=JSON.parse(c),archives={},targets=new Map();
+ c=null;
  for(const [field,refs] of Object.entries(record.fields)){
   if(!archiveFields308.includes(field)||!Array.isArray(refs))throw Error('Invalid annual field');
   archives[field]=new Array(refs.length);
   refs.forEach((ref,index)=>{if(!/^[a-f0-9]{64}$/.test(ref.hash))throw Error('Invalid annual hash');if(!targets.has(ref.hash))targets.set(ref.hash,[]);targets.get(ref.hash).push({field,index,year:ref.year});});
  }
- const hashes=[...targets.keys()],batchSize=majorRecovery42321?2:8;
+ const hashes=[...targets.keys()],batchSize=majorRecovery42321?2:(record.fields.history?.length>=10?4:8);
  for(let i=0;i<hashes.length;i+=batchSize){
   const group=hashes.slice(i,i+batchSize);
   const blobs=await readAnnualBatch482(db,group.map(hash=>'annual3016-'+hash));
@@ -355,13 +400,16 @@ async function saveAnnual3016(raw,db,validate=valid,trace=null){
  const prepared=isPrepared4227(raw);
  // The production slot validators inspect only current fields (teams, schedule, slot, year/day).
  // Explicit imports/diagnostic callers using complete JSON continue to validate the full world.
- const world=JSON.parse(prepared?raw.current:raw),p=prepared?null:splitArchive308(world),c=prepared?raw.current:JSON.stringify(p.current);
+ let world=JSON.parse(prepared?raw.current:raw);
+ const p=prepared?null:splitArchive308(world),c=prepared?raw.current:JSON.stringify(p.current);
  const ok=prepared&&majorMode42312&&world.majorLive42312&&validate===valid?validMajorLive42312(world,raw.rows.history||[]):validate(world);
  if(!ok||!Number.isSafeInteger(world.savedAt271)||world.savedAt271<=0)throw Error('Invalid world');
  // The existing format already accepts raw strings. Major only: avoid creating
  // new persistent Blob payloads; all old Blob rows are still readable and reused.
  const safe=majorMode42312&&!!world.majorLive42312,packed=safe&&majorRecovery42321,textMode=packed&&majorRecovery42322;
  if(packed&&db.name!==majorDbName42321())throw Error("復元専用DBとの不一致");
+ const stamp=world.savedAt271;
+ world=null; // Release the validation copy before the asynchronous compression steps.
  const wait=(p,k)=>boundedSaveRead42320(p,k,safe);
  if(trace){trace.rawString42320=safe&&!packed;trace.packed42321=packed&&!textMode;trace.textMode42322=textMode;}
  stage("年度記録のハッシュ計算");
@@ -378,14 +426,15 @@ async function saveAnnual3016(raw,db,validate=valid,trace=null){
  const trusted=keepPrevious&&prior?.format===3&&cached&&cached.stamp===prior.stamp&&cached.hash===prior.hash?cached.keys:null;
  const entries=[...blobs].filter(([hash])=>{if(trusted?.has(hash)){annualPerf4207.skipped++;return false;}annualPerf4207.checked++;return true;});
  stage("年度記録の照合・圧縮");
- for(let i=0;i<entries.length;i+=8){
-  const group=entries.slice(i,i+8),keys=group.map(([hash])=>'annual3016-'+hash),olds=await wait(readAnnualBatch482(db,keys),"年度記録の読込");
+ const writeBatch=fields.history?.length>=10?4:8;
+ for(let i=0;i<entries.length;i+=writeBatch){
+  const group=entries.slice(i,i+writeBatch),keys=group.map(([hash])=>'annual3016-'+hash),olds=await wait(readAnnualBatch482(db,keys),"年度記録の読込");
   const batch=await wait(Promise.all(group.map(async ([hash,entry],j)=>{const value=rawAnnual4229(entry),key=keys[j],old=olds[j];if(typeof entry!=='string'&&typeof entry.raw!=='string'&&await digest3013(value)!==hash)throw Error('Sealed annual checksum mismatch');let reuse=false;try{reuse=old!=null&&await decode298(old)===value;}catch(e){}if(reuse){annualIO482.reused++;return null;}return [key,textMode?await encodeText42322(value):packed?await encodeBytes42321(value):safe?value:await encode298(value)];})),"年度記録の照合・圧縮");
   for(const item of batch)if(item)writes.push(item);
  }
  stage("最新データの圧縮・管理情報作成");
  const current=textMode?await wait(encodeText42322(c,trusted?prior.current:null),"現役データ分割圧縮"):packed?await wait(encodeBytes42321(c),"現役データ圧縮"):safe?c:await encode298(c);
- const record={format:3,stamp:world.savedAt271,current,fields,hash:await wait(digest3013(JSON.stringify([c,fields])),"最新保存ハッシュ")};
+ const record={format:3,stamp,current,fields,hash:await wait(manifestDigest5108(c,fields),"最新保存ハッシュ")};
  if(trace&&packed){if(textMode)trace.textChars42322=current.length;else trace.packedBytes42321=current.bytes.byteLength;}
  if(trace)trace.writes=writes.length;
  if(textMode&&writes.length)await stageAnnualRows42322(db,writes,fields,stage);
@@ -447,7 +496,7 @@ async function annualSelection3017(db,year,expectedStamp,onlyFields=null){
  if(record?.format!==3)throw Error('年度別保存がありません');
  if(record.stamp!==expectedStamp)throw Error('最新の保存と一致しません');
  const c=await decode298(record.current);
- if(await digest3013(JSON.stringify([c,record.fields]))!==record.hash)throw Error('管理情報の整合性異常');
+ if(await manifestDigest5108(c,record.fields)!==record.hash)throw Error('管理情報の整合性異常');
  if(JSON.parse(c).savedAt271!==record.stamp)throw Error('保存日時の不一致');
  const years=new Set(),selected={},cache=new Map();let total=0,count=0;
  for(const [field,refs] of Object.entries(record.fields)){

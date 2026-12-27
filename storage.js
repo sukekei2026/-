@@ -46,8 +46,12 @@ async function encodeBytes42321(raw){
 // independently encoded and verified; no binary structured-clone or stored Blob.
 const TEXT_GZIP42322='PENNANT-GZIP-42322:';
 function textPacked42322(x){return typeof x==='string'&&x.startsWith(TEXT_GZIP42322);}
-function base64Bytes42322(bytes){let out='';for(let i=0;i<bytes.length;i+=0x6000)out+=String.fromCharCode(...bytes.subarray(i,i+0x6000));return btoa(out);}
-function bytesFromBase6442322(text){const binary=atob(text),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);return bytes;}
+function base64Bytes42322(bytes){
+ if(typeof bytes.toBase64==='function')return bytes.toBase64();
+ let out='';for(let i=0;i<bytes.length;i+=0x6000)out+=String.fromCharCode(...bytes.subarray(i,i+0x6000));return btoa(out);}
+function bytesFromBase6442322(text){
+ if(typeof Uint8Array.fromBase64==='function')return Uint8Array.fromBase64(text);
+ const binary=atob(text),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);return bytes;}
 async function decodeTextPart42322(text){
  const bytes=bytesFromBase6442322(text);
  const buffer=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(buffer);
@@ -220,13 +224,30 @@ function restoreValid507(w){
  if(restoreType507(w)!==expected)return false;
  return Number.isSafeInteger(w.year)&&Number.isInteger(w.day)&&typeof w.teams[w.club]?.name==='string'&&w.teams.every(t=>typeof t.name==='string');
 }
-function restoreSummary507(w){
+// Read only year labels. Never sort or rewrite the imported history.
+function restoreYears5109(history){
+ if(!Array.isArray(history))return {label:'未記録',count:0};
+ if(!history.length)return {label:'0年分',count:0};
+ const years=new Set();
+ let first=Infinity,last=-Infinity;
+ for(const row of history){
+  if(!Number.isSafeInteger(row?.year))continue;
+  years.add(row.year);
+  first=Math.min(first,row.year);
+  last=Math.max(last,row.year);
+ }
+ const count=years.size;
+ const range=count===1?first+'年':first+'〜'+last+'年';
+ const label=count?range+'（'+count+'年分）':'年度不明';
+ return {label,count,irregular:count!==history.length||last-first+1!==count};
+}
+function restoreSummary507(w,years=restoreYears5109(w?.history)){
  if(!w)return '確認できません';
  const team=String(w.teams?.[w.club]?.name||'球団不明').replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,' ').slice(0,80);
  const n=w.teams?.length||0,days=w.schedule?.length||0;
  const type=restoreType507(w),label=type==='major'?'メジャー版':type==='district'?'旧地区制':type==='three'?'旧3リーグ':type==='test'?'検証・復元専用':n===24?'旧2リーグ':'日本版';
  const phase=w.offStage||w.draft?'（オフシーズン）':w.day===days?'（公式戦終了）':'';
- return label+' / '+n+'球団\n担当：'+team+'\n'+w.year+'年 '+w.day+'/'+days+'試合日'+phase+'\n保存済み年度：'+(Array.isArray(w.history)?w.history.length:'未記録');
+ return label+' / '+n+'球団\n担当：'+team+'\n'+w.year+'年 '+w.day+'/'+days+'試合日'+phase+'\n保存済み年度：'+years.label;
 }
 function restoreBlock507(){
  if(!s||leavingLeague504)return '保存枠の読み込み・移動中です。';
@@ -237,11 +258,13 @@ function restoreBlock507(){
  return '';
 }
 function restoreConfirm507(old,x){
- const notes=[];
+ const notes=[],current=restoreYears5109(old.history),incoming=restoreYears5109(x.history);
+ if(incoming.irregular)notes.push('復元する年度に抜け・重複・年が不明な記録があります。ファイルを確認してください。');
+ if(incoming.count<current.count)notes.push('保存済みの年度数が今より少なくなります。');
  if(blocked271)notes.push('現在の保存枠の読み込みに問題があります。画面の現役情報が保存実体と一致しない可能性があります。');
  if(x.year<old.year||x.year===old.year&&x.day<old.day)notes.push('復元する年度・試合日が現在より前です。以降の進行が失われます。');
  if(x.club!==old.club||x.teams[x.club].name!==old.teams?.[old.club]?.name)notes.push('担当球団が変わります。');
- return '【上書き先：'+qualifiedSlot534()+'】\n\n【現在のデータ】\n'+restoreSummary507(old)+'\n\n【復元するデータ】\n'+restoreSummary507(x)+'\n\n保存形式：一致（JSONの内容で確認）'+(notes.length?'\n\n注意：'+notes.join('\n'):'')+'\n\n現在の保存枠を上書きします。先に現在のバックアップを別途保存してください。\nこの内容で復元しますか？';
+ return '【上書き先：'+qualifiedSlot534()+'】\n\n【現在のデータ】\n'+restoreSummary507(old,current)+'\n\n【復元するデータ】\n'+restoreSummary507(x,incoming)+'\n\n保存形式：一致（JSONの内容で確認）'+(notes.length?'\n\n注意：'+notes.join('\n'):'')+'\n\n現在の保存枠を上書きします。先に現在のバックアップを別途保存してください。\nこの内容で復元しますか？';
 }
 async function restoreStorage307(input){
  const file=input.files?.[0];input.value='';if(!file)return;
@@ -254,7 +277,8 @@ async function restoreStorage307(input){
  let committed=false;
  restoreBusy507=true;input.disabled=true;if(main)main.inert=true;
  try{
-  status('ファイルの読み込み・保存形式を確認中…');
+  const size=Number.isFinite(file.size)?'（'+(file.size/1048576).toFixed(1)+' MiB）':'';
+  status('バックアップ'+size+'を読み込み中です。画面を閉じないでください。');
   const target=db271,previous=target?null:localStorage.getItem(saveKey41126());
   const x=await parseBackup41123(file,restoreValid507);
   await checkRestoreRevision5100(db271);
@@ -262,6 +286,13 @@ async function restoreStorage307(input){
   if(!confirm(restoreConfirm507(old,x))){status('復元を中止しました。現在のデータは変更していません。');return;}
   await checkRestoreRevision5100(db271);
   if(!unchanged()||restoreBlock507())throw Error('現在の状態が変わりました。進行・保存終了後に選び直してください。');
+  if(target&&x.history?.length>=10){
+   const progress=(done,total)=>status('年度記録を確認中（'+done+' / '+total+'件）。画面を閉じないでください。');
+   progress(0,x.history.length);
+   await sealImportedHistory5108(x,progress);
+   await checkRestoreRevision5100(target);
+   if(!unchanged()||restoreBlock507())throw Error('現在の状態が変わりました。進行・保存終了後に選び直してください。');
+  }
   x.clubLocked??=true;
   if(target!==db271)throw Error('保存先が変わりました。ファイルを選び直してください');
   status('復元データを保存中です。完了までこの画面を開いたままにしてください。');
